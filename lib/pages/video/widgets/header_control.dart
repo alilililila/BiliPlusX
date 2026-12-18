@@ -1990,7 +1990,7 @@ class HeaderControlState extends State<HeaderControl>
                     icon: const Icon(
                       CustomIcons.download,
                       color: Colors.white,
-                      size: 24,
+                      size: BiliActionIcons.defaultSize,
                     ),
                     onTap: () => videoDetailCtr.onDownload(context),
                     text: '缓存',

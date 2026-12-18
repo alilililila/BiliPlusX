@@ -51,8 +51,8 @@ abstract final class BiliActionIcons {
       'C7.59502 18.053 5.37116 19.9116 2.57197 23.5251C2.47607 23.6489 2.00031 23.7769 '
       '2.00031 23.2122C2.00031 16.2165 3.90102 10.3326 12.6058 10.3326Z';
 
-  /// 操作栏统一图标尺寸（视觉上与 Material 24dp 图标大致等大）
-  static const double defaultSize = 24;
+  /// 操作栏统一图标尺寸（视觉上与 Material 22dp 图标大致等大）
+  static const double defaultSize = 22;
 
   static Widget like(
     Color color, {

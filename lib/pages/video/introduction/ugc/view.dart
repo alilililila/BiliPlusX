@@ -427,7 +427,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            height: 1.3,
+            height: 1.35,
           ),
         );
       }
@@ -438,7 +438,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          height: 1.3,
+          height: 1.35,
         ),
       );
     }

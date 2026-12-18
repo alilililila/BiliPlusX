@@ -1573,7 +1573,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ),
       ),
       child: SizedBox(
-        height: 38,
+        height: 41,
         child: Row(
           children: [
             if (tabs.isEmpty)
@@ -1589,7 +1589,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 ),
               ),
             SizedBox(
-              height: 30,
+              height: 31,
               child: TextButton(
                 style: const ButtonStyle(
                   padding: WidgetStatePropertyAll(.zero),
@@ -1605,7 +1605,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               ),
             ),
             SizedBox.square(
-              dimension: 34,
+              dimension: 36,
               child: Obx(
                 () {
                   final ctr = videoDetailController.plPlayerController;
@@ -1622,7 +1622,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                       }
                     },
                     icon: Icon(
-                      size: 20,
+                      size: 21,
                       enableShowDanmaku
                           ? CustomIcons.dm_on
                           : CustomIcons.dm_off,

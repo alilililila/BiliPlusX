@@ -276,7 +276,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
               style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,
-                height: 1.3,
+                height: 1.35,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -400,7 +400,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            height: 1.3,
+            height: 1.35,
           ),
         ),
         if (item.subtitle?.isNotEmpty == true) ...[

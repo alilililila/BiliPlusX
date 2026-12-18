@@ -61,10 +61,9 @@ dependencies:
       url: https://github.com/bggRGjQaUbCoE/flutter_cached_network_image_ce.git
       path: cached_network_image
       ref: develop
+  # 本地 fork（仓库内 packages/canvas_danmaku）：合并弹幕计数改为官方样式「×N」尾部同字号
   canvas_danmaku:
-    git:
-      url: https://github.com/Starfallan/canvas_danmaku.git
-      ref: main
+    path: packages/canvas_danmaku
   catcher_2:
     git:
       url: https://github.com/My-Responsitories/catcher_2.git

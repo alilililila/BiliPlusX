@@ -145,6 +145,7 @@ class _PlDanmakuState extends State<PlDanmaku> {
                   playerController.showVipDanmaku &&
                   e.colorful == DmColorfulType.VipGradualColor,
               count: e.count > 1 ? e.count : null,
+              countPosition: DanmakuCountPosition.tail,
               selfSend: e.isSelf,
               extra: VideoDanmaku(
                 id: e.id.toInt(),
