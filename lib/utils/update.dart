@@ -141,7 +141,7 @@ abstract final class Update {
         // 获取设备信息
         AndroidDeviceInfo androidInfo = await DeviceInfoPlugin().androidInfo;
         // [arm64-v8a]
-        download(androidInfo.supportedAbis.first);
+        download("pink");
       } else {
         download(Platform.operatingSystem);
       }

@@ -1,7 +1,7 @@
-package com.example.piliplusx;
+package tv.danmaku.bili;
 
-import static com.example.piliplusx.MediaHelper.getCustomRemoteAction;
-import static com.example.piliplusx.MediaHelper.getRemoteAction;
+import static tv.danmaku.bili.MediaHelper.getCustomRemoteAction;
+import static tv.danmaku.bili.MediaHelper.getRemoteAction;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;

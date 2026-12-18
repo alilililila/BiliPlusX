@@ -1,4 +1,4 @@
-package com.example.piliplusx
+package tv.danmaku.bili
 
 import android.content.res.Configuration
 import android.os.Build

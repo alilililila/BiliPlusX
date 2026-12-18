@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.example.piliplusx;
+package tv.danmaku.bili;
 
 import android.app.PendingIntent;
 import android.app.RemoteAction;

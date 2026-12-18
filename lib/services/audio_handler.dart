@@ -35,9 +35,9 @@ import 'package:path/path.dart' as path;
 Future<VideoPlayerServiceHandler> initAudioService() {
   if (Platform.isLinux) {
     AudioServiceMpris.init(
-      dBusName: 'com.example.piliplusx.audio',
+      dBusName: 'tv.danmaku.bili.audio',
       identity: Constants.appName,
-      desktopEntry: 'com.example.piliplusx',
+      desktopEntry: 'tv.danmaku.bili',
       canGoNext: true,
       canGoPrevious: true,
       canPlay: true,
@@ -48,7 +48,7 @@ Future<VideoPlayerServiceHandler> initAudioService() {
   return AudioService.init(
     builder: VideoPlayerServiceHandler.new,
     config: const AudioServiceConfig(
-      androidNotificationChannelId: 'com.example.piliplusx.audio',
+      androidNotificationChannelId: 'tv.danmaku.bili.audio',
       androidNotificationChannelName: 'Audio Service ${Constants.appName}',
       androidNotificationOngoing: true,
       androidStopForegroundOnPause: true,
