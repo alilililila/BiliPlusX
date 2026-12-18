@@ -163,7 +163,7 @@ List<SettingsModel> get styleSettings => [
     subtitle: 'Material You设计规范底栏，关闭可变窄',
     leading: Icon(Icons.design_services_outlined),
     setKey: SettingBoxKey.enableMYBar,
-    defaultVal: true,
+    defaultVal: false,
     needReboot: true,
   ),
   const SwitchModel(
@@ -826,7 +826,7 @@ Future<void> _showCardWidthDialog(
   final res = await showDialog<(double, double)>(
     context: context,
     builder: (context) => DualSliderDialog(
-      title: const Text('列表最大列宽度（默认240dp）'),
+      title: const Text('列表最大列宽度（默认300dp）'),
       value1: Pref.recommendCardWidth,
       value2: Pref.smallCardWidth,
       description1: const Text('主页推荐流'),

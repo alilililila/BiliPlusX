@@ -373,10 +373,10 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.previewQuality, defaultValue: 100);
 
   static double get smallCardWidth =>
-      _setting.get(SettingBoxKey.smallCardWidth, defaultValue: 240.0);
+      _setting.get(SettingBoxKey.smallCardWidth, defaultValue: 300.0);
 
   static double get recommendCardWidth =>
-      _setting.get(SettingBoxKey.recommendCardWidth, defaultValue: 240.0);
+      _setting.get(SettingBoxKey.recommendCardWidth, defaultValue: 300.0);
 
   static UpPanelPosition get upPanelPosition =>
       UpPanelPosition.values[_setting.get(
@@ -635,7 +635,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.defaultPicQa, defaultValue: 10);
 
   static double get danmakuLineHeight =>
-      _setting.get(SettingBoxKey.danmakuLineHeight, defaultValue: 1.6);
+      _setting.get(SettingBoxKey.danmakuLineHeight, defaultValue: 1.5);
 
   static bool get showArgueMsg =>
       _setting.get(SettingBoxKey.showArgueMsg, defaultValue: true);
@@ -806,7 +806,7 @@ abstract final class Pref {
     if (valV1 != null) {
       _setting.delete(appFontWeightV1);
       if (valV1 == -1) {
-        return .normal;
+        return .w500;
       } else {
         _setting.put(SettingBoxKey.appFontWeightV2, valV1);
         return .values[valV1];
@@ -815,7 +815,7 @@ abstract final class Pref {
 
     final int? val = _setting.get(SettingBoxKey.appFontWeightV2);
     if (val == null) {
-      return .normal;
+      return .w500;
     }
     return .values[val];
   }
@@ -1052,7 +1052,7 @@ abstract final class Pref {
       )];
 
   static bool get enableMYBar =>
-      _setting.get(SettingBoxKey.enableMYBar, defaultValue: true);
+      _setting.get(SettingBoxKey.enableMYBar, defaultValue: false);
 
   static Transition get pageTransition =>
       Transition.values[_setting.get(
@@ -1424,9 +1424,6 @@ abstract final class Pref {
 
   static bool get filterIntro =>
       _setting.get(SettingBoxKey.filterIntro, defaultValue: false);
-
-  static int get foldDepth =>
-      _setting.get(SettingBoxKey.foldDepth, defaultValue: 0);
 
   static bool get showRefreshFAB =>
       _setting.get(SettingBoxKey.showRefreshFAB, defaultValue: true);

@@ -2,8 +2,8 @@ import 'dart:math';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
@@ -273,7 +273,10 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Expanded(
             child: Text(
               item.title!,
-              style: const TextStyle(fontSize: 16),
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -393,7 +396,10 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         ],
         Text(
           item.title!,
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         if (item.subtitle?.isNotEmpty == true) ...[
           const SizedBox(height: 5),
@@ -418,8 +424,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(Icons.thumb_up_alt_outlined),
-              selectIcon: const Icon(Icons.thumb_up_alt),
+              iconBuilder: BiliActionIcons.like,
+              selectIconBuilder: BiliActionIcons.like,
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               text: NumUtils.numFormat(stat.like),
@@ -430,8 +436,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(Icons.toll_outlined),
-              selectIcon: const Icon(Icons.toll),
+              iconBuilder: BiliActionIcons.coin,
+              selectIconBuilder: BiliActionIcons.coin,
               onTap: introController.actionCoinVideo,
               selectStatus: introController.hasCoin,
               semanticsLabel: '投币',
@@ -441,8 +447,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(CustomIcons.star_favorite_line),
-              selectIcon: const Icon(CustomIcons.star_favorite_solid),
+              iconBuilder: BiliActionIcons.fav,
+              selectIconBuilder: BiliActionIcons.fav,
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -455,8 +461,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(CustomIcons.watch_later_outlined),
-              selectIcon: const Icon(CustomIcons.watch_later_outlined),
+              icon: const Icon(Icons.watch_later, size: 20),
+              selectIcon: const Icon(Icons.watch_later, size: 20),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,
@@ -465,7 +471,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
             ),
           ),
           ActionItem(
-            icon: const Icon(CustomIcons.share_node),
+            iconBuilder: BiliActionIcons.share,
             onTap: () => introController.actionShareVideo(context),
             onLongPress: () {
               if (!Pref.enableQuickShare) {

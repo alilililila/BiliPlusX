@@ -301,8 +301,7 @@ abstract final class SettingBoxKey {
       liveCdnUrl = 'liveCdnUrl',
       saveReply = 'saveReply',
       appFont = 'appFont',
-      customAppFont = 'customAppFont',
-      foldDepth = 'foldDepth';
+      customAppFont = 'customAppFont';
 }
 
 abstract final class LocalCacheKey {

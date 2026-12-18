@@ -6,8 +6,11 @@ import 'package:material_ui/material_ui.dart';
 class ActionItem extends StatelessWidget {
   const ActionItem({
     super.key,
-    required this.icon,
+    this.icon,
     this.selectIcon,
+    this.iconBuilder,
+    this.selectIconBuilder,
+    this.color,
     this.onTap,
     this.onLongPress,
     this.text,
@@ -17,11 +20,21 @@ class ActionItem extends StatelessWidget {
     this.animation,
     this.onStartTriple,
     this.onCancelTriple,
-  }) : assert(!selectStatus || selectIcon != null),
+  }) : assert(icon != null || iconBuilder != null),
+       assert(
+         !selectStatus || selectIcon != null || selectIconBuilder != null,
+       ),
        _isThumbsUp = onStartTriple != null;
 
-  final Icon icon;
+  final Icon? icon;
   final Icon? selectIcon;
+
+  /// 自定义图标构建器（入参为按选中状态算好的颜色），优先于 [icon]/[selectIcon]
+  final Widget Function(Color color)? iconBuilder;
+  final Widget Function(Color color)? selectIconBuilder;
+
+  /// 未选中状态下的图标颜色，缺省取 [icon] 的颜色，再缺省取 colorScheme.outline
+  final Color? color;
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final String? text;
@@ -40,12 +53,24 @@ class ActionItem extends StatelessWidget {
     late final primary = !expand && colorScheme.isLight
         ? colorScheme.inversePrimary
         : colorScheme.primary;
-    Widget child = Icon(
-      selectStatus ? selectIcon!.icon! : icon.icon,
-      size: 18,
-      color: selectStatus ? primary : icon.color ?? colorScheme.outline,
-      semanticLabel: semanticsLabel,
-    );
+    final iconColor = selectStatus
+        ? primary
+        : icon?.color ?? color ?? colorScheme.outline;
+    Widget child = selectStatus
+        ? selectIconBuilder?.call(iconColor) ??
+              Icon(
+                selectIcon!.icon,
+                size: selectIcon!.size ?? icon?.size ?? 18,
+                color: iconColor,
+                semanticLabel: semanticsLabel,
+              )
+        : iconBuilder?.call(iconColor) ??
+              Icon(
+                icon!.icon,
+                size: icon!.size ?? 18,
+                color: iconColor,
+                semanticLabel: semanticsLabel,
+              );
 
     if (animation != null) {
       child = Stack(

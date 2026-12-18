@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:collection';
 
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
@@ -11,7 +10,6 @@ import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/common/reply/fold/reply_fold_mixin.dart';
 import 'package:PiliPlus/pages/common/reply/reply_controller.dart';
 import 'package:PiliPlus/pages/video/reply_new/view.dart';
-import 'package:PiliPlus/pages/video/reply_reply/tree.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
@@ -232,150 +230,6 @@ class VideoReplyReplyController extends ReplyController
       loadingState
         ..value.dataOrNull?.insert(index + 1, replyInfo)
         ..refresh();
-    }
-  }
-
-  Timer? _replyTimer;
-  Future<void>? _inflightReply;
-  final progress = RxDouble(0);
-
-  bool get inFetchReply => _replyTimer != null || _inflightReply != null;
-
-  void _cancelReplyTimer() {
-    _replyTimer?.cancel();
-    _replyTimer = null;
-  }
-
-  void nextReplyRound() {
-    _replyTimer = null;
-    _inflightReply = _fetchNextReply();
-  }
-
-  void _createReplyTimer() {
-    _replyTimer = Timer(const Duration(milliseconds: 300), nextReplyRound);
-  }
-
-  Future<void> _fetchNextReply() async {
-    try {
-      if (isEnd && foldCard != null) {
-        await loadFoldList(toast: false);
-      } else {
-        await queryData(false);
-      }
-    } finally {
-      _inflightReply = null;
-    }
-    if (!isClosed) {
-      if (isEnd && foldCard == null) {
-        buildTree();
-      } else {
-        _createReplyTimer();
-      }
-    }
-  }
-
-  @override
-  Future<void> queryData([bool isRefresh = true]) async {
-    await super.queryData(isRefresh);
-    if (isEnd) {
-      progress.value = 1;
-    } else if (count.rawValue > 0) {
-      progress.value =
-          (loadingState.rawValue.dataOrNull?.length ?? 0) / count.rawValue;
-    }
-  }
-
-  @override
-  Future<void> onLoadMore() {
-    if (_replyTimer != null) {
-      assert(_inflightReply == null);
-      _cancelReplyTimer();
-      return _inflightReply = _fetchNextReply();
-    } else if (_inflightReply case final future?) {
-      return future;
-    }
-    return super.onLoadMore();
-  }
-
-  @override
-  void queryBySort() {
-    if (replyTree.rawValue != null) return;
-    super.queryBySort();
-  }
-
-  @override
-  Future<void> onRefresh() async {
-    if (replyTree.rawValue != null) return Future.syncValue(null);
-    if (_inflightReply != null) await _inflightReply;
-    _cancelReplyTimer();
-    return super.onRefresh();
-  }
-
-  @override
-  void onClose() {
-    _cancelReplyTimer();
-    super.onClose();
-  }
-
-  bool showReplyTree = false;
-  final replyTree = Rxn<ReplyTree>();
-
-  void buildTree() {
-    final data = loadingState.rawValue.data!;
-    if (data.isEmpty) return;
-    final seen = HashSet<Int64>();
-    data.retainWhere((i) => seen.add(i.id));
-    showReplyTree = true;
-    replyTree.value = ReplyTree.build(
-      data: data,
-      seen: seen,
-      rootId: firstFloor.rawValue?.id ?? data.first.root,
-      removed: removedReply,
-      foldDepth: Pref.foldDepth,
-    );
-  }
-
-  void toggleCollapseTree(int index) {
-    replyTree
-      ..rawValue!.toggleCollapse(index)
-      ..refresh();
-  }
-
-  bool setIndexByTreeNode(int end, ReplyTreeNode? node) {
-    if (node != null) {
-      final index = replyTree.rawValue!.reverseIdentityIndexOf(node, end);
-      if (index != -1) {
-        this.index.value = index;
-        jumpToItem(index);
-        return true;
-      }
-    }
-    return false;
-  }
-
-  Future<void> onReplyByTreeNode(int index, ReplyInfo replyItem) async {
-    if (await _sendReply(replyItem) case final replyInfo?) {
-      replyTree
-        ..rawValue!.appendLeaf(replyInfo, index)
-        ..refresh();
-
-      final data = loadingState.rawValue.dataOrNull;
-      if (data != null) {
-        final index = data.reverseIdentityIndexOf(replyItem);
-        data.insert(index + 1, replyInfo);
-      }
-    }
-  }
-
-  void onRemoveByTreeNode(int index, ReplyInfo replyItem) {
-    replyTree
-      ..rawValue!.remove(index)
-      ..refresh();
-
-    final data = loadingState.rawValue.dataOrNull;
-    if (data != null) {
-      final index = data.reverseIdentityIndexOf(replyItem);
-      onRemove(index, replyItem, null);
     }
   }
 }

@@ -2,7 +2,7 @@ import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/expandable.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
@@ -424,14 +424,20 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       if (isSelectable) {
         return SelectionText.rich(
           textSpan,
-          style: const TextStyle(fontSize: 16),
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+          ),
         );
       }
       return Text.rich(
         textSpan,
         maxLines: isExpand ? null : 2,
         overflow: isExpand ? null : .ellipsis,
-        style: const TextStyle(fontSize: 16),
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
       );
     }
 
@@ -487,8 +493,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(Icons.thumb_up_alt_outlined),
-              selectIcon: const Icon(Icons.thumb_up_alt),
+              iconBuilder: BiliActionIcons.like,
+              selectIconBuilder: BiliActionIcons.like,
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
@@ -498,8 +504,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.thumb_down_alt_outlined),
-              selectIcon: const Icon(Icons.thumb_down_alt),
+              icon: const Icon(Icons.thumb_down, size: 20),
+              selectIcon: const Icon(Icons.thumb_down, size: 20),
               onTap: () => introController.handleAction(
                 introController.actionDislikeVideo,
               ),
@@ -511,8 +517,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(Icons.toll_outlined),
-              selectIcon: const Icon(Icons.toll),
+              iconBuilder: BiliActionIcons.coin,
+              selectIconBuilder: BiliActionIcons.coin,
               onTap: introController.actionCoinVideo,
               selectStatus: introController.hasCoin,
               semanticsLabel: '投币',
@@ -522,8 +528,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(CustomIcons.star_favorite_line),
-              selectIcon: const Icon(CustomIcons.star_favorite_solid),
+              iconBuilder: BiliActionIcons.fav,
+              selectIconBuilder: BiliActionIcons.fav,
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -536,8 +542,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(CustomIcons.watch_later_outlined),
-              selectIcon: const Icon(CustomIcons.watch_later_outlined),
+              icon: const Icon(Icons.watch_later, size: 20),
+              selectIcon: const Icon(Icons.watch_later, size: 20),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,
@@ -546,7 +552,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             ),
           ),
           ActionItem(
-            icon: const Icon(CustomIcons.share_node),
+            iconBuilder: BiliActionIcons.share,
             onTap: () => introController.actionShareVideo(context),
             onLongPress: () {
               if (!Pref.enableQuickShare) {

@@ -29,6 +29,10 @@ class _FontSettingPageState extends State<FontSettingPage> {
   // ignore: deprecated_member_use
   static final _normalFontWeight = FontWeight.normal.index;
 
+  // 默认字重 w500
+  // ignore: deprecated_member_use
+  static final _defaultFontWeight = FontWeight.w500.index;
+
   // ignore: deprecated_member_use
   int _selectedWeight = Pref.appFontWeight.index;
   double _selectedScale = Pref.defaultTextScale;
@@ -154,7 +158,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
           TextButton(
             onPressed: () => setState(() {
               _appFont = (fontFamily: null, isCustom: false);
-              _selectedWeight = _normalFontWeight;
+              _selectedWeight = _defaultFontWeight;
               _selectedScale = 1;
             }),
             child: const Text('重置'),

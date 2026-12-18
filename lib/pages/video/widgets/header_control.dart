@@ -3,6 +3,7 @@ import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
 import 'dart:typed_data' show Uint8List;
 
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
@@ -1926,11 +1927,10 @@ class HeaderControlState extends State<HeaderControl>
                   child: Obx(
                     () => ActionItem(
                       expand: false,
-                      icon: const Icon(
-                        FontAwesomeIcons.thumbsUp,
-                        color: Colors.white,
-                      ),
-                      selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+                      color: Colors.white,
+                      iconBuilder: (c) => BiliActionIcons.like(c, size: 21),
+                      selectIconBuilder: (c) =>
+                          BiliActionIcons.like(c, size: 21),
                       selectStatus: introController.hasLike.value,
                       semanticsLabel: '点赞',
                       animation: introController.tripleAnimation,
@@ -1953,12 +1953,11 @@ class HeaderControlState extends State<HeaderControl>
                   child: Obx(
                     () => ActionItem(
                       expand: false,
+                      color: Colors.white,
                       animation: introController.tripleAnimation,
-                      icon: const Icon(
-                        FontAwesomeIcons.b,
-                        color: Colors.white,
-                      ),
-                      selectIcon: const Icon(FontAwesomeIcons.b),
+                      iconBuilder: (c) => BiliActionIcons.coin(c, size: 21),
+                      selectIconBuilder: (c) =>
+                          BiliActionIcons.coin(c, size: 21),
                       onTap: introController.actionCoinVideo,
                       selectStatus: introController.hasCoin,
                       semanticsLabel: '投币',
@@ -1971,12 +1970,11 @@ class HeaderControlState extends State<HeaderControl>
                   child: Obx(
                     () => ActionItem(
                       expand: false,
+                      color: Colors.white,
                       animation: introController.tripleAnimation,
-                      icon: const Icon(
-                        FontAwesomeIcons.star,
-                        color: Colors.white,
-                      ),
-                      selectIcon: const Icon(FontAwesomeIcons.solidStar),
+                      iconBuilder: (c) => BiliActionIcons.fav(c, size: 21),
+                      selectIconBuilder: (c) =>
+                          BiliActionIcons.fav(c, size: 21),
                       onTap: () => introController.showFavBottomSheet(context),
                       onLongPress: () => introController.showFavBottomSheet(
                         context,
@@ -2003,10 +2001,9 @@ class HeaderControlState extends State<HeaderControl>
                   height: btnHeight,
                   child: ActionItem(
                     expand: false,
-                    icon: const Icon(
-                      FontAwesomeIcons.shareFromSquare,
-                      color: Colors.white,
-                    ),
+                    color: Colors.white,
+                    iconBuilder: (c) =>
+                        BiliActionIcons.share(c, size: 21, semanticsLabel: '转发'),
                     onTap: () => introController.actionShareVideo(context),
                     onLongPress: () {
                       if (!Pref.enableQuickShare) {

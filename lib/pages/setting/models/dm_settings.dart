@@ -31,7 +31,7 @@ List<SettingsModel> get dmSettings => [
     ),
   NormalModel(
     title: '弹幕行高',
-    subtitle: '默认1.6',
+    subtitle: '默认1.5',
     leading: const Icon(CustomIcons.dm_settings),
     getTrailing: (theme) => Text(
       Pref.danmakuLineHeight.toString(),
