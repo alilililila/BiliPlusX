@@ -487,7 +487,7 @@ class ReplyItemGrpc extends StatelessWidget {
           reason!.desc,
           primary: colorScheme.primary,
           style: TextStyle(
-            height: 1.75,
+            height: 1.5,
             fontSize: 14,
             color: colorScheme.error,
           ),
@@ -662,7 +662,7 @@ class ReplyItemGrpc extends StatelessWidget {
         ],
       ),
       style: TextStyle(
-        height: 1.75,
+        height: 1.5,
         fontSize: 12,
         color: colorScheme.onSurfaceVariant,
       ),
@@ -676,7 +676,7 @@ class ReplyItemGrpc extends StatelessWidget {
   ) {
     return TextMore.rich(
       primary: colorScheme.primary,
-      style: const TextStyle(height: 1.75, fontSize: 15),
+      style: const TextStyle(height: 1.5, fontSize: 15),
       maxLines: replyLevel == 1 ? replyLengthLimit : null,
       TextSpan(
         children: [
@@ -907,7 +907,7 @@ class ReplyItemGrpc extends StatelessWidget {
         padding: padding,
         child: TextEllipsis.rich(
           style: TextStyle(
-            height: 1.6,
+            height: 1.4,
             fontSize: 14,
             color: colorScheme.onSurface.withValues(alpha: 0.85),
           ),

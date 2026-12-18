@@ -51,17 +51,32 @@ abstract final class BiliActionIcons {
       'C7.59502 18.053 5.37116 19.9116 2.57197 23.5251C2.47607 23.6489 2.00031 23.7769 '
       '2.00031 23.2122C2.00031 16.2165 3.90102 10.3326 12.6058 10.3326Z';
 
-  static Widget like(Color color, {double size = 20, String? semanticsLabel}) =>
-      _build(_likePath, 36, color, size, semanticsLabel ?? '点赞');
+  /// 操作栏统一图标尺寸（视觉上与 Material 24dp 图标大致等大）
+  static const double defaultSize = 24;
 
-  static Widget coin(Color color, {double size = 20, String? semanticsLabel}) =>
-      _build(_coinPath, 28, color, size, semanticsLabel ?? '投币');
+  static Widget like(
+    Color color, {
+    double size = defaultSize,
+    String? semanticsLabel,
+  }) => _build(_likePath, 36, color, size, semanticsLabel ?? '点赞');
 
-  static Widget fav(Color color, {double size = 20, String? semanticsLabel}) =>
-      _build(_favPath, 28, color, size, semanticsLabel ?? '收藏');
+  static Widget coin(
+    Color color, {
+    double size = defaultSize,
+    String? semanticsLabel,
+  }) => _build(_coinPath, 28, color, size, semanticsLabel ?? '投币');
 
-  static Widget share(Color color, {double size = 20, String? semanticsLabel}) =>
-      _build(_sharePath, 28, color, size, semanticsLabel ?? '分享', evenOdd: false);
+  static Widget fav(
+    Color color, {
+    double size = defaultSize,
+    String? semanticsLabel,
+  }) => _build(_favPath, 28, color, size, semanticsLabel ?? '收藏');
+
+  static Widget share(
+    Color color, {
+    double size = defaultSize,
+    String? semanticsLabel,
+  }) => _build(_sharePath, 28, color, size, semanticsLabel ?? '分享', evenOdd: false);
 
   static Widget _build(
     String path,

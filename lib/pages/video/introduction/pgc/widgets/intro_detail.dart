@@ -131,6 +131,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
+            height: 1.3,
           ),
         ),
         const SizedBox(height: 4),

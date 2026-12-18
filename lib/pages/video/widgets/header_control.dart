@@ -1928,9 +1928,8 @@ class HeaderControlState extends State<HeaderControl>
                     () => ActionItem(
                       expand: false,
                       color: Colors.white,
-                      iconBuilder: (c) => BiliActionIcons.like(c, size: 21),
-                      selectIconBuilder: (c) =>
-                          BiliActionIcons.like(c, size: 21),
+                      iconBuilder: BiliActionIcons.like,
+                      selectIconBuilder: BiliActionIcons.like,
                       selectStatus: introController.hasLike.value,
                       semanticsLabel: '点赞',
                       animation: introController.tripleAnimation,
@@ -1955,9 +1954,8 @@ class HeaderControlState extends State<HeaderControl>
                       expand: false,
                       color: Colors.white,
                       animation: introController.tripleAnimation,
-                      iconBuilder: (c) => BiliActionIcons.coin(c, size: 21),
-                      selectIconBuilder: (c) =>
-                          BiliActionIcons.coin(c, size: 21),
+                      iconBuilder: BiliActionIcons.coin,
+                      selectIconBuilder: BiliActionIcons.coin,
                       onTap: introController.actionCoinVideo,
                       selectStatus: introController.hasCoin,
                       semanticsLabel: '投币',
@@ -1972,9 +1970,8 @@ class HeaderControlState extends State<HeaderControl>
                       expand: false,
                       color: Colors.white,
                       animation: introController.tripleAnimation,
-                      iconBuilder: (c) => BiliActionIcons.fav(c, size: 21),
-                      selectIconBuilder: (c) =>
-                          BiliActionIcons.fav(c, size: 21),
+                      iconBuilder: BiliActionIcons.fav,
+                      selectIconBuilder: BiliActionIcons.fav,
                       onTap: () => introController.showFavBottomSheet(context),
                       onLongPress: () => introController.showFavBottomSheet(
                         context,
@@ -1990,7 +1987,11 @@ class HeaderControlState extends State<HeaderControl>
                   height: btnHeight,
                   child: ActionItem(
                     expand: false,
-                    icon: const Icon(CustomIcons.download, color: Colors.white),
+                    icon: const Icon(
+                      CustomIcons.download,
+                      color: Colors.white,
+                      size: 24,
+                    ),
                     onTap: () => videoDetailCtr.onDownload(context),
                     text: '缓存',
                     semanticsLabel: '缓存',
@@ -2003,7 +2004,7 @@ class HeaderControlState extends State<HeaderControl>
                     expand: false,
                     color: Colors.white,
                     iconBuilder: (c) =>
-                        BiliActionIcons.share(c, size: 21, semanticsLabel: '转发'),
+                        BiliActionIcons.share(c, semanticsLabel: '转发'),
                     onTap: () => introController.actionShareVideo(context),
                     onLongPress: () {
                       if (!Pref.enableQuickShare) {

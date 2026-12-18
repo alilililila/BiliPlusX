@@ -427,6 +427,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
+            height: 1.3,
           ),
         );
       }
@@ -437,6 +438,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
+          height: 1.3,
         ),
       );
     }
@@ -504,8 +506,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.thumb_down, size: 20),
-              selectIcon: const Icon(Icons.thumb_down, size: 20),
+              icon: const Icon(Icons.thumb_down, size: BiliActionIcons.defaultSize),
+              selectIcon: const Icon(Icons.thumb_down, size: BiliActionIcons.defaultSize),
               onTap: () => introController.handleAction(
                 introController.actionDislikeVideo,
               ),
@@ -542,8 +544,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.watch_later, size: 20),
-              selectIcon: const Icon(Icons.watch_later, size: 20),
+              icon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
+              selectIcon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,
