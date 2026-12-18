@@ -176,7 +176,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
         children: [
           Builder(
             builder: (context) {
-              final isCurr = currentColor > colorThemeTypes.length;
+              final isCurr = currentColor >= colorThemeTypes.length;
               final color = isCurr
                   ? Color(currentColor)
                   : colorThemeTypes[currentColor].color;

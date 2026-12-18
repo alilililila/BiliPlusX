@@ -155,7 +155,7 @@ List<SettingsModel> get styleSettings => [
     title: '优化平板导航栏',
     leading: Icon(Icons.auto_fix_high),
     setKey: SettingBoxKey.optTabletNav,
-    defaultVal: true,
+    defaultVal: false,
     needReboot: true,
   ),
   const SwitchModel(

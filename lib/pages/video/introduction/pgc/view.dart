@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
+import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
@@ -25,7 +26,6 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +37,9 @@ class PgcIntroPage extends StatefulWidget {
   final double maxWidth;
   final bool isPortrait;
 
+  /// 横屏里要求复用手机竖屏简介样式
+  final bool compact;
+
   const PgcIntroPage({
     super.key,
     required this.heroTag,
@@ -44,6 +47,7 @@ class PgcIntroPage extends StatefulWidget {
     required this.showIntroDetail,
     required this.maxWidth,
     required this.isPortrait,
+    this.compact = false,
   });
 
   @override
@@ -74,7 +78,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
   @override
   Widget build(BuildContext context) {
     final item = introController.pgcItem;
-    final isPortrait = widget.isPortrait;
+    final isPortrait = widget.isPortrait || widget.compact;
     Widget sliver = SliverToBoxAdapter(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -414,8 +418,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.thumbsUp),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              icon: const Icon(Icons.thumb_up_alt_outlined),
+              selectIcon: const Icon(Icons.thumb_up_alt),
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               text: NumUtils.numFormat(stat.like),
@@ -426,8 +430,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.b),
-              selectIcon: const Icon(FontAwesomeIcons.b),
+              icon: const Icon(Icons.toll_outlined),
+              selectIcon: const Icon(Icons.toll),
               onTap: introController.actionCoinVideo,
               selectStatus: introController.hasCoin,
               semanticsLabel: '投币',
@@ -437,8 +441,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.star),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              icon: const Icon(CustomIcons.star_favorite_line),
+              selectIcon: const Icon(CustomIcons.star_favorite_solid),
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -451,8 +455,8 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.clock),
-              selectIcon: const Icon(FontAwesomeIcons.solidClock),
+              icon: const Icon(CustomIcons.watch_later_outlined),
+              selectIcon: const Icon(CustomIcons.watch_later_outlined),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,
@@ -461,7 +465,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
             ),
           ),
           ActionItem(
-            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            icon: const Icon(CustomIcons.share_node),
             onTap: () => introController.actionShareVideo(context),
             onLongPress: () {
               if (!Pref.enableQuickShare) {

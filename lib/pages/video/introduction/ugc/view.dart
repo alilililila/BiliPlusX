@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/constants.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
+import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/expandable.dart';
 import 'package:PiliPlus/common/widgets/gesture/tap_gesture_recognizer.dart';
@@ -44,7 +45,6 @@ import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +58,7 @@ class UgcIntroPanel extends StatefulWidget {
     required this.onShowMemberPage,
     required this.isPortrait,
     required this.isHorizontal,
+    this.compact = false,
   });
   final String heroTag;
   final Function showAiBottomSheet;
@@ -65,6 +66,10 @@ class UgcIntroPanel extends StatefulWidget {
   final ValueChanged<int?> onShowMemberPage;
   final bool isPortrait;
   final bool isHorizontal;
+
+  /// 在横屏/平板页面里以「手机竖屏简介」的样式渲染（字号、排版与手机一致），
+  /// 但侧栏打开 UP 主页等横屏逻辑仍按真实 [isPortrait] 走
+  final bool compact;
 
   @override
   State<UgcIntroPanel> createState() => _UgcIntroPanelState();
@@ -94,7 +99,9 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   @override
   Widget build(BuildContext context) {
     final isPortrait = widget.isPortrait;
-    final isHorizontal = !isPortrait && widget.isHorizontal;
+    // 竖屏样式：真竖屏，或横屏里要求复用手机简介排版（compact）
+    final portraitLayout = isPortrait || widget.compact;
+    final isHorizontal = !portraitLayout && widget.isHorizontal;
     return SliverPadding(
       padding: const .only(
         left: Style.safeSpace,
@@ -184,7 +191,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                   ],
                   // 合集
                   if (!isLoading &&
-                      (isPortrait ||
+                      (portraitLayout ||
                           !videoDetailCtr
                               .plPlayerController
                               .horizontalSeasonPanel)) ...[
@@ -480,8 +487,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.thumbsUp),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              icon: const Icon(Icons.thumb_up_alt_outlined),
+              selectIcon: const Icon(Icons.thumb_up_alt),
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               text: !isLoading ? NumUtils.numFormat(stat!.like) : null,
@@ -491,8 +498,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.thumbsDown),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsDown),
+              icon: const Icon(Icons.thumb_down_alt_outlined),
+              selectIcon: const Icon(Icons.thumb_down_alt),
               onTap: () => introController.handleAction(
                 introController.actionDislikeVideo,
               ),
@@ -504,8 +511,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.b),
-              selectIcon: const Icon(FontAwesomeIcons.b),
+              icon: const Icon(Icons.toll_outlined),
+              selectIcon: const Icon(Icons.toll),
               onTap: introController.actionCoinVideo,
               selectStatus: introController.hasCoin,
               semanticsLabel: '投币',
@@ -515,8 +522,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           Obx(
             () => ActionItem(
               animation: introController.tripleAnimation,
-              icon: const Icon(FontAwesomeIcons.star),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              icon: const Icon(CustomIcons.star_favorite_line),
+              selectIcon: const Icon(CustomIcons.star_favorite_solid),
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -529,8 +536,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(FontAwesomeIcons.clock),
-              selectIcon: const Icon(FontAwesomeIcons.solidClock),
+              icon: const Icon(CustomIcons.watch_later_outlined),
+              selectIcon: const Icon(CustomIcons.watch_later_outlined),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,
@@ -539,7 +546,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             ),
           ),
           ActionItem(
-            icon: const Icon(FontAwesomeIcons.shareFromSquare),
+            icon: const Icon(CustomIcons.share_node),
             onTap: () => introController.actionShareVideo(context),
             onLongPress: () {
               if (!Pref.enableQuickShare) {

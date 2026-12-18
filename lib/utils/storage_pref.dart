@@ -572,7 +572,7 @@ abstract final class Pref {
   static FlexSchemeVariant get schemeVariant =>
       FlexSchemeVariant.values[_setting.get(
         SettingBoxKey.schemeVariant,
-        defaultValue: FlexSchemeVariant.material3Legacy.index,
+        defaultValue: FlexSchemeVariant.rainbow.index,
       )];
 
   static double get danmakuFontScaleFS => _setting.get(
@@ -892,7 +892,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.apiHKUrl, defaultValue: '');
 
   static bool get optTabletNav =>
-      _setting.get(SettingBoxKey.optTabletNav, defaultValue: true);
+      _setting.get(SettingBoxKey.optTabletNav, defaultValue: false);
 
   static bool get horizontalScreen {
     bool? horizontalScreen = _setting.get(SettingBoxKey.horizontalScreen);
@@ -1021,11 +1021,11 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.p1080, defaultValue: true);
 
   static int get customColor =>
-      _setting.get(SettingBoxKey.customColor, defaultValue: 0);
+      _setting.get(SettingBoxKey.customColor, defaultValue: 19);
 
   static bool get dynamicColor =>
       !Platform.isIOS &&
-      _setting.get(SettingBoxKey.dynamicColor, defaultValue: true);
+      _setting.get(SettingBoxKey.dynamicColor, defaultValue: false);
 
   static bool get enableSystemProxy =>
       _setting.get(SettingBoxKey.enableSystemProxy, defaultValue: false);

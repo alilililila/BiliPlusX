@@ -2103,7 +2103,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ],
 
         Obx(() {
-          // 短暂加载（<700ms）不再闪出加载图标，只有真的卡住才显示
+          // 短暂加载（<1s）不再闪出加载图标，只有真的卡住才显示；只留图标不写文字
           final visible =
               plPlayerController.dataStatus.loading ||
               (plPlayerController.isBuffering.value &&
@@ -2121,37 +2121,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       colors: [Colors.black26, Colors.transparent],
                     ),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Image.asset(
-                        Assets.buffering,
-                        height: 25,
-                        cacheHeight: 25.cacheSize(context),
-                        semanticLabel: "加载中",
-                        color: Colors.white,
-                      ),
-                      if (plPlayerController.isBuffering.value)
-                        Obx(() {
-                          final buffered = plPlayerController.buffered.value;
-                          if (buffered == 0) {
-                            return const Text(
-                              '加载中...',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                              ),
-                            );
-                          }
-                          return Text(
-                            DurationUtils.formatDuration(buffered),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                            ),
-                          );
-                        }),
-                    ],
+                  child: Image.asset(
+                    Assets.buffering,
+                    height: 25,
+                    cacheHeight: 25.cacheSize(context),
+                    semanticLabel: "加载中",
+                    color: Colors.white,
                   ),
                 ),
               ),

@@ -133,8 +133,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.plPlayerController.isFullScreen.value;
 
   bool get _shouldShowSeasonPanel {
+    // 平板播放器沉浸：合集/分P 复用手机简介里的展示，不再单独出「播放列表」tab
     if (videoDetailController.isFileSource ||
         isPortrait ||
+        enableTabletPlayerImmersion ||
         !videoDetailController.plPlayerController.horizontalSeasonPanel) {
       return false;
     }
@@ -885,7 +887,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                             width: introWidth,
                             height: introHeight,
                             isHorizontal: false,
-                            portrait: true,
+                            compact: true,
                           ),
                           if (videoDetailController.showReply)
                             videoReplyPanel(),
@@ -1831,12 +1833,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     bool? isHorizontal,
     bool needRelated = true,
     bool needCtr = true,
-    bool? portrait,
+    bool compact = false,
   }) {
     if (videoDetailController.isFileSource) {
       return localIntroPanel(needCtr: needCtr);
     }
-    final bool introIsPortrait = portrait ?? isPortrait;
 
     Widget child = CustomScrollView(
       key: const PageStorageKey(CommonIntroController),
@@ -1852,8 +1853,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showAiBottomSheet: showAiBottomSheet,
             showEpisodes: showEpisodes,
             onShowMemberPage: onShowMemberPage,
-            isPortrait: introIsPortrait,
+            isPortrait: isPortrait,
             isHorizontal: isHorizontal ?? width! / height! >= kScreenRatio,
+            compact: compact,
           ),
           if (needRelated && videoDetailController.showRelatedVideo) ...[
             SliverToBoxAdapter(
@@ -1878,7 +1880,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showEpisodes: showEpisodes,
             showIntroDetail: showIntroDetail,
             maxWidth: width ?? maxWidth,
-            isPortrait: introIsPortrait,
+            isPortrait: isPortrait,
+            compact: compact,
           ),
         SliverToBoxAdapter(
           child: SizedBox(

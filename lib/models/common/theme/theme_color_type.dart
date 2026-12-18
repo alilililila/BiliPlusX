@@ -20,4 +20,6 @@ const List<({Color color, String label})> colorThemeTypes = [
   (color: Colors.blueGrey, label: '蓝灰色'),
   (color: Colors.brown, label: '棕色'),
   (color: Colors.grey, label: '灰色'),
+  // 追加在末尾，避免既有用户已保存的颜色下标发生偏移
+  (color: Color(0xFFFF6699), label: '粉色'),
 ];

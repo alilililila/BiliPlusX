@@ -11,7 +11,7 @@ class DelayedVisibility extends StatefulWidget {
     super.key,
     required this.visible,
     required this.child,
-    this.delay = const Duration(milliseconds: 600),
+    this.delay = const Duration(milliseconds: 1000),
     this.duration = const Duration(milliseconds: 120),
   });
 
