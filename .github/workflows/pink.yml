@@ -26,6 +26,7 @@ jobs:
                 sed -i 's/androidInfo\.supportedAbis\.first/"pink"/g' lib/utils/update.dart
                 sed -i 's/com\.example\.piliplusx/tv\.danmaku\.bili/g' \
                   android/app/build.gradle.kts \
+                  android/app/proguard-rules.pro \
                   android/app/src/profile/AndroidManifest.xml \
                   android/app/src/main/AndroidManifest.xml \
                   android/app/src/main/kotlin/com/example/piliplusx/MainActivity.kt \
