@@ -54,6 +54,7 @@ abstract final class SettingBoxKey {
       enableLongShowControl = 'enableLongShowControl',
       enableHoverShowControls = 'enableHoverShowControls',
       horizontalScreen = 'horizontalScreen',
+      tabletPlayerImmersion = 'tabletPlayerImmersion',
       CDNService = 'CDNService',
       customCDNUrl = 'customCDNUrl',
       disableAudioCDN = 'disableAudioCDN',

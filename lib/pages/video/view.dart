@@ -121,6 +121,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
+  bool get enableTabletPlayerImmersion =>
+      videoDetailController.plPlayerController.tabletPlayerImmersion;
+
   bool get pipNoDanmaku =>
       videoDetailController.plPlayerController.pipNoDanmaku;
 
@@ -817,6 +820,90 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     },
   );
 
+  /// 平板播放器沉浸：左侧整列为播放器，右侧为简介/评论/播放列表
+  Widget get childWhenDisabledLandscapeImmersion => Obx(
+    () {
+      final isFullScreen = this.isFullScreen;
+      return SimpleScaffold(
+        appBar: removeAppBar(isFullScreen)
+            ? null
+            : SimpleAppBar(
+                height: padding.top,
+                brightness: colorScheme.brightness,
+              ),
+        body: Padding(
+          padding: isFullScreen
+              ? EdgeInsets.zero
+              : padding.copyWith(top: 0, bottom: 0),
+          child: _childWhenDisabledLandscapeImmersionInner(isFullScreen),
+        ),
+      );
+    },
+  );
+
+  Widget _childWhenDisabledLandscapeImmersionInner(bool isFullScreen) {
+    double width =
+        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
+    if (maxWidth >= 560) {
+      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
+    }
+    final videoWidth = isFullScreen ? maxWidth : width;
+    final double videoHeight = isFullScreen
+        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        : maxHeight - padding.top;
+    final double introWidth = maxWidth - width - padding.horizontal;
+    final double introHeight = maxHeight - padding.top;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: videoWidth,
+          height: videoHeight,
+          child: videoPlayer(
+            width: videoWidth,
+            height: videoHeight,
+          ),
+        ),
+        Offstage(
+          offstage: isFullScreen,
+          child: SizedBox(
+            width: introWidth,
+            height: introHeight,
+            child: MiniScaffold(
+              key: videoDetailController.childKey,
+              body: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  buildTabBar(),
+                  Expanded(
+                    child: wrapTabContent(
+                      tabBarView(
+                        controller: videoDetailController.tabCtr,
+                        children: [
+                          // 复用手机播放页的简介页样式
+                          videoIntro(
+                            width: introWidth,
+                            height: introHeight,
+                            isHorizontal: false,
+                            portrait: true,
+                          ),
+                          if (videoDetailController.showReply)
+                            videoReplyPanel(),
+                          if (_shouldShowSeasonPanel) seasonPanel,
+                        ],
+                      ),
+                      resolveCtr: _landscapeTabScrollCtr,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Widget childSplit(double ratio) {
     final double videoHeight = maxHeight - padding.vertical;
     final double width = videoHeight * ratio;
@@ -1329,7 +1416,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     } else if (!videoDetailController.horizontalScreen) {
       child = childWhenDisabled;
     } else if (maxWidth / maxHeight >= kScreenRatio) {
-      child = childWhenDisabledLandscape;
+      child = enableTabletPlayerImmersion
+          ? childWhenDisabledLandscapeImmersion
+          : childWhenDisabledLandscape;
     } else if (maxWidth / Style.aspectRatio16x9 < 0.4 * maxHeight) {
       child = childWhenDisabled;
     } else {
@@ -1741,10 +1830,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     bool? isHorizontal,
     bool needRelated = true,
     bool needCtr = true,
+    bool? portrait,
   }) {
     if (videoDetailController.isFileSource) {
       return localIntroPanel(needCtr: needCtr);
     }
+    final bool introIsPortrait = portrait ?? isPortrait;
 
     Widget child = CustomScrollView(
       key: const PageStorageKey(CommonIntroController),
@@ -1760,7 +1851,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showAiBottomSheet: showAiBottomSheet,
             showEpisodes: showEpisodes,
             onShowMemberPage: onShowMemberPage,
-            isPortrait: isPortrait,
+            isPortrait: introIsPortrait,
             isHorizontal: isHorizontal ?? width! / height! >= kScreenRatio,
           ),
           if (needRelated && videoDetailController.showRelatedVideo) ...[
@@ -1786,7 +1877,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showEpisodes: showEpisodes,
             showIntroDetail: showIntroDetail,
             maxWidth: width ?? maxWidth,
-            isPortrait: isPortrait,
+            isPortrait: introIsPortrait,
           ),
         SliverToBoxAdapter(
           child: SizedBox(

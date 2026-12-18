@@ -80,6 +80,13 @@ List<SettingsModel> get styleSettings => [
     onChanged: _onHorizontalScreenChanged,
   ),
   const SwitchModel(
+    title: '平板播放器沉浸',
+    subtitle: '横屏播放页左侧整列为播放器，简介与评论收纳在右侧',
+    leading: Icon(Icons.smart_display_outlined),
+    setKey: SettingBoxKey.tabletPlayerImmersion,
+    defaultVal: true,
+  ),
+  const SwitchModel(
     title: '改用侧边栏',
     subtitle: '开启后底栏与顶栏被替换，且相关设置失效',
     leading: Icon(Icons.chrome_reader_mode_outlined),

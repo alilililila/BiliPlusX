@@ -904,6 +904,9 @@ abstract final class Pref {
     return horizontalScreen;
   }
 
+  static bool get tabletPlayerImmersion =>
+      _setting.get(SettingBoxKey.tabletPlayerImmersion, defaultValue: true);
+
   static String get banWordForDyn =>
       _setting.get(SettingBoxKey.banWordForDyn, defaultValue: '');
 
