@@ -494,7 +494,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   late final bool autoExitFullscreen = Pref.autoExitFullscreen;
   late final bool autoPlayEnable = Pref.autoPlayEnable;
   late final bool enableVerticalExpand = Pref.enableVerticalExpand;
-  late final bool tabletPlayerImmersion = Pref.tabletPlayerImmersion;
   late final bool enableLandscapeAutoFullscreen =
       Pref.enableLandscapeAutoFullscreen;
   late final bool pipNoDanmaku = Pref.pipNoDanmaku;
@@ -944,7 +943,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       player,
       configuration: VideoControllerConfiguration(
         enableHardwareAcceleration: hwdec != null,
-        androidAttachSurfaceAfterVideoParameters: false,
         hwdec: hwdec,
       ),
     );

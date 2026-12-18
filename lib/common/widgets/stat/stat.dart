@@ -33,7 +33,7 @@ class StatWidget extends StatelessWidget {
         ),
         Text(
           NumUtils.numFormat(value),
-          style: TextStyle(fontSize: 12, color: color),
+          style: TextStyle(fontSize: 13, color: color),
         ),
       ],
     );

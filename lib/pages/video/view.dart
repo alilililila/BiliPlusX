@@ -70,6 +70,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, clampDouble;
@@ -121,8 +122,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
-  bool get enableTabletPlayerImmersion =>
-      videoDetailController.plPlayerController.tabletPlayerImmersion;
+  bool get enableTabletPlayerImmersion => Pref.tabletPlayerImmersion;
 
   bool get pipNoDanmaku =>
       videoDetailController.plPlayerController.pipNoDanmaku;
@@ -938,7 +938,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         children: [
                           videoIntro(
                             width: introWidth,
-                            height: maxHeight,
+                            height: maxHeight - padding.top,
                           ),
                           if (videoDetailController.showReply) videoReplyPanel(),
                           if (_shouldShowSeasonPanel) seasonPanel,
@@ -1051,7 +1051,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (height > maxHeight) {
       return childSplit(Style.aspectRatio16x9);
     }
-    final introHeight = maxHeight - height - padding.top;
+    // 极宽屏下播放器高度可能吃掉整屏，简介高度至少为 0，避免负高度断言
+    final introHeight = max(0.0, maxHeight - height - padding.top);
     final showIntro =
         videoDetailController.isUgc && videoDetailController.showRelatedVideo;
     return Row(

@@ -47,6 +47,7 @@ import 'package:PiliPlus/plugin/pl_player/widgets/app_bar_ani.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/backward_seek.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/bottom_control.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/common_btn.dart';
+import 'package:PiliPlus/plugin/pl_player/widgets/delayed_visibility.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/forward_seek.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/mpv_convert_webp.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/play_pause_btn.dart';
@@ -2102,10 +2103,14 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ],
 
         Obx(() {
-          if (plPlayerController.dataStatus.loading ||
+          // 短暂加载（<700ms）不再闪出加载图标，只有真的卡住才显示
+          final visible =
+              plPlayerController.dataStatus.loading ||
               (plPlayerController.isBuffering.value &&
-                  plPlayerController.playerStatus.isPlaying)) {
-            return Center(
+                  plPlayerController.playerStatus.isPlaying);
+          return DelayedVisibility(
+            visible: visible,
+            child: Center(
               child: GestureDetector(
                 onTap: plPlayerController.refreshPlayer,
                 child: Container(
@@ -2150,10 +2155,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   ),
                 ),
               ),
-            );
-          } else {
-            return const SizedBox.shrink();
-          }
+            ),
+          );
         }),
 
         /// 点击 快进/快退

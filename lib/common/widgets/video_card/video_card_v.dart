@@ -162,7 +162,7 @@ class VideoCardV extends StatelessWidget {
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: const TextStyle(height: 1.38),
+                style: const TextStyle(height: 1.38, fontSize: 15),
               ),
             ),
             videoStat(theme),
@@ -208,7 +208,7 @@ class VideoCardV extends StatelessWidget {
                     semanticsLabel: 'UP：${videoItem.owner.name}',
                     style: TextStyle(
                       height: 1.5,
-                      fontSize: theme.textTheme.labelMedium!.fontSize,
+                      fontSize: (theme.textTheme.labelMedium!.fontSize ?? 12) + 1,
                       color: theme.colorScheme.outline,
                     ),
                   ),

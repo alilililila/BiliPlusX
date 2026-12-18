@@ -143,10 +143,10 @@ List<SettingsModel> get playSettings => [
       },
     ),
   if (PlatformUtils.isMobile && Pref.enableAppVolume)
-    SwitchModel(
+    const SwitchModel(
       title: '音量增强',
       subtitle: '在应用内音量模式下允许放大至 200%',
-      leading: const Icon(Icons.volume_up_outlined),
+      leading: Icon(Icons.volume_up_outlined),
       setKey: SettingBoxKey.enableVolumeBoost,
       defaultVal: false,
     ),
