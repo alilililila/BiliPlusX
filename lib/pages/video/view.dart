@@ -802,7 +802,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget get childWhenDisabledLandscape => Obx(
+  Widget _landscapeScaffold(
+    Widget Function(bool isFullScreen) builder,
+  ) => Obx(
     () {
       final isFullScreen = this.isFullScreen;
       return SimpleScaffold(
@@ -816,45 +818,27 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           padding: isFullScreen
               ? EdgeInsets.zero
               : padding.copyWith(top: 0, bottom: 0),
-          child: childWhenDisabledLandscapeInner(isFullScreen),
+          child: builder(isFullScreen),
         ),
       );
     },
   );
+
+  Widget get childWhenDisabledLandscape =>
+      _landscapeScaffold(childWhenDisabledLandscapeInner);
 
   /// 平板播放器沉浸：左侧整列为播放器，右侧为简介/评论/播放列表
-  Widget get childWhenDisabledLandscapeImmersion => Obx(
-    () {
-      final isFullScreen = this.isFullScreen;
-      return SimpleScaffold(
-        appBar: removeAppBar(isFullScreen)
-            ? null
-            : SimpleAppBar(
-                height: padding.top,
-                brightness: colorScheme.brightness,
-              ),
-        body: Padding(
-          padding: isFullScreen
-              ? EdgeInsets.zero
-              : padding.copyWith(top: 0, bottom: 0),
-          child: _childWhenDisabledLandscapeImmersionInner(isFullScreen),
-        ),
-      );
-    },
-  );
+  Widget get childWhenDisabledLandscapeImmersion =>
+      _landscapeScaffold(_childWhenDisabledLandscapeImmersionInner);
 
-  Widget _childWhenDisabledLandscapeImmersionInner(bool isFullScreen) {
-    double width =
-        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-    if (maxWidth >= 560) {
-      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
-    }
-    final videoWidth = isFullScreen ? maxWidth : width;
-    final double videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-        : maxHeight - padding.top;
-    final double introWidth = maxWidth - width - padding.horizontal;
-    final double introHeight = maxHeight - padding.top;
+  Widget _landscapeSplitPanel({
+    required bool isFullScreen,
+    required double videoWidth,
+    required double videoHeight,
+    required double introWidth,
+    required double introHeight,
+    required Widget intro,
+  }) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -882,13 +866,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                       tabBarView(
                         controller: videoDetailController.tabCtr,
                         children: [
-                          // 复用手机播放页的简介页样式
-                          videoIntro(
-                            width: introWidth,
-                            height: introHeight,
-                            isHorizontal: false,
-                            compact: true,
-                          ),
+                          intro,
                           if (videoDetailController.showReply)
                             videoReplyPanel(),
                           if (_shouldShowSeasonPanel) seasonPanel,
@@ -906,55 +884,49 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
+  Widget _childWhenDisabledLandscapeImmersionInner(bool isFullScreen) {
+    double width =
+        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
+    if (maxWidth >= 560) {
+      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
+    }
+    final videoWidth = isFullScreen ? maxWidth : width;
+    final double videoHeight = isFullScreen
+        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        : maxHeight - padding.top;
+    final double introWidth = maxWidth - width - padding.horizontal;
+    final double introHeight = maxHeight - padding.top;
+    return _landscapeSplitPanel(
+      isFullScreen: isFullScreen,
+      videoWidth: videoWidth,
+      videoHeight: videoHeight,
+      introWidth: introWidth,
+      introHeight: introHeight,
+      // 复用手机播放页的简介页样式
+      intro: videoIntro(
+        width: introWidth,
+        height: introHeight,
+        isHorizontal: false,
+        compact: true,
+      ),
+    );
+  }
+
   Widget childSplit(double ratio) {
     final double videoHeight = maxHeight - padding.vertical;
     final double width = videoHeight * ratio;
-    final videoWidth = isFullScreen ? maxWidth : width;
-    final introWidth = maxWidth - width - padding.horizontal;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: videoWidth,
-          height: videoHeight,
-          child: videoPlayer(
-            width: videoWidth,
-            height: videoHeight,
-          ),
-        ),
-        Offstage(
-          offstage: isFullScreen,
-          child: SizedBox(
-            width: introWidth,
-            height: maxHeight - padding.top,
-            child: MiniScaffold(
-              key: videoDetailController.childKey,
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  buildTabBar(),
-                  Expanded(
-                    child: wrapTabContent(
-                      tabBarView(
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          videoIntro(
-                            width: introWidth,
-                            height: maxHeight - padding.top,
-                          ),
-                          if (videoDetailController.showReply) videoReplyPanel(),
-                          if (_shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      resolveCtr: _landscapeTabScrollCtr,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
+    final double introWidth = maxWidth - width - padding.horizontal;
+    final double introHeight = maxHeight - padding.top;
+    return _landscapeSplitPanel(
+      isFullScreen: isFullScreen,
+      videoWidth: isFullScreen ? maxWidth : width,
+      videoHeight: videoHeight,
+      introWidth: introWidth,
+      introHeight: introHeight,
+      intro: videoIntro(
+        width: introWidth,
+        height: introHeight,
+      ),
     );
   }
 

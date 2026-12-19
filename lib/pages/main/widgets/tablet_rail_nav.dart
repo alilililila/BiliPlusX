@@ -45,7 +45,7 @@ class TabletRailNav extends StatelessWidget {
       if (type == NavigationBarType.mine) continue;
       primary.add(
         Padding(
-          padding: EdgeInsets.only(top: primary.isEmpty ? 0 : 10),
+          padding: EdgeInsets.only(top: primary.isEmpty ? 0 : 12),
           child: _RailItem(
             type: type,
             selected: i == selectedIndex,
@@ -78,9 +78,9 @@ class TabletRailNav extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             8,
-            padding.top + 16,
+            padding.top + 20,
             8,
-            padding.bottom + 28,
+            padding.bottom + 36,
           ),
           child: Column(
             children: [
@@ -92,7 +92,7 @@ class TabletRailNav extends StatelessWidget {
               ),
               if (bottomExtras != null) ...[
                 bottomExtras!,
-                const SizedBox(height: 12),
+                const SizedBox(height: 14),
               ],
               if (mineIndex >= 0)
                 _RailItem(
@@ -184,23 +184,25 @@ class _RailItem extends StatelessWidget {
   }
 }
 
-enum _RailIconKind { home, dynamics, profile }
+enum _RailIconKind { home, dynamics, profile, search }
 
 class _RailIcon extends StatelessWidget {
   const _RailIcon({
     required this.kind,
     required this.color,
     required this.selected,
+    this.size = 20,
   });
 
   final _RailIconKind kind;
   final Color color;
   final bool selected;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     return CustomPaint(
-      size: const Size.square(20),
+      size: Size.square(size),
       painter: _RailIconPainter(kind: kind, color: color, bold: selected),
     );
   }
@@ -301,6 +303,17 @@ class _RailIconPainter extends CustomPainter {
             cy + 6.2 * s,
           );
         canvas.drawPath(path, paint);
+      case _RailIconKind.search:
+        paint.strokeWidth = 1.8 * s;
+        final circleCenter = Offset(cx - 1.0 * s, cy - 1.0 * s);
+        final r = 6.2 * s;
+        canvas.drawCircle(circleCenter, r, paint);
+        final offset = r * 0.72;
+        canvas.drawLine(
+          Offset(circleCenter.dx + offset, circleCenter.dy + offset),
+          Offset(cx + 7.6 * s, cy + 7.6 * s),
+          paint,
+        );
     }
   }
 
@@ -324,39 +337,11 @@ class YuiRailSearchIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      size: Size.square(size),
-      painter: _SearchIconPainter(color: color),
+    return _RailIcon(
+      kind: _RailIconKind.search,
+      color: color,
+      selected: false,
+      size: size,
     );
   }
-}
-
-class _SearchIconPainter extends CustomPainter {
-  const _SearchIconPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..isAntiAlias = true
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeWidth = 1.8
-      ..color = color;
-    final r = size.shortestSide * 0.31;
-    final cx = size.width * 0.44;
-    final cy = size.height * 0.44;
-    canvas.drawCircle(Offset(cx, cy), r, paint);
-    final offset = r * 0.72;
-    canvas.drawLine(
-      Offset(cx + offset, cy + offset),
-      Offset(size.width * 0.88, size.height * 0.88),
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_SearchIconPainter oldDelegate) =>
-      oldDelegate.color != color;
 }

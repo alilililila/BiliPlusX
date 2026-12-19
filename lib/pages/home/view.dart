@@ -44,6 +44,13 @@ class _HomePageState extends CommonPageState<HomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return Obx(() {
+      _homeController.tabConfigVersion.value;
+      return _buildContent(context);
+    });
+  }
+
+  Widget _buildContent(BuildContext context) {
     Widget tabBar;
     if (_homeController.tabs.length > 1) {
       tabBar = Padding(

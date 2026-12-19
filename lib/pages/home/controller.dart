@@ -19,6 +19,8 @@ class HomeController extends GetxController
     with GetSingleTickerProviderStateMixin, ScrollOrRefreshMixin {
   late List<HomeTabType> tabs;
   late TabController tabController;
+  bool _tabInitialized = false;
+  final RxInt tabConfigVersion = 0.obs;
 
   RxBool? showTopBar;
   late final bool hideTopBar;
@@ -64,23 +66,46 @@ class HomeController extends GetxController
   Future<void> showRefresh() => controller.showRefresh();
 
   void setTabConfig() {
-    final tabs = GStorage.setting.get(SettingBoxKey.tabBarSort) as List?;
-    if (tabs != null) {
-      this.tabs = tabs.map((i) => HomeTabType.values[i]).toList();
-    } else {
-      this.tabs = HomeTabType.values;
-    }
-
+    final oldController = _tabInitialized ? tabController : null;
+    final currentType =
+        oldController != null &&
+            oldController.index >= 0 &&
+            oldController.index < tabs.length
+        ? tabs[oldController.index]
+        : HomeTabType.rcmd;
+    final available = HomeTabType.visible(
+      showHk: Pref.apiHKUrl.isNotEmpty,
+    );
+    final cached = GStorage.setting.get(SettingBoxKey.tabBarSort) as List?;
+    final configured = cached
+        ?.map((i) => HomeTabType.values[i])
+        .where(available.contains)
+        .toList();
+    tabs = configured == null || configured.isEmpty
+        ? available.toList()
+        : configured;
+    final initialType = tabs.contains(currentType)
+        ? currentType
+        : HomeTabType.rcmd;
     tabController = TabController(
-      initialIndex: max(0, this.tabs.indexOf(HomeTabType.rcmd)),
-      length: this.tabs.length,
+      initialIndex: max(0, tabs.indexOf(initialType)),
+      length: tabs.length,
       vsync: this,
     );
+    _tabInitialized = true;
+    if (oldController != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        oldController.dispose();
+      });
+    }
+    tabConfigVersion.value++;
   }
 
   @override
   void dispose() {
-    tabController.dispose();
+    if (_tabInitialized) {
+      tabController.dispose();
+    }
     super.dispose();
   }
 

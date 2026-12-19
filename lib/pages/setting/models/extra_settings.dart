@@ -428,6 +428,9 @@ List<SettingsModel> get extraSettings => [
 
                   Get.back();
                   await GStorage.setting.put(SettingBoxKey.apiHKUrl, valueStr);
+                  if (Get.isRegistered<HomeController>()) {
+                    Get.find<HomeController>().setTabConfig();
+                  }
                   setState();
                 },
                 child: const Text('确定'),

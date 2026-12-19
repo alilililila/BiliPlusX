@@ -78,7 +78,7 @@ class _RcmdPageState extends State<RcmdPage>
     crossAxisSpacing: Style.cardSpace,
     maxCrossAxisExtent: Pref.recommendCardWidth,
     childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(76),
+    mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
   );
 
   Widget _buildBody(LoadingState<List<dynamic>?> loadingState) {

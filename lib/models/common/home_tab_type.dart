@@ -28,6 +28,11 @@ enum HomeTabType implements EnumWithLabel {
   final String label;
   const HomeTabType(this.label);
 
+  /// 未配置港澳台代理时不展示港澳台番剧标签页
+  static List<HomeTabType> visible({required bool showHk}) => showHk
+      ? values
+      : values.where((e) => e != HomeTabType.hk_bangumi).toList();
+
   ScrollOrRefreshMixin Function() get ctr => switch (this) {
     HomeTabType.live => Get.find<LiveController>,
     HomeTabType.rcmd => Get.find<RcmdController>,

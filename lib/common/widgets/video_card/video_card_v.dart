@@ -237,7 +237,7 @@ class VideoCardV extends StatelessWidget {
                     text: videoItem.rcmdReason,
                     isStack: false,
                     size: .small,
-                    type: .secondary,
+                    type: .line_primary,
                   ),
                 if (videoItem.goto == 'picture')
                   const PBadge(

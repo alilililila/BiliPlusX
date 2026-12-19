@@ -281,6 +281,9 @@ class _Preview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
+    final visibleTabs = HomeTabType.visible(
+      showHk: Pref.apiHKUrl.isNotEmpty,
+    );
     const cardH = SizedBox(
       height: 110,
       child: VideoCardHSkeleton(skeleton: false),
@@ -344,12 +347,12 @@ class _Preview extends StatelessWidget {
         ),
         DefaultTabController(
           initialIndex: 1,
-          length: HomeTabType.values.length,
+          length: visibleTabs.length,
           child: SizedBox(
             height: 42,
             child: TabBar(
               dividerHeight: 0,
-              tabs: HomeTabType.values.map((e) => Tab(text: e.label)).toList(),
+              tabs: visibleTabs.map((e) => Tab(text: e.label)).toList(),
             ),
           ),
         ),

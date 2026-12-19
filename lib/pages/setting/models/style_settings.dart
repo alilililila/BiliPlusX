@@ -426,7 +426,7 @@ List<SettingsModel> get styleSettings => [
       '/barSetting',
       arguments: {
         'key': SettingBoxKey.tabBarSort,
-        'defaultBars': HomeTabType.values,
+        'defaultBars': HomeTabType.visible(showHk: Pref.apiHKUrl.isNotEmpty),
         'title': '首页标签页',
       },
     ),
