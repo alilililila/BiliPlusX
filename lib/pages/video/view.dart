@@ -1506,8 +1506,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     Widget tabBar() {
       final flag = !needIndicator || tabs.length == 1;
-      // 选中态颜色：主题粉色提亮一点（浅粉），指示条同色
-      final activeColor = Color.lerp(colorScheme.primary, Colors.white, 0.25)!;
+      // 选中态颜色：与主题默认粉色同色系（#FF6699），指示条同色
+      const activeColor = Color(0xFFFF6699);
       return TabBar(
         padding: .zero,
         dividerHeight: 0,

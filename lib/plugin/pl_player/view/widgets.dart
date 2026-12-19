@@ -414,7 +414,7 @@ class _VideoTime extends LeafRenderObjectWidget {
   final String position;
   final String duration;
 
-  static final double _fontSize = PlatformUtils.isDesktop ? 12 : 10;
+  static final double _fontSize = PlatformUtils.isDesktop ? 13 : 11;
 
   @override
   _RenderVideoTime createRenderObject(BuildContext context) => _RenderVideoTime(

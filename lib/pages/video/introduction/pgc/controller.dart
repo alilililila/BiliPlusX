@@ -467,14 +467,6 @@ class PgcIntroController extends CommonIntroController {
     //   }
     // } catch (_) {}
 
-    // ViewGrpc.view(bvid: bvid).then((res) {
-    //   if (res.isSuccess) {
-    //     ViewPgcAny view = ViewPgcAny.fromBuffer(res.data.supplement.value);
-    //     final userStatus = view.ogvData.userStatus;
-    //     isFollowed.value = userStatus.follow == 1;
-    //     followStatus.value = userStatus.followStatus;
-    //   }
-    // });
 
     final res = await PgcHttp.seasonStatus(seasonId);
     if (res case Success(:final response)) {
