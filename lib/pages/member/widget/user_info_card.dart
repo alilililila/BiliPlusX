@@ -498,16 +498,18 @@ class UserInfoCard extends StatelessWidget {
               onPressed: !isOwner && relation == -1 ? null : onFollow,
               style: ButtonStyle(
                 padding: const WidgetStatePropertyAll(.zero),
-                backgroundColor: relation != 0
-                    ? WidgetStatePropertyAll(colorScheme.onInverseSurface)
-                    : null,
+                backgroundColor: WidgetStatePropertyAll(
+                  relation == 0
+                      ? colorScheme.primary
+                      : colorScheme.onInverseSurface,
+                ),
                 tapTargetSize: .padded,
                 visualDensity: const VisualDensity(vertical: -1.8),
               ),
               child: Text.rich(
-                style: relation != 0
-                    ? TextStyle(color: colorScheme.outline)
-                    : null,
+                style: relation == 0
+                    ? const TextStyle(color: Colors.white)
+                    : TextStyle(color: colorScheme.outline),
                 TextSpan(
                   children: [
                     if (relation == -1) ...[

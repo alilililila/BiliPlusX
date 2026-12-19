@@ -1296,8 +1296,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 底层播放：申请音频焦点 + 启动播放，不含 UI 副作用
   Future<void> _rawPlay() async {
+    // 先拿到音频焦点再出声：原先先 play 再 setActive(true)，系统在起播瞬间
+    // 才收到音频焦点请求，会触发一次焦点/音量切换，听感就是开头声音卡一下
+    await audioSessionHandler?.setActive(true);
     await _videoPlayerController?.play();
-    audioSessionHandler?.setActive(true);
     playerStatus = PlayerStatus.playing;
   }
 

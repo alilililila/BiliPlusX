@@ -460,10 +460,10 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
             visualDensity: const VisualDensity(vertical: -2.8),
             foregroundColor: attr != 0
                 ? colorScheme.outline
-                : colorScheme.onSecondaryContainer,
+                : Colors.white,
             backgroundColor: attr != 0
                 ? colorScheme.onInverseSurface
-                : colorScheme.secondaryContainer,
+                : colorScheme.primary,
           ),
           child: Text(
             switch (attr) {

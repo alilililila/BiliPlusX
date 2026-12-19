@@ -7,7 +7,12 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 mixin GridMixin {
-  late final gridDelegate = Grid.videoCardHDelegate();
+  /// 默认行间距；个别列表（如相关视频）可按需覆写，复用同一个 delegate
+  double get gridMainAxisSpacing => 2;
+
+  late final gridDelegate = Grid.videoCardHDelegate(
+    mainAxisSpacing: gridMainAxisSpacing,
+  );
 
   Widget get gridSkeleton => SliverGrid(
     gridDelegate: gridDelegate,
@@ -23,8 +28,9 @@ abstract final class Grid {
 
   static SliverGridDelegateWithMaxCrossAxisExtent videoCardHDelegate({
     double mainAxisExtent = 110,
+    double mainAxisSpacing = 2,
   }) => SliverGridDelegateWithMaxCrossAxisExtent(
-    mainAxisSpacing: 2,
+    mainAxisSpacing: mainAxisSpacing,
     mainAxisExtent: mainAxisExtent,
     maxCrossAxisExtent: Grid.smallCardWidth * 2,
   );
