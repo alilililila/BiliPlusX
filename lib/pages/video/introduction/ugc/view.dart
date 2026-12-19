@@ -130,7 +130,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
                       videoDetail,
                     ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 12),
                   _buildTitle(isLoading, isHorizontal, videoDetail),
                   const SizedBox(height: 8),
                   Stack(

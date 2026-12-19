@@ -165,7 +165,7 @@ class LiveCardVApp extends StatelessWidget {
             Text(
               item.title.toString(),
               textAlign: TextAlign.start,
-              style: const TextStyle(letterSpacing: 0.3),
+              style: const TextStyle(height: 1.38, fontSize: 15),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
@@ -173,7 +173,8 @@ class LiveCardVApp extends StatelessWidget {
               item.uname.toString(),
               textAlign: TextAlign.start,
               style: TextStyle(
-                fontSize: theme.textTheme.labelMedium!.fontSize,
+                height: 1.5,
+                fontSize: (theme.textTheme.labelMedium!.fontSize ?? 12) + 1,
                 color: theme.colorScheme.outline,
               ),
               maxLines: 1,

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -37,6 +38,7 @@ class TabletRailNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
+    final homeIndex = items.indexOf(NavigationBarType.home);
     final mineIndex = items.indexOf(NavigationBarType.mine);
 
     final primary = <Widget>[];
@@ -45,7 +47,7 @@ class TabletRailNav extends StatelessWidget {
       if (type == NavigationBarType.mine) continue;
       primary.add(
         Padding(
-          padding: EdgeInsets.only(top: primary.isEmpty ? 0 : 6),
+          padding: EdgeInsets.only(top: primary.isEmpty ? 0 : 10),
           child: _RailItem(
             type: type,
             selected: i == selectedIndex,
@@ -78,12 +80,16 @@ class TabletRailNav extends StatelessWidget {
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             8,
-            padding.top + 20,
+            padding.top + 16,
             8,
-            padding.bottom + 14,
+            padding.bottom + 28,
           ),
           child: Column(
             children: [
+              if (homeIndex >= 0) ...[
+                _BrandMark(onTap: () => onSelected(homeIndex)),
+                const SizedBox(height: 14),
+              ],
               Expanded(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
@@ -92,7 +98,7 @@ class TabletRailNav extends StatelessWidget {
               ),
               if (bottomExtras != null) ...[
                 bottomExtras!,
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
               ],
               if (mineIndex >= 0)
                 _RailItem(
@@ -103,6 +109,34 @@ class TabletRailNav extends StatelessWidget {
                   onTap: () => onSelected(mineIndex),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 侧栏顶部：直接展示软件图标（与桌面启动图标同源），点击返回首页。
+class _BrandMark extends StatelessWidget {
+  const _BrandMark({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '首页',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(10),
+          child: Image.asset(
+            Assets.logo2,
+            width: 38,
+            height: 38,
+            fit: BoxFit.cover,
           ),
         ),
       ),
