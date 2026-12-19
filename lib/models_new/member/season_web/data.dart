@@ -1,5 +1,5 @@
 import 'package:PiliPlus/models_new/member/season_web/archive.dart';
-import 'package:PiliPlus/models_new/member/season_web/page.dart';
+import 'package:PiliPlus/models_new/common/page.dart';
 
 class SeasonWebData {
   List<SeasonArchive>? archives;

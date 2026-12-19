@@ -1,5 +1,5 @@
-import 'package:PiliPlus/models_new/space/space_opus/cover.dart';
-import 'package:PiliPlus/models_new/space/space_opus/stat.dart';
+import 'package:PiliPlus/models_new/common/cover.dart';
+import 'package:PiliPlus/models_new/common/stat.dart';
 
 class SpaceOpusItemModel {
   String? content;

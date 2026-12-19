@@ -133,7 +133,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                       children: [
                         PinkIconChip(
                           size: 36,
-                          iconSize: 20,
+                          iconSize: 22,
                           child: Icon(e.icon),
                         ),
                         Text(

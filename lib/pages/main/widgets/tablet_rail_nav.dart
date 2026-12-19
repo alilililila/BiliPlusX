@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -38,7 +37,6 @@ class TabletRailNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.paddingOf(context);
-    final homeIndex = items.indexOf(NavigationBarType.home);
     final mineIndex = items.indexOf(NavigationBarType.mine);
 
     final primary = <Widget>[];
@@ -86,10 +84,6 @@ class TabletRailNav extends StatelessWidget {
           ),
           child: Column(
             children: [
-              if (homeIndex >= 0) ...[
-                _BrandMark(onTap: () => onSelected(homeIndex)),
-                const SizedBox(height: 14),
-              ],
               Expanded(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
@@ -110,31 +104,6 @@ class TabletRailNav extends StatelessWidget {
                 ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// 顶部品牌标：使用 YuiBili 的粉色丝带 Logo（38dp），与 Android 启动图标同款。
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '首页',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Image.asset(
-          Assets.logoYui,
-          width: 38,
-          height: 38,
-          fit: BoxFit.contain,
         ),
       ),
     );
@@ -199,7 +168,7 @@ class _RailItem extends StatelessWidget {
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 12,
                       height: 1.0,
                       color: color,
                       fontWeight: selected ? FontWeight.w500 : FontWeight.w400,

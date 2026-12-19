@@ -1,4 +1,4 @@
-import 'package:PiliPlus/models_new/msg/msg_at/cursor.dart';
+import 'package:PiliPlus/models_new/common/cursor.dart';
 import 'package:PiliPlus/models_new/msg/msg_at/item.dart';
 
 class MsgAtData {
