@@ -248,7 +248,30 @@ class _MainAppState extends PopScopeState<MainApp>
                       (_mainController.hideSideBarLabel ? 80 : 130) +
                       _padding.left,
                 ),
-                child: NavigationDrawer(
+                child: NavigationDrawerTheme(
+                  // 参考 YuiBili 平板侧栏：选中项浅粉圆角底 + 主题粉图标文字，未选中灰色
+                  data: NavigationDrawerThemeData(
+                    indicatorColor: _colorScheme.primary.withValues(alpha: 0.12),
+                    iconTheme: WidgetStateProperty.resolveWith(
+                      (states) => IconThemeData(
+                        color: states.contains(WidgetState.selected)
+                            ? _colorScheme.primary
+                            : _colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    labelTextStyle: WidgetStateProperty.resolveWith(
+                      (states) => TextStyle(
+                        fontSize: 12,
+                        color: states.contains(WidgetState.selected)
+                            ? _colorScheme.primary
+                            : _colorScheme.onSurfaceVariant,
+                        fontWeight: states.contains(WidgetState.selected)
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                  child: NavigationDrawer(
                   /// apply `lib/scripts/navigation_drawer.patch`
                   flex: 5,
                   backgroundColor: Colors.transparent,
@@ -280,6 +303,7 @@ class _MainAppState extends PopScopeState<MainApp>
                         ),
                       )
                       .toList(),
+                  ),
                 ),
               ),
             ),
@@ -292,6 +316,24 @@ class _MainAppState extends PopScopeState<MainApp>
           labelType: _mainController.hideSideBarLabel ? .none : .selected,
           leading: userAndSearchVertical(),
           backgroundColor: Colors.transparent,
+          // 参考 YuiBili 平板侧栏：选中项浅粉圆角底 + 主题粉图标文字，未选中灰色
+          indicatorColor: _colorScheme.primary.withValues(alpha: 0.12),
+          indicatorShape: const RoundedRectangleBorder(
+            borderRadius: .all(.circular(16)),
+          ),
+          selectedIconTheme: IconThemeData(color: _colorScheme.primary),
+          unselectedIconTheme: IconThemeData(
+            color: _colorScheme.onSurfaceVariant,
+          ),
+          selectedLabelTextStyle: TextStyle(
+            fontSize: 12,
+            color: _colorScheme.primary,
+            fontWeight: FontWeight.w600,
+          ),
+          unselectedLabelTextStyle: TextStyle(
+            fontSize: 12,
+            color: _colorScheme.onSurfaceVariant,
+          ),
           onDestinationSelected: _mainController.setIndex,
           selectedIndex: _mainController.selectedIndex.value,
           destinations: _mainController.navigationBars
