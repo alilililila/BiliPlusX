@@ -447,21 +447,14 @@ class _RenderVideoTime extends RenderBox {
   set duration(String value) {
     if (_duration == value) return;
     _duration = value;
-    final paragraph = _buildParagraph(_durationColor, _duration, _fontSize);
-    if (paragraph.maxIntrinsicWidth != _cache?.maxIntrinsicWidth) {
-      markNeedsLayout();
-    } else {
-      markNeedsSemanticsUpdate();
-    }
-    _cache?.dispose();
-    _cache = paragraph;
+    _update();
   }
 
   String _position;
   set position(String value) {
+    if (_position == value) return;
     _position = value;
-    markNeedsPaint();
-    markNeedsSemanticsUpdate();
+    _update();
   }
 
   static const _positionColor = Colors.white;
@@ -469,29 +462,44 @@ class _RenderVideoTime extends RenderBox {
 
   ui.Paragraph? _cache;
 
+  void _update() {
+    final paragraph = _buildParagraph(_position, _duration, _fontSize);
+    if (paragraph.maxIntrinsicWidth != _cache?.maxIntrinsicWidth) {
+      markNeedsLayout();
+    } else {
+      markNeedsSemanticsUpdate();
+    }
+    _cache?.dispose();
+    _cache = paragraph;
+    markNeedsPaint();
+  }
+
+  // 单行显示：当前时间/总时长
   static ui.Paragraph _buildParagraph(
-    Color color,
-    String time,
+    String position,
+    String duration,
     double fontSize,
   ) {
-    final builder =
-        ui.ParagraphBuilder(
-            ui.ParagraphStyle(
-              fontSize: fontSize,
-              height: 1.4,
-              fontFamily: 'Monospace',
-            ),
-          )
-          ..pushStyle(
-            ui.TextStyle(
-              color: color,
-              fontSize: fontSize,
-              height: 1.4,
-              fontFamily: 'Monospace',
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          )
-          ..addText(time);
+    ui.TextStyle style(Color color) => ui.TextStyle(
+      color: color,
+      fontSize: fontSize,
+      height: 1.4,
+      fontFamily: 'Monospace',
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final builder = ui.ParagraphBuilder(
+      ui.ParagraphStyle(
+        fontSize: fontSize,
+        height: 1.4,
+        fontFamily: 'Monospace',
+      ),
+    )
+      ..pushStyle(style(_positionColor))
+      ..addText(position)
+      ..pop()
+      ..pushStyle(style(_durationColor))
+      ..addText('/$duration')
+      ..pop();
     return builder.build()
       ..layout(const ui.ParagraphConstraints(width: .infinity));
   }
@@ -499,11 +507,11 @@ class _RenderVideoTime extends RenderBox {
   @override
   ui.Size computeDryLayout(covariant BoxConstraints constraints) {
     final paragraph = _cache ??= _buildParagraph(
-      _durationColor,
+      _position,
       _duration,
       _fontSize,
     );
-    return Size(paragraph.maxIntrinsicWidth, paragraph.height * 2);
+    return Size(paragraph.maxIntrinsicWidth, paragraph.height);
   }
 
   @override
@@ -511,7 +519,7 @@ class _RenderVideoTime extends RenderBox {
     super.describeSemanticsConfiguration(config);
     config
       ..textDirection = .ltr
-      ..label = 'position:$_position\nduration:$_duration';
+      ..label = '$_position/$_duration';
   }
 
   @override
@@ -521,17 +529,7 @@ class _RenderVideoTime extends RenderBox {
 
   @override
   void paint(PaintingContext context, ui.Offset offset) {
-    final para = _buildParagraph(_positionColor, _position, _fontSize);
-    context.canvas
-      ..drawParagraph(
-        para,
-        Offset(
-          offset.dx + _cache!.maxIntrinsicWidth - para.maxIntrinsicWidth,
-          offset.dy,
-        ),
-      )
-      ..drawParagraph(_cache!, Offset(offset.dx, offset.dy + para.height));
-    para.dispose();
+    context.canvas.drawParagraph(_cache!, offset);
   }
 
   @override
