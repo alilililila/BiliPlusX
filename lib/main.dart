@@ -10,6 +10,7 @@ import 'package:PiliPlus/common/widgets/scale_app.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart';
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
+import 'package:PiliPlus/utils/bili_colors.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/router/app_pages.dart';
 import 'package:PiliPlus/services/account_service.dart';
@@ -297,7 +298,7 @@ class MyApp extends StatelessWidget {
   static (ThemeData, ThemeData) getAllTheme() {
     final dynamicColor = _light != null && _dark != null && Pref.dynamicColor;
 
-    final ColorScheme lightScheme, darkScheme;
+    ColorScheme lightScheme, darkScheme;
     if (dynamicColor) {
       lightScheme = _light!;
       darkScheme = _dark!;
@@ -310,6 +311,13 @@ class MyApp extends StatelessWidget {
 
       lightScheme = brandColor.asColorSchemeSeed(variant, .light);
       darkScheme = brandColor.asColorSchemeSeed(variant, .dark);
+      // 默认粉色主题（colorThemeTypes 索引 1）：主色直接用官方粉 #FF6699，
+      // 否则 Seed 方案会把 #FB7299 算成偏暗的另一档色，导致首页选项卡、
+      // 评论/回复里的用户名与“回复”等跟随 primary 的文字和播放页不一致
+      if (customColor == 1) {
+        lightScheme = lightScheme.copyWith(primary: BiliColors.pinkLight);
+        darkScheme = darkScheme.copyWith(primary: BiliColors.pinkDark);
+      }
     }
 
     return (

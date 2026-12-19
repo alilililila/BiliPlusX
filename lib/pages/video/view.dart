@@ -1506,8 +1506,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     Widget tabBar() {
       final flag = !needIndicator || tabs.length == 1;
-      // 选中态颜色：与主题默认粉色同色系（#FF6699），指示条同色
-      const activeColor = Color(0xFFFF6699);
       return TabBar(
         padding: .zero,
         dividerHeight: 0,
@@ -1515,8 +1513,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         dividerColor: Colors.transparent,
         controller: videoDetailController.tabCtr,
         indicator: flag ? const BoxDecoration() : null,
-        labelColor: activeColor,
-        indicatorColor: activeColor,
+        labelColor: flag ? colorScheme.primary : null,
         labelStyle:
             TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
             const TextStyle(fontSize: 13),
