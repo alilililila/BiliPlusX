@@ -311,13 +311,15 @@ class MyApp extends StatelessWidget {
 
       lightScheme = brandColor.asColorSchemeSeed(variant, .light);
       darkScheme = brandColor.asColorSchemeSeed(variant, .dark);
-      // 默认粉色主题（colorThemeTypes 索引 1）：主色直接用官方粉 #FF6699，
+      // 默认粉色主题（colorThemeTypes 索引 1）：主色直接用玫瑰粉 #FB7299，
       // 否则 Seed 方案会把 #FB7299 算成偏暗的另一档色，导致首页选项卡、
       // 评论/回复里的用户名与“回复”等跟随 primary 的文字和播放页不一致
       if (customColor == 1) {
         lightScheme = lightScheme.copyWith(primary: BiliColors.pinkLight);
         darkScheme = darkScheme.copyWith(primary: BiliColors.pinkDark);
       }
+      // 浅色模式背景用纯白：Seed 方案默认会把背景染成带主色调的浅粉白（surface）
+      lightScheme = lightScheme.copyWith(surface: Colors.white);
     }
 
     return (

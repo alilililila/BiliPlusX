@@ -59,6 +59,14 @@ class _HomePageState extends CommonPageState<HomePage>
             dividerHeight: 0,
             splashBorderRadius: Style.mdRadius,
             tabAlignment: TabAlignment.center,
+            // 参考 YuiBili：选中项为浅粉圆角胶囊底 + 主题粉文字
+            indicatorSize: TabBarIndicatorSize.tab,
+            indicator: BoxDecoration(
+              color: _colorScheme.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            labelColor: _colorScheme.primary,
+            unselectedLabelColor: _colorScheme.onSurfaceVariant,
             onTap: (_) {
               feedBack();
               if (!_homeController.tabController.indexIsChanging) {
