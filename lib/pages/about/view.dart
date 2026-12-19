@@ -9,6 +9,7 @@ import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/dialog/export_import.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/services/logger.dart';
 import 'package:PiliPlus/utils/accounts.dart';
@@ -142,7 +143,7 @@ class _AboutPageState extends State<AboutPage> {
                 ? null
                 : () => Utils.copyText(currentVersion),
             title: const Text('当前版本'),
-            leading: const Icon(Icons.commit_outlined),
+            leading: pinkIconChip(const Icon(Icons.commit_outlined)),
             trailing: Text(
               currentVersion,
               style: subTitleStyle,
@@ -155,7 +156,7 @@ Build Time: ${DateFormatUtils.format(BuildConfig.buildTime, format: DateFormatUt
 Commit Hash: ${BuildConfig.commitHash}''',
               style: const TextStyle(fontSize: 14),
             ),
-            leading: const Icon(Icons.info_outline),
+            leading: pinkIconChip(const Icon(Icons.info_outline)),
             onTap: () => PageUtils.launchURL(
               '${Constants.sourceCodeUrl}/commit/${BuildConfig.commitHash}',
             ),
@@ -171,27 +172,27 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ),
           ListTile(
             onTap: () => PageUtils.launchURL(Constants.sourceCodeUrl),
-            leading: const Icon(Icons.code),
+            leading: pinkIconChip(const Icon(Icons.code)),
             title: const Text('Source Code'),
             subtitle: Text(Constants.sourceCodeUrl, style: subTitleStyle),
           ),
           ListTile(
             onTap: () => PageUtils.launchURL(Constants.upstreamCodeUrl),
-            leading: const Icon(Icons.code),
+            leading: pinkIconChip(const Icon(Icons.code)),
             title: const Text('上游仓库 Code'),
             subtitle: Text(Constants.upstreamCodeUrl, style: subTitleStyle),
           ),
           if (Platform.isAndroid)
             ListTile(
               onTap: AndroidHelper.openLinkVerifySettings,
-              leading: const Icon(MdiIcons.linkBoxOutline),
+              leading: pinkIconChip(const Icon(MdiIcons.linkBoxOutline)),
               title: const Text('打开受支持的链接'),
               trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
             ),
           ListTile(
             onTap: () =>
                 PageUtils.launchURL('${Constants.sourceCodeUrl}/issues'),
-            leading: const Icon(Icons.feedback_outlined),
+            leading: pinkIconChip(const Icon(Icons.feedback_outlined)),
             title: const Text('问题反馈'),
             trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
           ),
@@ -201,7 +202,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
             onSecondaryTap: PlatformUtils.isMobile
                 ? null
                 : LoggerUtils.clearLogs,
-            leading: const Icon(Icons.bug_report_outlined),
+            leading: pinkIconChip(const Icon(Icons.bug_report_outlined)),
             title: const Text('错误日志'),
             subtitle: Text('长按清除日志', style: subTitleStyle),
             trailing: Icon(Icons.arrow_forward, size: 16, color: outline),
@@ -228,7 +229,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
                 );
               }
             },
-            leading: const Icon(Icons.delete_outline),
+            leading: pinkIconChip(const Icon(Icons.delete_outline)),
             title: const Text('清除缓存'),
             subtitle: Obx(
               () => Text(
@@ -239,7 +240,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ),
           ListTile(
             title: const Text('导入/导出登录信息'),
-            leading: const Icon(Icons.import_export_outlined),
+            leading: pinkIconChip(const Icon(Icons.import_export_outlined)),
             onTap: () => showImportExportDialog<Map<String, dynamic>>(
               context,
               title: '登录信息',
@@ -252,7 +253,7 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ListTile(
             title: const Text('导入/导出设置'),
             dense: false,
-            leading: const Icon(Icons.import_export_outlined),
+            leading: pinkIconChip(const Icon(Icons.import_export_outlined)),
             onTap: () => showImportExportDialog<Map<String, dynamic>>(
               context,
               title: '设置',
@@ -264,12 +265,14 @@ Commit Hash: ${BuildConfig.commitHash}''',
           ListTile(
             title: const Text('导入/导出所有数据'),
             dense: false,
-            leading: const Icon(Icons.archive_outlined),
+            leading: pinkIconChip(const Icon(Icons.archive_outlined)),
             onTap: () => showDataImportExportDialog(context),
           ),
           ListTile(
             title: const Text('重置所有设置'),
-            leading: const Icon(Icons.settings_backup_restore_outlined),
+            leading: pinkIconChip(
+              const Icon(Icons.settings_backup_restore_outlined),
+            ),
             onTap: () => showDialog(
               context: context,
               builder: (context) {

@@ -1,4 +1,5 @@
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/models/reply_settings.dart';
@@ -89,7 +90,7 @@ class _ReplySettingState extends State<ReplySetting> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         ListTile(
-          leading: const Icon(Icons.shield_outlined),
+          leading: pinkIconChip(const Icon(Icons.shield_outlined)),
           title: const Text('屏蔽低等级用户评论'),
           subtitle: Text(
             _level == 0 ? '已关闭' : '屏蔽 Lv${_level - 1} 及以下的评论',

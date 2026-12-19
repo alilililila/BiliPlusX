@@ -104,6 +104,7 @@ class VideoCardV extends StatelessWidget {
                     builder: (context, boxConstraints) {
                       double maxWidth = boxConstraints.maxWidth;
                       double maxHeight = boxConstraints.maxHeight;
+                      const overlayColor = Color(0xF5FFFFFF);
                       return Stack(
                         clipBehavior: Clip.none,
                         children: [
@@ -113,16 +114,71 @@ class VideoCardV extends StatelessWidget {
                             height: maxHeight,
                             borderRadius: const .vertical(top: .circular(12)),
                           ),
-                          if (videoItem.duration > 0)
-                            PBadge(
-                              bottom: 6,
-                              right: 7,
-                              size: .small,
-                              type: .gray,
-                              text: DurationUtils.formatDuration(
-                                videoItem.duration,
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: 32,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [
+                                    Colors.transparent,
+                                    Colors.black.withValues(alpha: 0.48),
+                                  ],
+                                ),
                               ),
                             ),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(7, 0, 7, 5),
+                              child: Row(
+                                children: [
+                                  StatWidget(
+                                    type: .play,
+                                    value: videoItem.stat.view,
+                                    color: overlayColor,
+                                    iconSize: 12,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                  if (videoItem.goto != 'picture') ...[
+                                    const SizedBox(width: 8),
+                                    Expanded(
+                                      child: StatWidget(
+                                        type: .danmaku,
+                                        value: videoItem.stat.danmu,
+                                        color: overlayColor,
+                                        iconSize: 12,
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ] else
+                                    const Spacer(),
+                                  if (videoItem.duration > 0)
+                                    Text(
+                                      DurationUtils.formatDuration(
+                                        videoItem.duration,
+                                      ),
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontSize: 11.5,
+                                        fontWeight: FontWeight.w600,
+                                        color: overlayColor,
+                                        height: 1.0,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
                         ],
                       );
                     },
@@ -165,7 +221,6 @@ class VideoCardV extends StatelessWidget {
                 style: const TextStyle(height: 1.38, fontSize: 15),
               ),
             ),
-            videoStat(theme),
             Row(
               spacing: 2,
               children: [
@@ -208,11 +263,27 @@ class VideoCardV extends StatelessWidget {
                     semanticsLabel: 'UP：${videoItem.owner.name}',
                     style: TextStyle(
                       height: 1.5,
-                      fontSize: (theme.textTheme.labelMedium!.fontSize ?? 12) + 1,
+                      fontSize:
+                          (theme.textTheme.labelMedium!.fontSize ?? 12) + 1,
                       color: theme.colorScheme.outline,
                     ),
                   ),
                 ),
+                if (videoItem is RcmdVideoItemModel) ...[
+                  const SizedBox(width: 6),
+                  Text(
+                    DateFormatUtils.dateFormat(
+                      videoItem.pubdate,
+                      short: shortFormat,
+                      long: longFormat,
+                    ),
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: theme.textTheme.labelSmall!.fontSize,
+                      color: theme.colorScheme.outline.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
                 if (videoItem.goto == 'av') const SizedBox(width: 10),
               ],
             ),
@@ -224,40 +295,4 @@ class VideoCardV extends StatelessWidget {
 
   static final shortFormat = DateFormat('M-d');
   static final longFormat = DateFormat('yy-M-d');
-
-  Widget videoStat(ThemeData theme) {
-    return Row(
-      children: [
-        StatWidget(
-          type: .play,
-          value: videoItem.stat.view,
-        ),
-        if (videoItem.goto != 'picture') ...[
-          const SizedBox(width: 4),
-          StatWidget(
-            type: .danmaku,
-            value: videoItem.stat.danmu,
-          ),
-        ],
-        if (videoItem is RcmdVideoItemModel) ...[
-          const Spacer(),
-          Text.rich(
-            maxLines: 1,
-            TextSpan(
-              style: TextStyle(
-                fontSize: theme.textTheme.labelSmall!.fontSize,
-                color: theme.colorScheme.outline.withValues(alpha: 0.8),
-              ),
-              text: DateFormatUtils.dateFormat(
-                videoItem.pubdate,
-                short: shortFormat,
-                long: longFormat,
-              ),
-            ),
-          ),
-          const SizedBox(width: 2),
-        ],
-      ],
-    );
-  }
 }

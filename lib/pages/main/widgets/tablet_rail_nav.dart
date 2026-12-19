@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -86,10 +87,7 @@ class TabletRailNav extends StatelessWidget {
           child: Column(
             children: [
               if (homeIndex >= 0) ...[
-                _BrandMark(
-                  color: colorScheme.primary,
-                  onTap: () => onSelected(homeIndex),
-                ),
+                _BrandMark(onTap: () => onSelected(homeIndex)),
                 const SizedBox(height: 14),
               ],
               Expanded(
@@ -118,11 +116,10 @@ class TabletRailNav extends StatelessWidget {
   }
 }
 
-/// 顶部品牌标：粉色圆角方块（38dp，圆角 10dp），中间白色 P；与 Android 启动图标同款。
+/// 顶部品牌标：使用 YuiBili 的粉色丝带 Logo（38dp），与 Android 启动图标同款。
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.color, required this.onTap});
+  const _BrandMark({required this.onTap});
 
-  final Color color;
   final VoidCallback onTap;
 
   @override
@@ -133,56 +130,15 @@ class _BrandMark extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: CustomPaint(
-          size: const Size.square(38),
-          painter: _BrandMarkPainter(color: color),
+        child: Image.asset(
+          Assets.logoYui,
+          width: 38,
+          height: 38,
+          fit: BoxFit.contain,
         ),
       ),
     );
   }
-}
-
-class _BrandMarkPainter extends CustomPainter {
-  const _BrandMarkPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(size.shortestSide * 28 / 108),
-    );
-    canvas.drawRRect(
-      rect,
-      Paint()
-        ..isAntiAlias = true
-        ..color = color,
-    );
-    final tp = TextPainter(
-      text: TextSpan(
-        text: 'P',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size.shortestSide * 0.58,
-          fontWeight: FontWeight.w700,
-          height: 1.0,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(
-      canvas,
-      Offset(
-        (size.width - tp.width) / 2,
-        (size.height - tp.height) / 2,
-      ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BrandMarkPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _RailItem extends StatelessWidget {
@@ -230,13 +186,20 @@ class _RailItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(width: 20, height: 20, child: Center(child: badge ?? icon)),
+                SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: Center(child: badge ?? icon),
+                ),
                 if (showLabel) ...[
                   const SizedBox(height: 4),
                   Text(
                     type.label,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 10.5,
+                      fontSize: 14,
                       height: 1.0,
                       color: color,
                       fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
@@ -312,7 +275,12 @@ class _RailIconPainter extends CustomPainter {
           ..lineTo(cx - 5.2 * s, floor - 1.4 * s)
           ..quadraticBezierTo(cx - 5.2 * s, floor, cx - 3.8 * s, floor)
           ..lineTo(cx + 3.8 * s, floor)
-          ..quadraticBezierTo(cx + 5.2 * s, floor, cx + 5.2 * s, floor - 1.4 * s)
+          ..quadraticBezierTo(
+            cx + 5.2 * s,
+            floor,
+            cx + 5.2 * s,
+            floor - 1.4 * s,
+          )
           ..lineTo(cx + 5.2 * s, cy + 1.0 * s);
         canvas
           ..drawPath(path, paint)

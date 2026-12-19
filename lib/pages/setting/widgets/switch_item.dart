@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/dialog/dialog.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -108,7 +109,7 @@ class _SetSwitchItemState extends State<SetSwitchItem> {
       subtitle: widget.subtitle != null
           ? Text(widget.subtitle!, style: subTitleStyle)
           : null,
-      leading: widget.leading,
+      leading: pinkIconChip(widget.leading),
       trailing: trailing,
     );
 

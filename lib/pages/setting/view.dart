@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/http/login.dart';
@@ -192,7 +193,7 @@ class _SettingPageState extends State<SettingPage> {
               (item) => ListTile(
                 tileColor: _getTileColor(theme, item.type),
                 onTap: () => _toPage(item.type),
-                leading: item.icon,
+                leading: pinkIconChip(item.icon),
                 title: Text(item.type.title, style: titleStyle),
                 subtitle: item.subtitle == null
                     ? null
@@ -201,14 +202,14 @@ class _SettingPageState extends State<SettingPage> {
             ),
         ListTile(
           onTap: () => LoginPageController.switchAccountDialog(context),
-          leading: const Icon(Icons.switch_account_outlined),
+          leading: pinkIconChip(const Icon(Icons.switch_account_outlined)),
           title: Text('切换账号', style: titleStyle),
         ),
         Obx(
           () => _noAccount.value
               ? const SizedBox.shrink()
               : ListTile(
-                  leading: const Icon(Icons.logout_outlined),
+                  leading: pinkIconChip(const Icon(Icons.logout_outlined)),
                   onTap: () => _logoutDialog(context),
                   title: Text('退出登录', style: titleStyle),
                 ),
@@ -216,7 +217,7 @@ class _SettingPageState extends State<SettingPage> {
         ListTile(
           tileColor: _getTileColor(theme, _items.last.type),
           onTap: () => _toPage(_items.last.type),
-          leading: _items.last.icon,
+          leading: pinkIconChip(_items.last.icon),
           title: Text(_items.last.type.title, style: titleStyle),
         ),
       ],

@@ -987,7 +987,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.enableSearchWord, defaultValue: false);
 
   static bool get useSideBar =>
-      _setting.get(SettingBoxKey.useSideBar, defaultValue: false);
+      _setting.get(SettingBoxKey.useSideBar, defaultValue: true);
 
   static bool get hideSideBarLabel =>
       _setting.get(SettingBoxKey.hideSideBarLabel, defaultValue: false);

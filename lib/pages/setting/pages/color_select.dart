@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/skeleton/video_card_v.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/animated_height.dart';
 import 'package:PiliPlus/common/widgets/color_palette.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/main.dart' show MyApp;
 import 'package:PiliPlus/models/common/home_tab_type.dart';
@@ -107,7 +108,7 @@ class _ColorSelectPageState extends State<ColorSelectPage> {
                 Get.changeThemeMode(ThemeUtils.themeMode = result.toThemeMode);
               }
             },
-            leading: const Icon(Icons.flashlight_on_outlined),
+            leading: pinkIconChip(const Icon(Icons.flashlight_on_outlined)),
             title: Text('主题模式', style: titleStyle),
             subtitle: Obx(
               () => Text(
