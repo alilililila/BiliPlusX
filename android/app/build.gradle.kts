@@ -36,6 +36,12 @@ android {
     }
 
     packagingOptions.jniLibs.useLegacyPackaging = true
+    // 仅打包 arm64-v8a 原生库：Flutter 侧本来就是 android-arm64，
+    // 依赖 AAR 附带的 x86_64 / armeabi-v7a libmpv 等不会被使用，直接剔除以减小约 13MB 包体
+    packagingOptions.jniLibs.excludes += listOf(
+        "lib/armeabi-v7a/**",
+        "lib/x86_64/**",
+    )
 
     val keyProperties = Properties().also {
         val properties = rootProject.file("key.properties")

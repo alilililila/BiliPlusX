@@ -36,7 +36,7 @@ class TabletRailNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leftPadding = MediaQuery.paddingOf(context).left;
+    final padding = MediaQuery.paddingOf(context);
     final mineIndex = items.indexOf(NavigationBarType.mine);
 
     final primary = <Widget>[];
@@ -72,11 +72,16 @@ class TabletRailNav extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.only(left: leftPadding),
+      padding: EdgeInsets.only(left: padding.left),
       child: SizedBox(
         width: railWidth,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+          padding: EdgeInsets.fromLTRB(
+            8,
+            padding.top + 20,
+            8,
+            padding.bottom + 14,
+          ),
           child: Column(
             children: [
               Expanded(
