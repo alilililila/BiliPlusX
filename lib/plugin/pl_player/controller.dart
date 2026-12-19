@@ -844,6 +844,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       await _initializePlayer();
       onInit?.call();
     } catch (err, stackTrace) {
+      await audioSessionHandler?.setActive(false);
       dataStatus.value = DataStatus.error;
       if (kDebugMode) {
         debugPrint(stackTrace.toString());
@@ -911,6 +912,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     final opt = {
       'video-sync': Pref.videoSync,
       if (Platform.isAndroid) 'ao': Pref.audioOutput,
+      // 起播预缓冲：mpv 默认 0.2s，页面首帧/封面/弹幕并发初始化时容易瞬时欠载，
+      // 听感就是开头“卡一下”；0.5s 足够撑过起播阶段且不影响后续操作
+      if (Platform.isAndroid) 'audio-buffer': '0.5',
     };
     if (PlatformUtils.isMobile && Pref.enableAppVolume) {
       // 移动平台应用内音量模式：初始化系统音量
@@ -1019,6 +1023,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     assert(!isLive || seekTo == null);
+    if (_autoPlay) {
+      // 提前申请音频焦点：让系统焦点切换在加载/解码阶段完成，
+      // 避免紧贴首帧出声时才切焦点/开音频输出造成起播瞬间声音卡一下
+      await audioSessionHandler?.setActive(true);
+    }
     await player.open(
       Media(
         video,
@@ -1322,10 +1331,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     await _videoPlayerController?.pause();
     playerStatus = .paused;
 
-    // 主动暂停时让出音频焦点
-    if (!isInterrupt) {
-      audioSessionHandler?.setActive(false);
-    }
+    // 暂停时让出音频焦点（被系统打断时焦点已失效，一并复位内部状态）
+    await audioSessionHandler?.setActive(false);
   }
 
   bool tripling = false;

@@ -8,9 +8,15 @@ import 'package:audio_session/audio_session.dart';
 class AudioSessionHandler {
   late AudioSession _session;
   bool _shouldResume = false;
+  bool _isActive = false;
 
-  Future<bool> setActive(bool active) {
-    return _session.setActive(active);
+  Future<bool> setActive(bool active) async {
+    if (_isActive == active) return true;
+    final result = await _session.setActive(active);
+    if (result || !active) {
+      _isActive = active;
+    }
+    return result;
   }
 
   AudioSessionHandler() {
@@ -42,6 +48,7 @@ class AudioSessionHandler {
   }
 
   Future<void> reconfigure() async {
+    _isActive = false;
     await _session.setActive(false);
     await _configureSession();
   }
@@ -66,6 +73,8 @@ class AudioSessionHandler {
       return;
     }
     if (event.begin) {
+      // 焦点已被系统收回，下次播放需要重新申请
+      _isActive = false;
       final player = PlPlayerController.instance;
       switch (event.type) {
         case .duck:

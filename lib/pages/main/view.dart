@@ -9,6 +9,7 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/pages/main/widgets/tablet_rail_nav.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
@@ -235,118 +236,32 @@ class _MainAppState extends PopScopeState<MainApp>
 
   Widget _sideBar() {
     if (_mainController.navigationBars.length > 1) {
-      if (MediaQuery.isTabletOf(context) && _mainController.optTabletNav) {
-        return Padding(
-          padding: const .only(top: 25),
-          child: MediaQuery.removePadding(
-            context: context,
-            removeRight: true,
-            child: Obx(
-              () => DrawerTheme(
-                data: DrawerThemeData(
-                  width:
-                      (_mainController.hideSideBarLabel ? 80 : 130) +
-                      _padding.left,
-                ),
-                child: NavigationDrawerTheme(
-                  // 参考 YuiBili 平板侧栏：选中项浅粉圆角底 + 主题粉图标文字，未选中灰色
-                  data: NavigationDrawerThemeData(
-                    indicatorColor: _colorScheme.primary.withValues(alpha: 0.12),
-                    iconTheme: WidgetStateProperty.resolveWith(
-                      (states) => IconThemeData(
-                        color: states.contains(WidgetState.selected)
-                            ? _colorScheme.primary
-                            : _colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    labelTextStyle: WidgetStateProperty.resolveWith(
-                      (states) => TextStyle(
-                        fontSize: 12,
-                        color: states.contains(WidgetState.selected)
-                            ? _colorScheme.primary
-                            : _colorScheme.onSurfaceVariant,
-                        fontWeight: states.contains(WidgetState.selected)
-                            ? FontWeight.w600
-                            : FontWeight.w400,
-                      ),
-                    ),
-                  ),
-                  child: NavigationDrawer(
-                  /// apply `lib/scripts/navigation_drawer.patch`
-                  flex: 5,
-                  backgroundColor: Colors.transparent,
-                  onDestinationSelected: _mainController.setIndex,
-                  selectedIndex: _mainController.selectedIndex.value,
-                  header: Expanded(flex: 4, child: userAndSearchVertical()),
-                  tilePadding: const .symmetric(vertical: 5, horizontal: 12),
-                  indicatorShape: _mainController.hideSideBarLabel
-                      ? const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(12)),
-                        )
-                      : const RoundedRectangleBorder(
-                          borderRadius: .all(.circular(16)),
-                        ),
-                  children: _mainController.navigationBars
-                      .map(
-                        (e) => NavigationDrawerDestination(
-                          label: _mainController.hideSideBarLabel
-                              ? Semantics(
-                                  label: e.label,
-                                  child: const SizedBox.shrink(),
-                                )
-                              : Text(e.label),
-                          icon: _buildIcon(type: e),
-                          selectedIcon: _buildIcon(
-                            type: e,
-                            selected: true,
-                          ),
-                        ),
-                      )
-                      .toList(),
-                  ),
-                ),
+      return Obx(() {
+        final dynCount = _mainController.dynCount.value;
+        return TabletRailNav(
+          items: _mainController.navigationBars,
+          selectedIndex: _mainController.selectedIndex.value,
+          onSelected: _mainController.setIndex,
+          colorScheme: _colorScheme,
+          showLabels: !_mainController.hideSideBarLabel,
+          showDynBadge: dynCount > 0,
+          dynCount: dynCount,
+          showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
+          bottomExtras: Column(
+            mainAxisSize: .min,
+            children: [
+              IconButton(
+                tooltip: '搜索',
+                padding: .zero,
+                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+                icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
+                onPressed: () => Get.toNamed('/search'),
               ),
-            ),
+              msgBadge(_mainController),
+            ],
           ),
         );
-      }
-      return Obx(
-        () => NavigationRail(
-          groupAlignment: 0.5,
-          labelType: _mainController.hideSideBarLabel ? .none : .selected,
-          leading: userAndSearchVertical(),
-          backgroundColor: Colors.transparent,
-          // 参考 YuiBili 平板侧栏：选中项浅粉圆角底 + 主题粉图标文字，未选中灰色
-          indicatorColor: _colorScheme.primary.withValues(alpha: 0.12),
-          indicatorShape: const RoundedRectangleBorder(
-            borderRadius: .all(.circular(16)),
-          ),
-          selectedIconTheme: IconThemeData(color: _colorScheme.primary),
-          unselectedIconTheme: IconThemeData(
-            color: _colorScheme.onSurfaceVariant,
-          ),
-          selectedLabelTextStyle: TextStyle(
-            fontSize: 12,
-            color: _colorScheme.primary,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelTextStyle: TextStyle(
-            fontSize: 12,
-            color: _colorScheme.onSurfaceVariant,
-          ),
-          onDestinationSelected: _mainController.setIndex,
-          selectedIndex: _mainController.selectedIndex.value,
-          destinations: _mainController.navigationBars
-              .map(
-                (e) => NavigationRailDestination(
-                  label: Text(e.label),
-                  icon: _buildIcon(type: e),
-                  selectedIcon: _buildIcon(type: e, selected: true),
-                ),
-              )
-              .toList(),
-        ),
-      );
+      });
     }
     return Container(
       width: 80,
@@ -354,7 +269,6 @@ class _MainAppState extends PopScopeState<MainApp>
       child: userAndSearchVertical(),
     );
   }
-
   @override
   Widget build(BuildContext context) {
     Widget child;
