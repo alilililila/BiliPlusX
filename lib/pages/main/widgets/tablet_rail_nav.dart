@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,7 +86,10 @@ class TabletRailNav extends StatelessWidget {
           child: Column(
             children: [
               if (homeIndex >= 0) ...[
-                _BrandMark(onTap: () => onSelected(homeIndex)),
+                _BrandMark(
+                  color: colorScheme.primary,
+                  onTap: () => onSelected(homeIndex),
+                ),
                 const SizedBox(height: 14),
               ],
               Expanded(
@@ -116,10 +118,11 @@ class TabletRailNav extends StatelessWidget {
   }
 }
 
-/// 侧栏顶部：直接展示软件图标（与桌面启动图标同源），点击返回首页。
+/// 顶部品牌标：粉色圆角方块（38dp，圆角 10dp），中间白色 P；与 Android 启动图标同款。
 class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.onTap});
+  const _BrandMark({required this.color, required this.onTap});
 
+  final Color color;
   final VoidCallback onTap;
 
   @override
@@ -130,18 +133,56 @@ class _BrandMark extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
-          child: Image.asset(
-            Assets.logo2,
-            width: 38,
-            height: 38,
-            fit: BoxFit.cover,
-          ),
+        child: CustomPaint(
+          size: const Size.square(38),
+          painter: _BrandMarkPainter(color: color),
         ),
       ),
     );
   }
+}
+
+class _BrandMarkPainter extends CustomPainter {
+  const _BrandMarkPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = RRect.fromRectAndRadius(
+      Offset.zero & size,
+      Radius.circular(size.shortestSide * 28 / 108),
+    );
+    canvas.drawRRect(
+      rect,
+      Paint()
+        ..isAntiAlias = true
+        ..color = color,
+    );
+    final tp = TextPainter(
+      text: TextSpan(
+        text: 'P',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: size.shortestSide * 0.58,
+          fontWeight: FontWeight.w700,
+          height: 1.0,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(
+      canvas,
+      Offset(
+        (size.width - tp.width) / 2,
+        (size.height - tp.height) / 2,
+      ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BrandMarkPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _RailItem extends StatelessWidget {
