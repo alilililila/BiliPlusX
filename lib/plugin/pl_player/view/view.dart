@@ -2271,7 +2271,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   child: FittedBox(
                     fit: videoFit.boxFit,
                     alignment: widget.alignment,
-                    child: SimpleVideo(
+                    child: _GuardedSimpleVideo(
                       controller: plPlayerController.videoController!,
                       fill: widget.fill,
                       aspectRatio: videoFit.aspectRatio,
@@ -2633,6 +2633,96 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             ],
           },
         ),
+      ),
+    );
+  }
+}
+
+/// 包裹 media_kit 的 [SimpleVideo]，避免 Android 起播首帧闪色。
+///
+/// 为了不出现“先出声、再卡一下、画面才出现”，Android 端恢复与上游一致的
+/// `androidAttachSurfaceAfterVideoParameters: false`（在 on_load 阶段就绑定
+/// Surface 与 vo=gpu）。此时 Surface 初始只有 1x1，收到视频参数后重建/改尺寸，
+/// 重建前纹理里可能残留 1x1 的纯色帧；这里在 rect 变为有效尺寸后先保留 80ms
+/// 的底色，等新输出渲染出正常帧后再显示纹理。已就绪时重新挂载则直接显示。
+class _GuardedSimpleVideo extends StatefulWidget {
+  const _GuardedSimpleVideo({
+    required this.controller,
+    required this.fill,
+    required this.aspectRatio,
+  });
+
+  final VideoController controller;
+  final Color fill;
+  final double? aspectRatio;
+
+  @override
+  State<_GuardedSimpleVideo> createState() => _GuardedSimpleVideoState();
+}
+
+class _GuardedSimpleVideoState extends State<_GuardedSimpleVideo> {
+  late bool _visible;
+  Rect? _rect;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    final rect = widget.controller.rect.value;
+    _rect = rect;
+    _visible = rect != null && rect.width > 1 && rect.height > 1;
+    widget.controller.rect.addListener(_onRectChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _GuardedSimpleVideo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.rect.removeListener(_onRectChanged);
+      widget.controller.rect.addListener(_onRectChanged);
+      _rect = widget.controller.rect.value;
+    }
+  }
+
+  void _onRectChanged() {
+    final rect = widget.controller.rect.value;
+    final valid = rect != null && rect.width > 1 && rect.height > 1;
+    if (!valid) {
+      _timer?.cancel();
+      _rect = null;
+      if (_visible && mounted) {
+        setState(() => _visible = false);
+      }
+      return;
+    }
+    if (rect == _rect) return;
+    _rect = rect;
+    _timer?.cancel();
+    if (_visible && mounted) {
+      setState(() => _visible = false);
+    }
+    _timer = Timer(const Duration(milliseconds: 80), () {
+      if (mounted) {
+        setState(() => _visible = true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    widget.controller.rect.removeListener(_onRectChanged);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Opacity(
+      opacity: _visible ? 1 : 0,
+      child: SimpleVideo(
+        controller: widget.controller,
+        fill: widget.fill,
+        aspectRatio: widget.aspectRatio,
       ),
     );
   }

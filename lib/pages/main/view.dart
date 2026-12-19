@@ -72,8 +72,9 @@ class _MainAppState extends PopScopeState<MainApp>
         );
       }
     }
-    // 仅在开启“改用侧边栏”时使用侧边栏；关闭后始终使用底部导航栏（不再按横竖屏切回侧边栏）
-    _mainController.useBottomNav = !_mainController.useSideBar;
+    // 新的 YuiBili 风格侧栏只用于平板（接替原平板侧栏）；手机即使开启“改用侧边栏”也走底部导航
+    _mainController.useBottomNav =
+        !_mainController.useSideBar || !MediaQuery.isTabletOf(context);
   }
 
   @override
@@ -235,39 +236,32 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget _sideBar() {
-    if (_mainController.navigationBars.length > 1) {
-      return Obx(() {
-        final dynCount = _mainController.dynCount.value;
-        return TabletRailNav(
-          items: _mainController.navigationBars,
-          selectedIndex: _mainController.selectedIndex.value,
-          onSelected: _mainController.setIndex,
-          colorScheme: _colorScheme,
-          showLabels: !_mainController.hideSideBarLabel,
-          showDynBadge: dynCount > 0,
-          dynCount: dynCount,
-          showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
-          bottomExtras: Column(
-            mainAxisSize: .min,
-            children: [
-              IconButton(
-                tooltip: '搜索',
-                padding: .zero,
-                constraints: const BoxConstraints.tightFor(width: 40, height: 40),
-                icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
-                onPressed: () => Get.toNamed('/search'),
-              ),
-              msgBadge(_mainController),
-            ],
-          ),
-        );
-      });
-    }
-    return Container(
-      width: 80,
-      margin: .only(top: 12 + _padding.top, left: _padding.left),
-      child: userAndSearchVertical(),
-    );
+    return Obx(() {
+      final dynCount = _mainController.dynCount.value;
+      return TabletRailNav(
+        items: _mainController.navigationBars,
+        selectedIndex: _mainController.selectedIndex.value,
+        onSelected: _mainController.setIndex,
+        colorScheme: _colorScheme,
+        showLabels: !_mainController.hideSideBarLabel,
+        showDynBadge: dynCount > 0,
+        dynCount: dynCount,
+        showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
+        bottomExtras: Column(
+          mainAxisSize: .min,
+          children: [
+            IconButton(
+              tooltip: '搜索',
+              padding: .zero,
+              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+              icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
+              onPressed: () => Get.toNamed('/search'),
+            ),
+            msgBadge(_mainController),
+          ],
+        ),
+      );
+    });
   }
   @override
   Widget build(BuildContext context) {
@@ -358,21 +352,5 @@ class _MainAppState extends PopScopeState<MainApp>
         : icon;
   }
 
-  Widget userAndSearchVertical() {
-    return Column(
-      children: [
-        userAvatar(colorScheme: _colorScheme, mainController: _mainController),
-        const SizedBox(height: 8),
-        msgBadge(_mainController),
-        IconButton(
-          tooltip: '搜索',
-          icon: const Icon(
-            Icons.search_outlined,
-            semanticLabel: '搜索',
-          ),
-          onPressed: () => Get.toNamed('/search'),
-        ),
-      ],
-    );
-  }
 }
+

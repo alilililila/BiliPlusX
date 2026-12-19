@@ -891,8 +891,6 @@ abstract final class Pref {
   static String get apiHKUrl =>
       _setting.get(SettingBoxKey.apiHKUrl, defaultValue: '');
 
-  static bool get optTabletNav =>
-      _setting.get(SettingBoxKey.optTabletNav, defaultValue: false);
 
   static bool get horizontalScreen {
     bool? horizontalScreen = _setting.get(SettingBoxKey.horizontalScreen);

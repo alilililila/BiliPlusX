@@ -4,7 +4,7 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// 参考 YuiBili `TabletRailNav` 的平板侧栏：
-/// - 78dp 宽，顶部粉色品牌标；
+/// - 78dp 宽；
 /// - 主区导航可滚动（首页 / 动态等），「我的」底部锚定；
 /// - 选中项为浅粉圆角底 + 主题粉线框图标/文字，未选中灰色；
 /// - 图标为 YuiBili 同款自绘细线图标（20dp，选中加粗）。
@@ -37,7 +37,6 @@ class TabletRailNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final leftPadding = MediaQuery.paddingOf(context).left;
-    final homeIndex = items.indexOf(NavigationBarType.home);
     final mineIndex = items.indexOf(NavigationBarType.mine);
 
     final primary = <Widget>[];
@@ -80,11 +79,6 @@ class TabletRailNav extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
           child: Column(
             children: [
-              _BrandMark(
-                color: colorScheme.primary,
-                onTap: homeIndex >= 0 ? () => onSelected(homeIndex) : null,
-              ),
-              const SizedBox(height: 16),
               Expanded(
                 child: SingleChildScrollView(
                   physics: const ClampingScrollPhysics(),
@@ -298,72 +292,6 @@ class _RailIconPainter extends CustomPainter {
       oldDelegate.kind != kind ||
       oldDelegate.color != color ||
       oldDelegate.bold != bold;
-}
-
-/// 顶部品牌标：YuiBili 同款粉色圆角方块（38dp，圆角 10dp），中间白色 P。
-class _BrandMark extends StatelessWidget {
-  const _BrandMark({required this.color, this.onTap});
-
-  final Color color;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: onTap != null,
-      label: '首页',
-      child: GestureDetector(
-        onTap: onTap,
-        child: CustomPaint(
-          size: const Size.square(38),
-          painter: _BrandMarkPainter(color: color),
-        ),
-      ),
-    );
-  }
-}
-
-class _BrandMarkPainter extends CustomPainter {
-  const _BrandMarkPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = RRect.fromRectAndRadius(
-      Offset.zero & size,
-      Radius.circular(size.shortestSide * 28 / 108),
-    );
-    canvas.drawRRect(
-      rect,
-      Paint()
-        ..isAntiAlias = true
-        ..color = color,
-    );
-    final tp = TextPainter(
-      text: TextSpan(
-        text: 'P',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: size.shortestSide * 0.58,
-          fontWeight: FontWeight.w700,
-          height: 1.0,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(
-      canvas,
-      Offset(
-        (size.width - tp.width) / 2,
-        (size.height - tp.height) / 2,
-      ),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_BrandMarkPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 /// YuiBili 同款细线搜索图标，供侧栏底部搜索入口使用。

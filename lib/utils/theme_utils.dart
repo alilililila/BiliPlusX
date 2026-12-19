@@ -193,9 +193,7 @@ abstract final class ThemeUtils {
       navigationBarTheme: theme.navigationBarTheme.copyWith(
         backgroundColor: color,
       ),
-      navigationRailTheme: theme.navigationRailTheme.copyWith(
-        backgroundColor: Colors.black,
-      ),
+
       popupMenuTheme: theme.popupMenuTheme.copyWith(color: color),
       colorScheme: colorScheme.copyWith(
         primary: colorScheme.primary.darken(0.1),
