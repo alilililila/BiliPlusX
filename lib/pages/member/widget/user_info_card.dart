@@ -3,6 +3,7 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/avatars.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
+import 'package:PiliPlus/common/widgets/profile_stat_bar.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
@@ -457,26 +458,28 @@ class UserInfoCard extends StatelessWidget {
     spacing: spacing,
     mainAxisSize: .min,
     children: [
-      Row(
-        children: UserInfoType.values
-            .map(
-              (e) => Expanded(
-                child: _countWidget(
-                  colorScheme: colorScheme,
-                  type: e,
+      ProfileStatBar(
+        child: Row(
+          children: UserInfoType.values
+              .map(
+                (e) => Expanded(
+                  child: _countWidget(
+                    colorScheme: colorScheme,
+                    type: e,
+                  ),
                 ),
-              ),
-            )
-            .expand((child) sync* {
-              yield const SizedBox(
-                height: 15,
-                width: 1,
-                child: VerticalDivider(),
-              );
-              yield child;
-            })
-            .skip(1)
-            .toList(),
+              )
+              .expand((child) sync* {
+                yield const SizedBox(
+                  height: 15,
+                  width: 1,
+                  child: VerticalDivider(),
+                );
+                yield child;
+              })
+              .skip(1)
+              .toList(),
+        ),
       ),
       Row(
         spacing: 10,
@@ -877,6 +880,15 @@ class UserInfoCard extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: 16),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: _buildRight(scheme, spacing: 10),
+        ),
+        if (card.sign?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 12),
+          _buildSign(top: 8),
+        ],
         if (card.officialVerify?.desc?.isNotEmpty ?? false) ...[
           gap,
           _buildVerify(scheme),
@@ -889,15 +901,6 @@ class UserInfoCard extends StatelessWidget {
         gap,
         _buildExtraInfo(scheme),
         if (silence == 1) ...[gap, _buildBanWidget(scheme, isLight)],
-        const SizedBox(height: 12),
-        Padding(
-          padding: const .symmetric(horizontal: 20),
-          child: _buildRight(scheme, spacing: 10),
-        ),
-        if (card.sign?.isNotEmpty ?? false) ...[
-          const SizedBox(height: 10),
-          _buildSign(top: 8),
-        ],
         if (card.prInfo?.content?.isNotEmpty ?? false)
           buildPrInfo(context, scheme, isLight, card.prInfo!),
         const SizedBox(height: 16),

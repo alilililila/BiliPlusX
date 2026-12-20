@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
+import 'package:PiliPlus/common/widgets/profile_stat_bar.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
@@ -384,31 +385,37 @@ class _MediaPageState extends CommonPageState<MinePage>
             ),
           ),
           const SizedBox(height: 10),
-          Row(
-            mainAxisAlignment: .spaceEvenly,
-            children: [
-              _btn(
-                count: userStat.dynamicCount,
-                countStyle: style,
-                name: '动态',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('memberDynamics'),
+          Padding(
+            padding: const .symmetric(horizontal: 16),
+            child: ProfileStatBar(
+              padding: const .symmetric(horizontal: 8, vertical: 6),
+              child: Row(
+                mainAxisAlignment: .spaceEvenly,
+                children: [
+                  _btn(
+                    count: userStat.dynamicCount,
+                    countStyle: style,
+                    name: '动态',
+                    labelStyle: labelStyle,
+                    onTap: () => controller.push('memberDynamics'),
+                  ),
+                  _btn(
+                    count: userStat.following,
+                    countStyle: style,
+                    name: '关注',
+                    labelStyle: labelStyle,
+                    onTap: () => controller.push('follow'),
+                  ),
+                  _btn(
+                    count: userStat.follower,
+                    countStyle: style,
+                    name: '粉丝',
+                    labelStyle: labelStyle,
+                    onTap: () => controller.push('fan'),
+                  ),
+                ],
               ),
-              _btn(
-                count: userStat.following,
-                countStyle: style,
-                name: '关注',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('follow'),
-              ),
-              _btn(
-                count: userStat.follower,
-                countStyle: style,
-                name: '粉丝',
-                labelStyle: labelStyle,
-                onTap: () => controller.push('fan'),
-              ),
-            ],
+            ),
           ),
         ],
       );
