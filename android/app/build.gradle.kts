@@ -28,7 +28,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "tv.danmaku.bili"
+        applicationId = "tv.danmaku.biliplusx"
         minSdk = flutter.minSdkVersion
         targetSdk = 37
         versionCode = flutter.versionCode
