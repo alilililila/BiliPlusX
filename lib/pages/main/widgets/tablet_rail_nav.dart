@@ -20,6 +20,7 @@ class TabletRailNav extends StatelessWidget {
     this.showDynBadge = false,
     this.dynCount = 0,
     this.showDynBadgeNumber = false,
+    this.afterDynamics,
     this.bottomExtras,
   });
 
@@ -33,6 +34,7 @@ class TabletRailNav extends StatelessWidget {
   final bool showDynBadge;
   final int dynCount;
   final bool showDynBadgeNumber;
+  final Widget? afterDynamics;
   final Widget? bottomExtras;
 
   @override
@@ -41,35 +43,48 @@ class TabletRailNav extends StatelessWidget {
     final mineIndex = items.indexOf(NavigationBarType.mine);
 
     final primary = <Widget>[];
-    for (var i = 0; i < items.length; i++) {
-      final type = items[i];
-      if (type == NavigationBarType.mine) continue;
+    var insertedAfterDynamics = false;
+    void addPrimary(Widget child) {
       primary.add(
         Padding(
           padding: EdgeInsets.only(top: primary.isEmpty ? 0 : 12),
-          child: _RailItem(
-            type: type,
-            selected: i == selectedIndex,
-            showLabel: showLabels,
-            colorScheme: colorScheme,
-            badge: type == NavigationBarType.dynamics && showDynBadge
-                ? Badge(
-                    isLabelVisible: true,
-                    label: showDynBadgeNumber ? Text('$dynCount') : null,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    child: _RailIcon(
-                      kind: _RailIconKind.dynamics,
-                      color: i == selectedIndex
-                          ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant,
-                      selected: i == selectedIndex,
-                    ),
-                  )
-                : null,
-            onTap: () => onSelected(i),
-          ),
+          child: child,
         ),
       );
+    }
+    for (var i = 0; i < items.length; i++) {
+      final type = items[i];
+      if (type == NavigationBarType.mine) continue;
+      addPrimary(
+        _RailItem(
+          type: type,
+          selected: i == selectedIndex,
+          showLabel: showLabels,
+          colorScheme: colorScheme,
+          badge: type == NavigationBarType.dynamics && showDynBadge
+              ? Badge(
+                  isLabelVisible: true,
+                  label: showDynBadgeNumber ? Text('$dynCount') : null,
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: _RailIcon(
+                    kind: _RailIconKind.dynamics,
+                    color: i == selectedIndex
+                        ? colorScheme.primary
+                        : colorScheme.onSurfaceVariant,
+                    selected: i == selectedIndex,
+                  ),
+                )
+              : null,
+          onTap: () => onSelected(i),
+        ),
+      );
+      if (type == NavigationBarType.dynamics && afterDynamics != null) {
+        addPrimary(afterDynamics!);
+        insertedAfterDynamics = true;
+      }
+    }
+    if (!insertedAfterDynamics && afterDynamics != null) {
+      addPrimary(afterDynamics!);
     }
 
     return Padding(

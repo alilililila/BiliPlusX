@@ -247,17 +247,16 @@ class _MainAppState extends PopScopeState<MainApp>
         showDynBadge: dynCount > 0,
         dynCount: dynCount,
         showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
+        afterDynamics: TabletRailAction(
+          icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
+          label: '搜索',
+          showLabel: !_mainController.hideSideBarLabel,
+          colorScheme: _colorScheme,
+          onTap: () => Get.toNamed('/search'),
+        ),
         bottomExtras: Column(
           mainAxisSize: .min,
           children: [
-            TabletRailAction(
-              icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
-              label: '搜索',
-              showLabel: !_mainController.hideSideBarLabel,
-              colorScheme: _colorScheme,
-              onTap: () => Get.toNamed('/search'),
-            ),
-            const SizedBox(height: 4),
             msgBadge(
               _mainController,
               customIcon: YuiRailMessageIcon(

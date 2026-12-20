@@ -179,7 +179,11 @@ class UserInfoCard extends StatelessWidget {
     ];
   }
 
-  Widget _buildName(BuildContext context, ColorScheme colorScheme) {
+  Widget _buildName(
+    BuildContext context,
+    ColorScheme colorScheme, {
+    bool padding = true,
+  }) {
     Widget? liveMedal;
     if (card.liveFansWearing?.detailV2 case final detailV2?) {
       Color? nameColor;
@@ -208,13 +212,11 @@ class UserInfoCard extends StatelessWidget {
         }
       }
     }
-    return Padding(
-      padding: const .only(left: 20, right: 20),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: .center,
-        children: [
+    final child = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: .center,
+      children: [
           GestureDetector(
             onTap: () => Utils.copyText(card.name!),
             child: Text(
@@ -273,8 +275,13 @@ class UserInfoCard extends StatelessWidget {
           //   ),
           ?liveMedal,
         ],
-      ),
     );
+    return padding
+        ? Padding(
+            padding: const .only(left: 20, right: 20),
+            child: child,
+          )
+        : child;
   }
 
   Widget _buildVerify(ColorScheme colorScheme) {
@@ -325,9 +332,9 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSign() {
+  Widget _buildSign({double top = 6}) {
     return Padding(
-      padding: const .only(left: 20, top: 6, right: 20),
+      padding: .only(left: 20, top: top, right: 20),
       child: SelectionText(
         card.sign!.trim().replaceAll(RegExp(r'\n{2,}'), '\n'),
         style: const TextStyle(fontSize: 14),
@@ -446,8 +453,8 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Column _buildRight(ColorScheme colorScheme) => Column(
-    spacing: 5,
+  Column _buildRight(ColorScheme colorScheme, {double spacing = 5}) => Column(
+    spacing: spacing,
     mainAxisSize: .min,
     children: [
       Row(
@@ -850,29 +857,53 @@ class UserInfoCard extends StatelessWidget {
     ColorScheme scheme,
     bool isLight,
     double width,
-  ) => Column(
-    mainAxisSize: .min,
-    crossAxisAlignment: .stretch,
-    children: [
-      _buildTopHeader(context, scheme, isLight, width),
-      Padding(
-        padding: const .only(left: 20, top: 12),
-        child: Align(
-          alignment: .centerLeft,
-          child: _buildAvatar(scheme),
+  ) {
+    final chargeAndGuard = _buildChargeAndGuard(scheme, true);
+    const gap = SizedBox(height: 6);
+    return Column(
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
+      children: [
+        _buildTopHeader(context, scheme, isLight, width),
+        Padding(
+          padding: const .only(left: 20, top: 16, right: 20),
+          child: Row(
+            children: [
+              _buildAvatar(scheme),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _buildName(context, scheme, padding: false),
+              ),
+            ],
+          ),
         ),
-      ),
-      const SizedBox(height: 8),
-      ..._buildLeft(context, scheme, isLight, true),
-      Padding(
-        padding: const .symmetric(horizontal: 20),
-        child: _buildRight(scheme),
-      ),
-      if (card.prInfo?.content?.isNotEmpty ?? false)
-        buildPrInfo(context, scheme, isLight, card.prInfo!),
-      const SizedBox(height: 8),
-    ],
-  );
+        if (card.officialVerify?.desc?.isNotEmpty ?? false) ...[
+          gap,
+          _buildVerify(scheme),
+        ],
+        if (chargeAndGuard != null) ...[gap, chargeAndGuard],
+        if (card.followingsFollowedUpper?.items?.isNotEmpty ?? false) ...[
+          gap,
+          _buildFollowedUp(scheme, card.followingsFollowedUpper!),
+        ],
+        gap,
+        _buildExtraInfo(scheme),
+        if (silence == 1) ...[gap, _buildBanWidget(scheme, isLight)],
+        const SizedBox(height: 12),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: _buildRight(scheme, spacing: 10),
+        ),
+        if (card.sign?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 10),
+          _buildSign(top: 8),
+        ],
+        if (card.prInfo?.content?.isNotEmpty ?? false)
+          buildPrInfo(context, scheme, isLight, card.prInfo!),
+        const SizedBox(height: 16),
+      ],
+    );
+  }
 
   Widget _buildChargeItem(
     ColorScheme colorScheme,

@@ -346,13 +346,13 @@ abstract final class Pref {
   static DynamicBadgeMode get dynamicBadgeType =>
       DynamicBadgeMode.values[_setting.get(
         SettingBoxKey.dynamicBadgeMode,
-        defaultValue: DynamicBadgeMode.number.index,
+        defaultValue: DynamicBadgeMode.point.index,
       )];
 
   static DynamicBadgeMode get msgBadgeMode =>
       DynamicBadgeMode.values[_setting.get(
         SettingBoxKey.msgBadgeMode,
-        defaultValue: DynamicBadgeMode.number.index,
+        defaultValue: DynamicBadgeMode.point.index,
       )];
 
   static Set<MsgUnReadType> get msgUnReadTypeV2 =>
@@ -1046,7 +1046,7 @@ abstract final class Pref {
   static DynamicBadgeMode get dynamicBadgeMode =>
       DynamicBadgeMode.values[_setting.get(
         SettingBoxKey.dynamicBadgeMode,
-        defaultValue: DynamicBadgeMode.number.index,
+        defaultValue: DynamicBadgeMode.point.index,
       )];
 
   static bool get enableMYBar =>

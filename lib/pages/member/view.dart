@@ -44,6 +44,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -207,62 +208,72 @@ class _MemberPageState extends State<MemberPage> {
   ) {
     final width = MediaQuery.widthOf(context);
     final sidebarWidth = math.min(340.0, math.max(280.0, width * 0.3));
-    return Padding(
-      padding: .only(top: padding.top, left: padding.left, right: padding.right),
-      child: Row(
-        crossAxisAlignment: .stretch,
-        children: [
-          SizedBox(
-            width: sidebarWidth,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: theme.surfaceContainerLow,
-                border: Border(
-                  right: BorderSide(
-                    color: theme.outlineVariant.withValues(alpha: 0.4),
-                    width: 0.5,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarBrightness: theme.brightness,
+        statusBarIconBrightness: theme.brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        systemStatusBarContrastEnforced: false,
+      ),
+      child: Padding(
+        padding: .only(left: padding.left, right: padding.right),
+        child: Row(
+          crossAxisAlignment: .stretch,
+          children: [
+            SizedBox(
+              width: sidebarWidth,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: theme.surfaceContainerLow,
+                  border: Border(
+                    right: BorderSide(
+                      color: theme.outlineVariant.withValues(alpha: 0.4),
+                      width: 0.5,
+                    ),
                   ),
                 ),
-              ),
-              child: SingleChildScrollView(
-                padding: .only(bottom: padding.bottom + 16),
-                child: Obx(() => _userInfoCard(response, inSidebar: true)),
+                child: SingleChildScrollView(
+                  padding: .only(bottom: padding.bottom + 16),
+                  child: Obx(() => _userInfoCard(response, inSidebar: true)),
+                ),
               ),
             ),
-          ),
-          Expanded(
-            child: Padding(
-              padding: .only(bottom: padding.bottom),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: kToolbarHeight,
-                    child: Row(
-                      children: [
-                        const BackButton(),
-                        Expanded(
-                          child: Text(
-                            _userController.username ?? '',
-                            maxLines: 1,
-                            overflow: .ellipsis,
-                            style: Theme.of(context).textTheme.titleMedium,
+            Expanded(
+              child: Padding(
+                padding: .only(top: padding.top, bottom: padding.bottom),
+                child: Column(
+                  children: [
+                    SizedBox(
+                      height: kToolbarHeight,
+                      child: Row(
+                        children: [
+                          const BackButton(),
+                          Expanded(
+                            child: Text(
+                              _userController.username ?? '',
+                              maxLines: 1,
+                              overflow: .ellipsis,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                           ),
-                        ),
-                        ..._actions(theme),
-                      ],
+                          ..._actions(theme),
+                        ],
+                      ),
                     ),
-                  ),
-                  Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: _userController.onReload,
-                      child: _tabContent(theme),
+                    Expanded(
+                      child: RefreshIndicator(
+                        onRefresh: _userController.onReload,
+                        child: _tabContent(theme),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
