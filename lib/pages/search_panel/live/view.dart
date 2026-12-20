@@ -50,7 +50,7 @@ class _SearchLivePanelState
     crossAxisSpacing: Style.cardSpace,
     mainAxisSpacing: Style.cardSpace,
     childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: MediaQuery.textScalerOf(context).scale(80),
+    mainAxisExtent: MediaQuery.textScalerOf(context).scale(85),
   );
 
   @override

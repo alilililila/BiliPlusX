@@ -27,7 +27,7 @@ class MineLaterItem extends StatelessWidget {
             children: [
               NetworkImgLayer(
                 src: item.pic,
-                width: 180,
+                width: 176,
                 height: 110,
               ),
               ?item.label,

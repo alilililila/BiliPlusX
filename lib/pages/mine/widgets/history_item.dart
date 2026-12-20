@@ -27,7 +27,7 @@ class MineHistoryItem extends StatelessWidget {
             children: [
               NetworkImgLayer(
                 src: item.cover,
-                width: 180,
+                width: 176,
                 height: 110,
               ),
               if (hasDuration)

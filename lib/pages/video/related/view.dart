@@ -18,10 +18,6 @@ class RelatedVideoPanel extends StatefulWidget {
 class _RelatedVideoPanelState extends State<RelatedVideoPanel> with GridMixin {
   late final RelatedController _relatedController;
 
-  // 相关视频列表：复用 GridMixin 的基础卡片尺寸，仅把行间距从 2 加到 6
-  @override
-  double get gridMainAxisSpacing => 6;
-
   @override
   void initState() {
     super.initState();

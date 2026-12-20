@@ -577,7 +577,7 @@ abstract final class Pref {
 
   static double get danmakuFontScaleFS => _setting.get(
     SettingBoxKey.danmakuFontScaleFS,
-    defaultValue: PlatformUtils.isMobile ? 1.2 : 1.7,
+    defaultValue: PlatformUtils.isMobile ? 1.05 : 1.7,
   );
 
   static bool get danmakuMassiveMode =>
@@ -1178,7 +1178,7 @@ abstract final class Pref {
       _video.get(VideoBoxKey.playSpeedDefault, defaultValue: 1.0);
 
   static double get longPressSpeedDefault =>
-      _video.get(VideoBoxKey.longPressSpeedDefault, defaultValue: 3.0);
+      _video.get(VideoBoxKey.longPressSpeedDefault, defaultValue: 2.0);
 
   static bool get defaultShowComment =>
       _setting.get(SettingBoxKey.defaultShowComment, defaultValue: false);

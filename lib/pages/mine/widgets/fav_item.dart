@@ -50,7 +50,7 @@ class FavFolderItem extends StatelessWidget {
               tag: heroTag,
               child: NetworkImgLayer(
                 src: item.cover,
-                width: 180,
+                width: 176,
                 height: 110,
               ),
             ),

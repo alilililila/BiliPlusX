@@ -253,7 +253,7 @@ Widget module(
                 Hero(
                   tag: major!.medialist!.cover!,
                   child: NetworkImgLayer(
-                    width: 180,
+                    width: 176,
                     height: 110,
                     src: major.medialist!.cover,
                   ),

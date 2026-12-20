@@ -89,7 +89,7 @@ class UserInfoCard extends StatelessWidget {
       top: !isPortrait,
       child: isPortrait
           ? _buildV(context, colorScheme, isLight, width)
-          : _buildH(context, colorScheme, isLight),
+          : _buildH(context, colorScheme, isLight, width),
     );
   }
 
@@ -588,31 +588,40 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Column _buildV(
+  Widget _buildTopHeader(
     BuildContext context,
     ColorScheme scheme,
     bool isLight,
     double width,
   ) {
     final imgUrls = images.collectionTopSimple?.top?.imgUrls;
+    return imgUrls != null && imgUrls.isNotEmpty
+        ? _buildCollectionHeader(context, scheme, isLight, imgUrls, width)
+        : _buildHeader(
+            context,
+            isLight,
+            width,
+            (isLight
+                    ? images.imgUrl
+                    : images.nightImgurl.isNullOrEmpty
+                    ? images.imgUrl
+                    : images.nightImgurl)
+                .http2https,
+          );
+  }
+
+  Column _buildV(
+    BuildContext context,
+    ColorScheme scheme,
+    bool isLight,
+    double width,
+  ) {
     return Column(
       mainAxisSize: .min,
       crossAxisAlignment: .start,
       children: [
         HeaderLayoutWidget(
-          header: imgUrls != null && imgUrls.isNotEmpty
-              ? _buildCollectionHeader(context, scheme, isLight, imgUrls, width)
-              : _buildHeader(
-                  context,
-                  isLight,
-                  width,
-                  (isLight
-                          ? images.imgUrl
-                          : images.nightImgurl.isNullOrEmpty
-                          ? images.imgUrl
-                          : images.nightImgurl)
-                      .http2https,
-                ),
+          header: _buildTopHeader(context, scheme, isLight, width),
           avatar: _buildAvatar(scheme),
           actions: _buildRight(scheme),
         ),
@@ -824,12 +833,23 @@ class UserInfoCard extends StatelessWidget {
     return child;
   }
 
-  Column _buildH(BuildContext context, ColorScheme scheme, bool isLight) =>
+  Widget _buildH(
+    BuildContext context,
+    ColorScheme scheme,
+    bool isLight,
+    double width,
+  ) => Stack(
+    children: [
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: _buildTopHeader(context, scheme, isLight, width),
+      ),
       Column(
         mainAxisSize: .min,
         crossAxisAlignment: .start,
         children: [
-          // _buildHeader(context),
           const SizedBox(height: kToolbarHeight),
           Row(
             children: [
@@ -861,7 +881,9 @@ class UserInfoCard extends StatelessWidget {
           if (card.prInfo?.content?.isNotEmpty ?? false)
             buildPrInfo(context, scheme, isLight, card.prInfo!),
         ],
-      );
+      ),
+    ],
+  );
 
   Widget _buildChargeItem(
     ColorScheme colorScheme,

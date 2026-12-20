@@ -537,7 +537,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               if (index == response.length - 1) {
                 tabCtr.onLoadMore();
               }
-              return SizedBox(width: 180, child: itemBuilder(response[index]));
+              return SizedBox(width: 176, child: itemBuilder(response[index]));
             },
             scrollDirection: .horizontal,
             separatorBuilder: (_, _) => const SizedBox(width: 14),

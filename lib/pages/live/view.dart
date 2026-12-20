@@ -188,7 +188,7 @@ class _LivePageState extends State<LivePage>
     crossAxisSpacing: Style.cardSpace,
     maxCrossAxisExtent: Grid.smallCardWidth,
     childAspectRatio: Style.aspectRatio,
-    mainAxisExtent: textScaler.scale(80),
+    mainAxisExtent: textScaler.scale(85),
   );
 
   Widget _buildBody(LoadingState<List?> loadingState) {
