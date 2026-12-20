@@ -388,7 +388,7 @@ class _MediaPageState extends CommonPageState<MinePage>
           Padding(
             padding: const .symmetric(horizontal: 16),
             child: ProfileStatBar(
-              padding: const .symmetric(horizontal: 20, vertical: 6),
+              padding: const .symmetric(horizontal: 25, vertical: 6),
               child: Row(
                 mainAxisAlignment: .spaceEvenly,
                 children: [

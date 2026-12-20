@@ -1987,18 +1987,17 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     final progress = plPlayerController.progress;
                     return SizedBox(
                       height: 2.5,
-                      child: Align(
+                      child: FractionallySizedBox(
                         alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: total > 0
-                              ? (progress / total).clamp(0.0, 1.0)
-                              : 0.0,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: primary,
-                              borderRadius: const BorderRadius.horizontal(
-                                right: Radius.circular(1.25),
-                              ),
+                        widthFactor: total > 0
+                            ? (progress / total).clamp(0.0, 1.0)
+                            : 0.0,
+                        heightFactor: 1,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: primary,
+                            borderRadius: const BorderRadius.horizontal(
+                              right: Radius.circular(1.25),
                             ),
                           ),
                         ),

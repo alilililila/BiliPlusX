@@ -438,7 +438,7 @@ List<SettingsModel> get playSettings => [
     title: '全屏展示点赞/投币/收藏等操作按钮',
     leading: Icon(MdiIcons.dotsHorizontalCircleOutline),
     setKey: SettingBoxKey.showFSActionItem,
-    defaultVal: true,
+    defaultVal: false,
   ),
   const SwitchModel(
     title: '观看人数',

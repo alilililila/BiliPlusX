@@ -544,7 +544,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
                 PopupListTile<SuperResolutionType>(
                   dense: true,
-                  leading: pinkIconChip(const Icon(Icons.stay_current_landscape_outlined)),
+                  leading: const Icon(Icons.stay_current_landscape_outlined),
                   title: const Text('超分辨率', style: titleStyle),
                   titleStyle: theme.textTheme.bodyLarge,
                   value: () {
@@ -649,7 +649,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
                 PopupListTile(
                   dense: true,
-                  leading: pinkIconChip(const Icon(Icons.repeat)),
+                  leading: const Icon(Icons.repeat),
                   title: const Text('播放顺序', style: titleStyle),
                   titleStyle: theme.textTheme.bodyLarge,
                   value: () {

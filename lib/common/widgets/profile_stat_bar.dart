@@ -5,7 +5,7 @@ class ProfileStatBar extends StatelessWidget {
   const ProfileStatBar({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+    this.padding = const EdgeInsets.symmetric(horizontal: 25, vertical: 8),
   });
 
   final Widget child;
