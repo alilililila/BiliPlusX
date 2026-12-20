@@ -9,9 +9,9 @@ class PinkIconChip extends StatelessWidget {
   const PinkIconChip({
     super.key,
     required this.child,
-    this.size = 34,
+    this.size = 38,
     this.iconSize = 20,
-    this.radius = 10,
+    this.radius = 11,
   });
 
   final Widget child;
@@ -46,7 +46,7 @@ class PinkIconChip extends StatelessWidget {
 }
 
 /// 为可空的 leading 图标套上粉底；为空时原样返回 null。
-Widget? pinkIconChip(Widget? child, {double size = 34, double iconSize = 20}) {
+Widget? pinkIconChip(Widget? child, {double size = 38, double iconSize = 20}) {
   if (child == null) return null;
   return PinkIconChip(size: size, iconSize: iconSize, child: child);
 }

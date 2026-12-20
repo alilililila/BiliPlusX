@@ -15,6 +15,7 @@ import 'package:PiliPlus/common/widgets/gesture/player_gesture_recognizer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/player_bar.dart';
+import 'package:PiliPlus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/sponsor_block/action_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/post_segment_model.dart';
@@ -1982,28 +1983,68 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 }
                 return Offstage(
                   offstage: offstage,
-                  child: Obx(() {
-                    final total = plPlayerController.duration.value;
-                    final progress = plPlayerController.progress;
-                    return SizedBox(
-                      height: 2.5,
-                      child: FractionallySizedBox(
-                        alignment: Alignment.centerLeft,
-                        widthFactor: total > 0
-                            ? (progress / total).clamp(0.0, 1.0)
-                            : 0.0,
-                        heightFactor: 1,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: primary,
-                            borderRadius: const BorderRadius.horizontal(
-                              right: Radius.circular(1.25),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.bottomCenter,
+                    children: [
+                      SizedBox(
+                        width: double.infinity,
+                        height: 2.5,
+                        child: Obx(() {
+                          final total = plPlayerController.duration.value;
+                          final progress = plPlayerController.progress;
+                          return FractionallySizedBox(
+                            alignment: Alignment.centerLeft,
+                            widthFactor: total > 0
+                                ? (progress / total).clamp(0.0, 1.0)
+                                : 0.0,
+                            heightFactor: 1,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: primary,
+                                borderRadius: const BorderRadius.horizontal(
+                                  right: Radius.circular(1.25),
+                                ),
+                              ),
                             ),
+                          );
+                        }),
+                      ),
+                      if (plPlayerController.enableBlock &&
+                          videoDetailController.segmentProgressList.isNotEmpty)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0.75,
+                          child: SegmentProgressBar(
+                            segments: videoDetailController.segmentProgressList,
                           ),
                         ),
-                      ),
-                    );
-                  }),
+                      if (plPlayerController.showViewPoints &&
+                          videoDetailController.viewPointList.isNotEmpty &&
+                          videoDetailController.showVP.value)
+                        Padding(
+                          padding: const .only(bottom: 4.25),
+                          child: ViewPointSegmentProgressBar(
+                            segments: videoDetailController.viewPointList,
+                            onSeek: PlatformUtils.isMobile
+                                ? (position) {
+                                    if (!plPlayerController
+                                        .controlsLock
+                                        .value) {
+                                      plPlayerController.seekTo(position);
+                                    }
+                                  }
+                                : null,
+                          ),
+                        ),
+                      if (plPlayerController.showDmChart &&
+                          videoDetailController.showDmTrendChart.value)
+                        if (videoDetailController.dmTrend.value?.dataOrNull
+                            case final list?)
+                          buildDmChart(primary, list, videoDetailController),
+                    ],
+                  ),
                 );
               },
             ),

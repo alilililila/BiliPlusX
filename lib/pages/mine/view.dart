@@ -133,7 +133,7 @@ class _MediaPageState extends CommonPageState<MinePage>
                       mainAxisAlignment: .center,
                       children: [
                         PinkIconChip(
-                          size: 36,
+                          size: 40,
                           iconSize: 22,
                           child: Icon(e.icon),
                         ),

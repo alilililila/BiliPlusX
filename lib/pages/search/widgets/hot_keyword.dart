@@ -40,7 +40,7 @@ class SliverHotKeyword extends StatelessWidget {
     return SliverToBoxAdapter(
       child: _HotKeywordGrid(
         mainAxisSpacing: 5,
-        crossAxisSpacing: 0.4,
+        crossAxisSpacing: 4,
         crossAxisCount: 2,
         children: hotSearchList
             .map(

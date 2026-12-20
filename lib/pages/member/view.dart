@@ -226,7 +226,9 @@ class _MemberPageState extends State<MemberPage> {
               width: sidebarWidth,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: theme.surfaceContainerLow,
+                  color: theme.brightness == Brightness.light
+                      ? theme.surfaceContainerLowest
+                      : theme.surfaceContainerLow,
                   border: Border(
                     right: BorderSide(
                       color: theme.outlineVariant.withValues(alpha: 0.4),
