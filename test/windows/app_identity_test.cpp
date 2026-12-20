@@ -126,7 +126,7 @@ void RunTests() {
           .wstring();
   const std::wstring registry_path =
       std::wstring(L"Software\\Classes\\AppUserModelId\\") + kAppUserModelId;
-  Check(RegistryString(registry_path, L"DisplayName") == L"PiliPlusX",
+  Check(RegistryString(registry_path, L"DisplayName") == L"BiliPlusX",
         "Incorrect application display name");
   Check(RegistryString(registry_path, L"IconUri") == icon_path,
         "Icon does not resolve from the current executable directory");
@@ -136,7 +136,7 @@ void RunTests() {
   Check(icon != nullptr, "Bundled application icon cannot be loaded");
   DestroyIcon(icon);
 
-  const auto shortcut_path = programs / L"PiliPlusX.lnk";
+  const auto shortcut_path = programs / L"BiliPlusX.lnk";
   VerifyShortcut(shortcut_path, executable_path, icon_path);
   const auto original_write_time =
       std::filesystem::last_write_time(shortcut_path);

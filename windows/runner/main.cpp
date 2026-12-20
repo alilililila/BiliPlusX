@@ -25,7 +25,7 @@ int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
 
   if (FAILED(InitializeAppIdentity())) {
     // Shell metadata is cosmetic; a registration failure must not block playback.
-    ::OutputDebugStringW(L"PiliPlusX: failed to register application identity.\n");
+    ::OutputDebugStringW(L"BiliPlusX: failed to register application identity.\n");
   }
 
   flutter::DartProject project(L"data");

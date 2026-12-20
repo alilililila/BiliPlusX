@@ -604,7 +604,7 @@ class ReplyItemGrpc extends StatelessWidget {
           overflow: .ellipsis,
           style: TextStyle(
             color: isVip ? colorScheme.vipColor : colorScheme.outline,
-            fontSize: 14,
+            fontSize: 13,
           ),
         ),
         level: BiliUtils.levelPicture(
@@ -917,7 +917,7 @@ class ReplyItemGrpc extends StatelessWidget {
             children: [
               TextSpan(
                 text: childReply.member.name,
-                style: TextStyle(color: colorScheme.primary),
+                style: TextStyle(color: colorScheme.primary, fontSize: 13),
                 recognizer: NoDeadlineTapGestureRecognizer()
                   ..onTap = () {
                     feedBack();

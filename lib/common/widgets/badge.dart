@@ -53,8 +53,8 @@ class PBadge extends StatelessWidget {
         bgColor = colorScheme.primary;
         color = colorScheme.onPrimary;
       case PBadgeType.secondary:
-        bgColor = colorScheme.secondaryContainer.withValues(alpha: 0.5);
-        color = colorScheme.onSecondaryContainer;
+        bgColor = colorScheme.primary.withValues(alpha: 0.12);
+        color = colorScheme.primary;
       case PBadgeType.gray:
         bgColor = Colors.black45;
         color = Colors.white;
@@ -71,15 +71,15 @@ class PBadge extends StatelessWidget {
         bgColor = Colors.transparent;
         borderColor = colorScheme.primary;
       case PBadgeType.line_secondary:
-        color = colorScheme.secondary;
+        color = colorScheme.primary;
         bgColor = Colors.transparent;
-        borderColor = colorScheme.secondary;
+        borderColor = colorScheme.primary;
       case PBadgeType.free:
         bgColor = colorScheme.freeColor;
         color = Colors.white;
       case PBadgeType.shop:
-        bgColor = colorScheme.secondaryContainer.withValues(alpha: 0.5);
-        color = colorScheme.onSurfaceVariant;
+        bgColor = colorScheme.primary.withValues(alpha: 0.10);
+        color = colorScheme.primary;
     }
 
     const defPaddingStyle = EdgeInsets.symmetric(vertical: 2, horizontal: 3);

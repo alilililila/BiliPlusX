@@ -5,7 +5,7 @@
 
 // Keep this ID in sync with the shortcuts in packaging/exe/inno_setup.iss.
 inline constexpr wchar_t kAppUserModelId[] = L"com.example.piliplusx";
-inline constexpr wchar_t kAppDisplayName[] = L"PiliPlusX";
+inline constexpr wchar_t kAppDisplayName[] = L"BiliPlusX";
 
 // Call before creating any windows or media sessions. Registers Shell metadata
 // and a Start menu shortcut for the current user, including portable builds.
