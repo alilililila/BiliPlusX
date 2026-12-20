@@ -399,7 +399,7 @@ abstract final class Pref {
   static BtmProgressBehavior get btmProgressBehavior =>
       BtmProgressBehavior.values[_setting.get(
         SettingBoxKey.btmProgressBehavior,
-        defaultValue: BtmProgressBehavior.alwaysShow.index,
+        defaultValue: BtmProgressBehavior.onlyHideFullScreen.index,
       )];
 
   static SubtitlePrefType get subtitlePreferenceV2 =>

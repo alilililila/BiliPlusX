@@ -22,9 +22,16 @@ class SliverHotKeyword extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    late final colorScheme = ColorScheme.of(context);
     late final style = TextStyle(
       fontSize: 14,
-      color: ColorScheme.of(context).outline,
+      height: 1,
+      color: colorScheme.outline,
+    );
+    final keywordStyle = TextStyle(
+      fontSize: 14,
+      height: 1,
+      color: colorScheme.onSurfaceVariant,
     );
 
     late final cacheHeight = (MediaQuery.devicePixelRatioOf(context) * 15.0)
@@ -56,7 +63,7 @@ class SliverHotKeyword extends StatelessWidget {
                                 i.showName,
                                 overflow: TextOverflow.ellipsis,
                                 maxLines: 1,
-                                style: const TextStyle(fontSize: 14),
+                                style: keywordStyle,
                               ),
                             ),
                           ),
