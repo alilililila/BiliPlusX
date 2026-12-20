@@ -424,22 +424,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       if (isSelectable) {
         return SelectionText.rich(
           textSpan,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
-            height: 1.35,
-          ),
+          style: Style.introTitleStyle,
         );
       }
       return Text.rich(
         textSpan,
         maxLines: isExpand ? null : 2,
         overflow: isExpand ? null : .ellipsis,
-        style: TextStyle(
-          fontSize: 16,
-          fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
-          height: 1.35,
-        ),
+        style: Style.introTitleStyle,
       );
     }
 
@@ -458,9 +450,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           style: TextButton.styleFrom(
             tapTargetSize: .shrinkWrap,
             visualDensity: const VisualDensity(vertical: -2.8),
-            foregroundColor: attr != 0
-                ? colorScheme.outline
-                : Colors.white,
+            foregroundColor: attr != 0 ? colorScheme.outline : Colors.white,
             backgroundColor: attr != 0
                 ? colorScheme.onInverseSurface
                 : colorScheme.primary,
@@ -506,8 +496,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.thumb_down, size: BiliActionIcons.defaultSize),
-              selectIcon: const Icon(Icons.thumb_down, size: BiliActionIcons.defaultSize),
+              icon: const Icon(
+                Icons.thumb_down,
+                size: BiliActionIcons.defaultSize,
+              ),
+              selectIcon: const Icon(
+                Icons.thumb_down,
+                size: BiliActionIcons.defaultSize,
+              ),
               onTap: () => introController.handleAction(
                 introController.actionDislikeVideo,
               ),
@@ -544,8 +540,14 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
-              selectIcon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
+              icon: const Icon(
+                Icons.watch_later,
+                size: BiliActionIcons.defaultSize,
+              ),
+              selectIcon: const Icon(
+                Icons.watch_later,
+                size: BiliActionIcons.defaultSize,
+              ),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,

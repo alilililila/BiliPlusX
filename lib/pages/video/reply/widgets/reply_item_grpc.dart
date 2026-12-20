@@ -21,14 +21,12 @@ import 'package:PiliPlus/grpc/reply.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/reply.dart';
 import 'package:PiliPlus/http/video.dart';
-import 'package:PiliPlus/models/common/reply/reason_type.dart';
 import 'package:PiliPlus/pages/article/view.dart';
 import 'package:PiliPlus/pages/dynamics/widgets/vote.dart';
 import 'package:PiliPlus/pages/member/widget/medal_widget.dart';
 import 'package:PiliPlus/pages/save_panel/view.dart';
 import 'package:PiliPlus/pages/audio/controller.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
-import 'package:PiliPlus/pages/video/reply/widgets/reply_threaded_indent_box.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/zan_grpc.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -70,53 +68,18 @@ const _replyTextButtonStyle = ButtonStyle(
   padding: WidgetStatePropertyAll(EdgeInsets.zero),
 );
 
-final _colorsLight = [
-  Colors.redAccent,
-  Colors.orangeAccent,
-  Colors.yellowAccent.shade400,
-  Colors.greenAccent,
-  Colors.cyanAccent,
-  Colors.blueAccent,
-  Colors.purpleAccent,
-];
-
-final _colorsDark = [
-  Colors.red.shade900,
-  Colors.orange.shade900,
-  Colors.yellow.shade800,
-  Colors.green.shade900,
-  Colors.cyan.shade900,
-  Colors.blue.shade900,
-  Colors.deepPurple.shade900,
-];
-
 Widget _replyItemLayout({
   required BuildContext context,
   required Widget content,
-  int depth = -1,
   bool needDivider = true,
   VoidCallback? onTap,
   VoidCallback? onLongPress,
-  VoidCallback? onTapLine,
-  VoidCallback? onScrollLeft,
 }) {
   final colorScheme = ColorScheme.of(context);
   Widget child = Padding(
     padding: const EdgeInsets.fromLTRB(12, 14, 8, 5),
     child: content,
   );
-
-  if (depth >= 0) {
-    child = ReplyThreadedIndentBox(
-      depth: depth,
-      colors: colorScheme.isLight ? _colorsLight : _colorsDark,
-      divColor: colorScheme.outline.withValues(alpha: 0.08),
-      onTapLine: onTapLine,
-      // onTapDot: (i) => debugPrint('onTapDot: $i'),
-      onScrollLeft: onScrollLeft,
-      child: child,
-    );
-  }
 
   if (needDivider) {
     child = Column(
@@ -416,12 +379,6 @@ class ReplyItemGrpc extends StatelessWidget {
     this.onViewImage,
     this.onCheckReply,
     this.onToggleTop,
-
-    this.depth = -1,
-    this.reason,
-    this.collapsed = 0,
-    this.toggleCollapse,
-    this.onScrollLeft,
   });
   final ReplyInfo replyItem;
   final int replyLevel;
@@ -436,12 +393,6 @@ class ReplyItemGrpc extends StatelessWidget {
   final VoidCallback? onViewImage;
   final ValueChanged<ReplyInfo>? onCheckReply;
   final ValueChanged<ReplyInfo>? onToggleTop;
-
-  final int depth;
-  final ReasonType? reason;
-  final int collapsed;
-  final VoidCallback? toggleCollapse;
-  final VoidCallback? onScrollLeft;
 
   static final _voteRegExp = RegExp(r"^\{vote:\d+?\}$");
   static final _timeRegExp = RegExp(r'^(?:\d+[:：])?\d+[:：]\d+$');
@@ -465,58 +416,17 @@ class ReplyItemGrpc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = ColorScheme.of(context);
-
-    return reason != null
-        ? _buildPlaceholder(context, colorScheme)
-        : _buildCommon(context, colorScheme);
-  }
-
-  Widget _buildPlaceholder(BuildContext context, ColorScheme colorScheme) {
-    return _replyItemLayout(
-      context: context,
-      depth: depth,
-      needDivider: needDivider,
-      onTap: () {}, // 使InkWell能点着玩
-      onTapLine: toggleCollapse,
-      onScrollLeft: onScrollLeft,
-      content: _replyContentLayout(
-        noPad: true,
-        header: _buildHeader(context, colorScheme),
-        message: TextMore(
-          reason!.desc,
-          primary: colorScheme.primary,
-          style: TextStyle(
-            height: 1.6,
-            fontSize: 14,
-            color: colorScheme.error,
-          ),
-        ),
-        actions: _replyActionBarLayout(
-          noPad: true,
-          leftButtons: [
-            _replyTextButton(
-              label: collapsed == 0 ? '折叠' : '展开 $collapsed 条评论',
-              textStyle: _getActionStyle(colorScheme),
-              onPressed: toggleCollapse,
-            ),
-          ],
-        ),
-      ),
-    );
+    return _buildCommon(context, ColorScheme.of(context));
   }
 
   Widget _buildCommon(BuildContext context, ColorScheme colorScheme) {
     final replyControl = replyItem.replyControl;
-    final noPad = replyLevel == 0 || depth >= 0;
+    final noPad = replyLevel == 0;
     return _replyItemLayout(
       context: context,
-      depth: depth,
       needDivider: needDivider,
       onTap: replyReply == null ? null : () => replyReply!(replyItem, null),
       onLongPress: replyLevel == 0 ? null : () => _showMore(context),
-      onTapLine: toggleCollapse,
-      onScrollLeft: onScrollLeft,
       content: _replyContentLayout(
         noPad: noPad,
         header: _buildHeader(context, colorScheme),
@@ -802,12 +712,6 @@ class ReplyItemGrpc extends StatelessWidget {
         label: '跳转回复',
         textStyle: textStyle,
         onPressed: () => dialogueCallback?.call(replyItem),
-      );
-    } else if (toggleCollapse != null) {
-      dialogBtn = _replyTextButton(
-        label: collapsed == 0 ? '折叠' : '展开 $collapsed 条评论',
-        textStyle: textStyle,
-        onPressed: toggleCollapse,
       );
     }
 

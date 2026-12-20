@@ -273,11 +273,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Expanded(
             child: Text(
               item.title!,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
-                height: 1.35,
-              ),
+              style: Style.introTitleStyle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -397,11 +393,7 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         ],
         Text(
           item.title!,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
-            height: 1.35,
-          ),
+          style: Style.introTitleStyle,
         ),
         if (item.subtitle?.isNotEmpty == true) ...[
           const SizedBox(height: 5),
@@ -463,8 +455,14 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
-              selectIcon: const Icon(Icons.watch_later, size: BiliActionIcons.defaultSize),
+              icon: const Icon(
+                Icons.watch_later,
+                size: BiliActionIcons.defaultSize,
+              ),
+              selectIcon: const Icon(
+                Icons.watch_later,
+                size: BiliActionIcons.defaultSize,
+              ),
               onTap: () =>
                   introController.handleAction(introController.viewLater),
               selectStatus: introController.hasLater.value,

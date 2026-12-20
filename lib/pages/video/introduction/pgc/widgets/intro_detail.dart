@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
@@ -128,11 +129,7 @@ class _IntroDetailState extends State<PgcIntroPanel>
       children: [
         SelectionText(
           widget.item.title!,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.bold,
-            height: 1.35,
-          ),
+          style: Style.introTitleStyle,
         ),
         const SizedBox(height: 4),
         Row(

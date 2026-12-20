@@ -1,5 +1,13 @@
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:material_ui/material_ui.dart'
-    show BorderRadius, Radius, BoxConstraints, ButtonStyle, VisualDensity;
+    show
+        BorderRadius,
+        Radius,
+        BoxConstraints,
+        ButtonStyle,
+        VisualDensity,
+        FontWeight,
+        TextStyle;
 
 abstract final class Style {
   static const cardSpace = 8.0;
@@ -19,4 +27,10 @@ abstract final class Style {
     tapTargetSize: .shrinkWrap,
   );
   static const placeHolder = '\uFFFC';
+  static const cardTitleStyle = TextStyle(height: 1.38, fontSize: 15);
+  static TextStyle get introTitleStyle => TextStyle(
+    fontSize: 16,
+    fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
+    height: 1.35,
+  );
 }

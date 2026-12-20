@@ -218,7 +218,7 @@ class VideoCardV extends StatelessWidget {
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: const TextStyle(height: 1.38, fontSize: 15),
+                style: Style.cardTitleStyle,
               ),
             ),
             Row(

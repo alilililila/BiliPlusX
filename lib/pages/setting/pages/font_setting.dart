@@ -322,7 +322,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                             max: 900,
                             divisions: 8,
                             secondaryTrackValue: _normalFontWeight.toDouble(),
-                                                        label: 'w$_selectedWeight',
+                            label: 'w$_selectedWeight',
                             onChanged: (value) {
                               setState(
                                 () => _selectedWeight = value.round(),
