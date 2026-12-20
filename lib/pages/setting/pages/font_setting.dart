@@ -29,9 +29,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
   // ignore: deprecated_member_use
   static final _normalFontWeight = FontWeight.normal.index;
 
-  // 默认字重 w500
+  // 默认正文基础字重 w400（标题/标签自动 w500）
   // ignore: deprecated_member_use
-  static final _defaultFontWeight = FontWeight.w500.index;
+  static final _defaultFontWeight = FontWeight.w400.index;
 
   // ignore: deprecated_member_use
   int _selectedWeight = Pref.appFontWeight.index;
@@ -85,7 +85,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
 
     await GStorage.setting.putAllNE({
       SettingBoxKey.appFont: _selectedFont,
-      SettingBoxKey.appFontWeightV2: _selectedWeight,
+      SettingBoxKey.appFontWeightV3: _selectedWeight,
       SettingBoxKey.defaultTextScale: _selectedScale,
     });
 
