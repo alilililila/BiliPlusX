@@ -796,35 +796,49 @@ abstract final class Pref {
     defaultValue: LiveQuality.superHD.code,
   );
 
+  static FontWeight get defaultAppFontWeight => DeviceUtils.isTablet
+      ? const FontWeight(450)
+      : FontWeight.w400;
+
   static FontWeight get appFontWeight {
-    // appFontWeightV3 表示正文基础字重，标题/标签由主题自动高一档
+    // appFontWeightV4 存储实际字重数值（100~900，50 步进）
+    final int? valV4 = _setting.get(SettingBoxKey.appFontWeightV4);
+    if (valV4 != null) {
+      return FontWeight(valV4.clamp(100, 900).toInt());
+    }
+
+    // 旧版本迁移
+    int? legacyIndex;
     final int? valV3 = _setting.get(SettingBoxKey.appFontWeightV3);
     if (valV3 != null) {
-      return .values[valV3.clamp(0, 8).toInt()];
-    }
-
-    // 旧设置迁移：旧版是全局统一字重，默认 w500(index 4)；
-    // 新版标准为正文 w400(index 3) + 强调 w500，所以 w500 及以上整体降一档
-    const appFontWeightV1 = 'appFontWeight';
-    final int? valV1 = _setting.get(appFontWeightV1);
-    int? legacy;
-    if (valV1 != null) {
-      _setting.delete(appFontWeightV1);
-      legacy = valV1 == -1 ? 3 : valV1;
+      legacyIndex = valV3.clamp(0, 8).toInt();
+      _setting.delete(SettingBoxKey.appFontWeightV3);
     } else {
-      legacy = _setting.get(SettingBoxKey.appFontWeightV2);
+      const appFontWeightV1 = 'appFontWeight';
+      final int? valV1 = _setting.get(appFontWeightV1);
+      if (valV1 != null) {
+        _setting.delete(appFontWeightV1);
+        legacyIndex = valV1 == -1 ? 3 : valV1;
+      } else {
+        final int? valV2 = _setting.get(SettingBoxKey.appFontWeightV2);
+        if (valV2 != null) {
+          _setting.delete(SettingBoxKey.appFontWeightV2);
+          legacyIndex = valV2 >= 4 ? valV2 - 1 : valV2;
+        }
+      }
     }
-    if (legacy != null) {
-      final migrated = (legacy >= 4 ? legacy - 1 : legacy).clamp(0, 8).toInt();
-      _setting
-        ..put(SettingBoxKey.appFontWeightV3, migrated)
-        ..delete(SettingBoxKey.appFontWeightV2);
-      return .values[migrated];
+    if (legacyIndex != null) {
+      var value = ((legacyIndex + 1) * 100).clamp(100, 900).toInt();
+      // 上一版在平板上试过 w500 的，迁移到接近官方的半档
+      if (DeviceUtils.isTablet && legacyIndex == 4) {
+        value = 450;
+      }
+      _setting.put(SettingBoxKey.appFontWeightV4, value);
+      return FontWeight(value);
     }
 
-    return .w400;
+    return defaultAppFontWeight;
   }
-
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
         SettingBoxKey.danmakuFontSyncMode,

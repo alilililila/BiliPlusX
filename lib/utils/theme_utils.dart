@@ -32,14 +32,15 @@ abstract final class ThemeUtils {
     required bool isDynamic,
     bool isDark = false,
   }) {
-    final fontWeight = Pref.appFontWeight;
-    final emphasisWeight = _shiftWeight(fontWeight, 1);
+    final fontWeight = Pref.appFontWeight.value;
+    final emphasisWeight = (fontWeight + 100).clamp(100, 900);
     final fontFamily = FontUtils.fontFamily;
 
     // 保留 Material 3 的字重层级：正文基础字重，标题/标签高 100。
-    // 旧实现把所有 15 个角色都覆盖成同一个字重，导致正文过粗、层级丢失。
-    final bodyStyle = TextStyle(fontWeight: fontWeight);
-    final emphasisStyle = TextStyle(fontWeight: emphasisWeight);
+    // 支持 50 步进的中间字重：可变字体按 fontVariations 插值，
+    // 静态字体则匹配到不小于目标字重的字重（如 450 -> Medium 500）。
+    final bodyStyle = _weightStyle(fontWeight);
+    final emphasisStyle = _weightStyle(emphasisWeight);
     final textTheme = TextTheme(
       displayLarge: bodyStyle,
       displayMedium: bodyStyle,
@@ -71,10 +72,9 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.surface,
         titleTextStyle: TextStyle(
           fontSize: 16,
-          fontWeight: emphasisWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
-        ),
+        ).merge(emphasisStyle),
       ),
       navigationBarTheme: NavigationBarThemeData(
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
@@ -86,9 +86,8 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.secondaryContainer,
         contentTextStyle: TextStyle(
           fontFamily: fontFamily,
-          fontWeight: fontWeight,
           color: colorScheme.onSecondaryContainer,
-        ),
+        ).merge(bodyStyle),
       ),
       popupMenuTheme: PopupMenuThemeData(
         surfaceTintColor: isDark ? colorScheme.surfaceContainerHighest : null,
@@ -110,10 +109,9 @@ abstract final class ThemeUtils {
       dialogTheme: DialogThemeData(
         titleTextStyle: TextStyle(
           fontSize: 18,
-          fontWeight: emphasisWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
-        ),
+        ).merge(emphasisStyle),
         backgroundColor: colorScheme.surface,
         constraints: const BoxConstraints(minWidth: 280, maxWidth: 420),
       ),
@@ -130,8 +128,7 @@ abstract final class ThemeUtils {
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
-          fontWeight: fontWeight,
-        ),
+        ).merge(bodyStyle),
         decoration: const BoxDecoration(
           color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)
           borderRadius: BorderRadius.all(Radius.circular(4)),
@@ -172,9 +169,13 @@ abstract final class ThemeUtils {
     return theme;
   }
 
-  static FontWeight _shiftWeight(FontWeight weight, int steps) {
-    final value = (weight.value + steps * 100).clamp(100, 900);
-    return FontWeight.values[value ~/ 100 - 1];
+  static TextStyle _weightStyle(int weight) {
+    final value = weight.clamp(100, 900);
+    final face = ((value + 99) ~/ 100 * 100).clamp(100, 900);
+    return TextStyle(
+      fontWeight: FontWeight(face),
+      fontVariations: [FontVariation('wght', value.toDouble())],
+    );
   }
 
   static ThemeData darkenTheme(ThemeData theme) {
