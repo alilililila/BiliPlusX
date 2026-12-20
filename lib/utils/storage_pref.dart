@@ -796,48 +796,28 @@ abstract final class Pref {
     defaultValue: LiveQuality.superHD.code,
   );
 
-  static FontWeight get defaultAppFontWeight => DeviceUtils.isTablet
-      ? const FontWeight(450)
-      : FontWeight.w400;
+  static FontWeight get defaultAppFontWeight =>
+      DeviceUtils.isTablet ? FontWeight.w500 : FontWeight.w400;
 
   static FontWeight get appFontWeight {
-    // appFontWeightV4 存储实际字重数值（100~900，50 步进）
-    final int? valV4 = _setting.get(SettingBoxKey.appFontWeightV4);
-    if (valV4 != null) {
-      return FontWeight(valV4.clamp(100, 900).toInt());
-    }
-
-    // 旧版本迁移
-    int? legacyIndex;
-    final int? valV3 = _setting.get(SettingBoxKey.appFontWeightV3);
-    if (valV3 != null) {
-      legacyIndex = valV3.clamp(0, 8).toInt();
-      _setting.delete(SettingBoxKey.appFontWeightV3);
-    } else {
-      const appFontWeightV1 = 'appFontWeight';
-      final int? valV1 = _setting.get(appFontWeightV1);
-      if (valV1 != null) {
-        _setting.delete(appFontWeightV1);
-        legacyIndex = valV1 == -1 ? 3 : valV1;
+    // TODO: remove next 2 version
+    const appFontWeightV1 = 'appFontWeight';
+    final int? valV1 = _setting.get(appFontWeightV1);
+    if (valV1 != null) {
+      _setting.delete(appFontWeightV1);
+      if (valV1 == -1) {
+        return .w500;
       } else {
-        final int? valV2 = _setting.get(SettingBoxKey.appFontWeightV2);
-        if (valV2 != null) {
-          _setting.delete(SettingBoxKey.appFontWeightV2);
-          legacyIndex = valV2 >= 4 ? valV2 - 1 : valV2;
-        }
+        _setting.put(SettingBoxKey.appFontWeightV2, valV1);
+        return .values[valV1];
       }
-    }
-    if (legacyIndex != null) {
-      var value = ((legacyIndex + 1) * 100).clamp(100, 900).toInt();
-      // 上一版在平板上试过 w500 的，迁移到接近官方的半档
-      if (DeviceUtils.isTablet && legacyIndex == 4) {
-        value = 450;
-      }
-      _setting.put(SettingBoxKey.appFontWeightV4, value);
-      return FontWeight(value);
     }
 
-    return defaultAppFontWeight;
+    final int? val = _setting.get(SettingBoxKey.appFontWeightV2);
+    if (val == null) {
+      return defaultAppFontWeight;
+    }
+    return .values[val];
   }
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
