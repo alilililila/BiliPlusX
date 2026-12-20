@@ -17,7 +17,6 @@ class TabletRailNav extends StatelessWidget {
     required this.onSelected,
     required this.colorScheme,
     this.showLabels = true,
-    this.showDynBadge = false,
     this.dynCount = 0,
     this.showDynBadgeNumber = false,
     this.afterDynamics,
@@ -31,7 +30,6 @@ class TabletRailNav extends StatelessWidget {
   final ValueChanged<int> onSelected;
   final ColorScheme colorScheme;
   final bool showLabels;
-  final bool showDynBadge;
   final int dynCount;
   final bool showDynBadgeNumber;
   final Widget? afterDynamics;
@@ -52,6 +50,7 @@ class TabletRailNav extends StatelessWidget {
         ),
       );
     }
+
     for (var i = 0; i < items.length; i++) {
       final type = items[i];
       if (type == NavigationBarType.mine) continue;
@@ -61,11 +60,10 @@ class TabletRailNav extends StatelessWidget {
           selected: i == selectedIndex,
           showLabel: showLabels,
           colorScheme: colorScheme,
-          badge: type == NavigationBarType.dynamics && showDynBadge
-              ? Badge(
-                  isLabelVisible: true,
-                  label: showDynBadgeNumber ? Text('$dynCount') : null,
-                  padding: const EdgeInsets.symmetric(horizontal: 6),
+          badge: type == NavigationBarType.dynamics && dynCount > 0
+              ? NavDynBadge(
+                  count: dynCount,
+                  showNumber: showDynBadgeNumber,
                   child: _RailIcon(
                     kind: _RailIconKind.dynamics,
                     color: i == selectedIndex
@@ -146,7 +144,8 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? colorScheme.primary : colorScheme.onSurfaceVariant;
-    final icon = badge ?? YuiNavIcon(type: type, color: color, selected: selected);
+    final icon =
+        badge ?? YuiNavIcon(type: type, color: color, selected: selected);
 
     return TabletRailAction(
       icon: icon,
@@ -351,44 +350,58 @@ class _RailIconPainter extends CustomPainter {
         // 纵向上拉到和其他导航图标一致的高度，描边宽度保持不变
         const stretchY = 1.28;
         final stretch = Float64List.fromList([
-          1, 0, 0, 0,
-          0, stretchY, 0, 0,
-          0, 0, 1, 0,
-          0, -(stretchY - 1) * cy, 0, 1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          stretchY,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          -(stretchY - 1) * cy,
+          0,
+          1,
         ]);
-        final bell = (Path()
-              ..moveTo(cx - 5.4 * s, cy + 2.8 * s)
-              ..quadraticBezierTo(
-                cx - 3.5 * s,
-                cy + 1.6 * s,
-                cx - 3.5 * s,
-                cy - 1.0 * s,
-              )
-              ..cubicTo(
-                cx - 3.5 * s,
-                cy - 6.2 * s,
-                cx + 3.5 * s,
-                cy - 6.2 * s,
-                cx + 3.5 * s,
-                cy - 1.0 * s,
-              )
-              ..quadraticBezierTo(
-                cx + 3.5 * s,
-                cy + 1.6 * s,
-                cx + 5.4 * s,
-                cy + 2.8 * s,
-              )
-              ..close())
-            .transform(stretch);
-        final clapper = (Path()
-              ..moveTo(cx - 1.9 * s, cy + 3.6 * s)
-              ..quadraticBezierTo(
-                cx,
-                cy + 6.0 * s,
-                cx + 1.9 * s,
-                cy + 3.6 * s,
-              ))
-            .transform(stretch);
+        final bell =
+            (Path()
+                  ..moveTo(cx - 5.4 * s, cy + 2.8 * s)
+                  ..quadraticBezierTo(
+                    cx - 3.5 * s,
+                    cy + 1.6 * s,
+                    cx - 3.5 * s,
+                    cy - 1.0 * s,
+                  )
+                  ..cubicTo(
+                    cx - 3.5 * s,
+                    cy - 6.2 * s,
+                    cx + 3.5 * s,
+                    cy - 6.2 * s,
+                    cx + 3.5 * s,
+                    cy - 1.0 * s,
+                  )
+                  ..quadraticBezierTo(
+                    cx + 3.5 * s,
+                    cy + 1.6 * s,
+                    cx + 5.4 * s,
+                    cy + 2.8 * s,
+                  )
+                  ..close())
+                .transform(stretch);
+        final clapper =
+            (Path()
+                  ..moveTo(cx - 1.9 * s, cy + 3.6 * s)
+                  ..quadraticBezierTo(
+                    cx,
+                    cy + 6.0 * s,
+                    cx + 1.9 * s,
+                    cy + 3.6 * s,
+                  ))
+                .transform(stretch);
         canvas
           ..drawPath(bell, paint)
           ..drawPath(clapper, paint);
@@ -411,6 +424,30 @@ class _RailIconPainter extends CustomPainter {
       oldDelegate.kind != kind ||
       oldDelegate.color != color ||
       oldDelegate.bold != bold;
+}
+
+/// 动态未读红点/数字角标：平板侧栏与手机底部导航共用。
+class NavDynBadge extends StatelessWidget {
+  const NavDynBadge({
+    super.key,
+    required this.count,
+    required this.showNumber,
+    required this.child,
+  });
+
+  final int count;
+  final bool showNumber;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Badge(
+      isLabelVisible: count > 0,
+      label: showNumber ? Text('$count') : null,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: child,
+    );
+  }
 }
 
 /// 导航栏通用图标（首页 / 动态 / 我的）：平板侧栏与手机底部导航共用同一套 YuiBili 细线图标。

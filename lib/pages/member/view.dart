@@ -90,7 +90,7 @@ class _MemberPageState extends State<MemberPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context).colorScheme;
     final padding = MediaQuery.viewPaddingOf(context);
-    final isWide = MediaQuery.widthOf(context) >= 600;
+    final isWide = MediaQuery.isTabletOf(context);
     return Material(
       color: theme.surface,
       child: Obx(

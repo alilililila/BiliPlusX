@@ -6,6 +6,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart'
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
+import 'package:PiliPlus/common/widgets/profile_stat_bar.dart';
 import 'package:PiliPlus/common/widgets/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show platformAlwaysClampingPhysics;
@@ -311,29 +312,31 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
         ],
       ),
       const SizedBox(height: 4),
-      Obx(
-        () => Row(
-          children: UserInfoType.values
-              .map(
-                (e) => _buildChildInfo(
-                  type: e,
-                  userStat: _controller.userStat,
-                  memberInfoModel: memberInfoModel,
-                ),
-              )
-              .expand((child) sync* {
-                yield SizedBox(
-                  height: 10,
-                  width: 20,
-                  child: VerticalDivider(
-                    width: 1,
-                    color: colorScheme.outline,
+      ProfileStatBar(
+        child: Obx(
+          () => Row(
+            children: UserInfoType.values
+                .map(
+                  (e) => _buildChildInfo(
+                    type: e,
+                    userStat: _controller.userStat,
+                    memberInfoModel: memberInfoModel,
                   ),
-                );
-                yield child;
-              })
-              .skip(1)
-              .toList(),
+                )
+                .expand((child) sync* {
+                  yield SizedBox(
+                    height: 10,
+                    width: 20,
+                    child: VerticalDivider(
+                      width: 1,
+                      color: colorScheme.outline,
+                    ),
+                  );
+                  yield child;
+                })
+                .skip(1)
+                .toList(),
+          ),
         ),
       ),
       const SizedBox(height: 8),

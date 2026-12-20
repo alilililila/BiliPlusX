@@ -165,7 +165,7 @@ class LiveCardVApp extends StatelessWidget {
             Text(
               item.title.toString(),
               textAlign: TextAlign.start,
-              style: const TextStyle(height: 1.38, fontSize: 15),
+              style: Style.cardTitleStyle,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),

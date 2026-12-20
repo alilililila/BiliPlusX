@@ -244,7 +244,6 @@ class _MainAppState extends PopScopeState<MainApp>
         onSelected: _mainController.setIndex,
         colorScheme: _colorScheme,
         showLabels: !_mainController.hideSideBarLabel,
-        showDynBadge: dynCount > 0,
         dynCount: dynCount,
         showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
         afterDynamics: TabletRailAction(
@@ -275,6 +274,7 @@ class _MainAppState extends PopScopeState<MainApp>
       );
     });
   }
+
   @override
   Widget build(BuildContext context) {
     Widget child;
@@ -356,18 +356,13 @@ class _MainAppState extends PopScopeState<MainApp>
         ? Obx(
             () {
               final dynCount = _mainController.dynCount.value;
-              return Badge(
-                isLabelVisible: dynCount > 0,
-                label: _mainController.dynamicBadgeMode == .number
-                    ? Text(dynCount.toString())
-                    : null,
-                padding: const .symmetric(horizontal: 6),
+              return NavDynBadge(
+                count: dynCount,
+                showNumber: _mainController.dynamicBadgeMode == .number,
                 child: icon,
               );
             },
           )
         : icon;
   }
-
 }
-
