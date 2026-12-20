@@ -146,12 +146,7 @@ class _RailItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = selected ? colorScheme.primary : colorScheme.onSurfaceVariant;
-    final kind = switch (type) {
-      NavigationBarType.home => _RailIconKind.home,
-      NavigationBarType.dynamics => _RailIconKind.dynamics,
-      NavigationBarType.mine => _RailIconKind.profile,
-    };
-    final icon = badge ?? _RailIcon(kind: kind, color: color, selected: selected);
+    final icon = badge ?? YuiNavIcon(type: type, color: color, selected: selected);
 
     return TabletRailAction(
       icon: icon,
@@ -416,6 +411,32 @@ class _RailIconPainter extends CustomPainter {
       oldDelegate.kind != kind ||
       oldDelegate.color != color ||
       oldDelegate.bold != bold;
+}
+
+/// 导航栏通用图标（首页 / 动态 / 我的）：平板侧栏与手机底部导航共用同一套 YuiBili 细线图标。
+class YuiNavIcon extends StatelessWidget {
+  const YuiNavIcon({
+    super.key,
+    required this.type,
+    required this.color,
+    this.selected = false,
+    this.size = 22,
+  });
+
+  final NavigationBarType type;
+  final Color color;
+  final bool selected;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final kind = switch (type) {
+      NavigationBarType.home => _RailIconKind.home,
+      NavigationBarType.dynamics => _RailIconKind.dynamics,
+      NavigationBarType.mine => _RailIconKind.profile,
+    };
+    return _RailIcon(kind: kind, color: color, selected: selected, size: size);
+  }
 }
 
 /// YuiBili 同款细线搜索图标，供侧栏底部搜索入口使用。

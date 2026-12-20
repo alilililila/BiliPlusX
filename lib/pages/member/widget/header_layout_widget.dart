@@ -20,15 +20,15 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/slotted_layout_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double kHeaderHeight = 135.0;
+const double kHeaderHeight = 160.0;
 
 const double kAvatarSize = 80.0;
 const double _kAvatarLeftPadding = 20.0;
-const double _kAvatarTopPadding = 115.0;
+const double _kAvatarTopPadding = 140.0;
 const double _kAvatarEffectiveHeight =
     kAvatarSize - (kHeaderHeight - _kAvatarTopPadding);
 
-const double _kActionsTopPadding = 140.0;
+const double _kActionsTopPadding = 165.0;
 const double _kActionsLeftPadding = 160.0;
 const double _kActionsRightPadding = 15.0;
 

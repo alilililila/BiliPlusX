@@ -1,5 +1,3 @@
-import 'package:PiliPlus/common/skeleton/video_reply.dart';
-import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -281,13 +279,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
     final jumpIndex = controller.index.value;
     switch (loadingState) {
       case Loading():
-        return const SliverPrototypeExtentList(
-          prototypeItem: VideoReplySkeleton(),
-          delegate: SliverSingleChildDelegate(
-            count: 8,
-            child: VideoReplySkeleton(),
-          ),
-        );
+        return const SliverToBoxAdapter();
       case Success(:final response!):
         return SuperSliverList.builder(
           listController: controller.listController,

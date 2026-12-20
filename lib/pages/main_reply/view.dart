@@ -1,5 +1,3 @@
-import 'package:PiliPlus/common/skeleton/video_reply.dart';
-import 'package:PiliPlus/common/sliver_single_child_delegate.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
@@ -116,13 +114,7 @@ class _MainReplyPageState extends State<MainReplyPage>
 
   Widget _buildBody(LoadingState<List<ReplyInfo>?> loadingState) {
     return switch (loadingState) {
-      Loading() => const SliverPrototypeExtentList(
-        prototypeItem: VideoReplySkeleton(),
-        delegate: SliverSingleChildDelegate(
-          count: 10,
-          child: VideoReplySkeleton(),
-        ),
-      ),
+      Loading() => const SliverToBoxAdapter(),
       Success(:final response) =>
         response != null && response.isNotEmpty
             ? SliverList.builder(

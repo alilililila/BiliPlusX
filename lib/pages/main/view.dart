@@ -190,7 +190,7 @@ class _MainAppState extends PopScopeState<MainApp>
           () => BottomNavigationBar(
             currentIndex: _mainController.selectedIndex.value,
             onTap: _mainController.setIndex,
-            iconSize: 16,
+            iconSize: 26,
             selectedFontSize: 12,
             unselectedFontSize: 12,
             type: .fixed,
@@ -346,7 +346,12 @@ class _MainAppState extends PopScopeState<MainApp>
   }
 
   Widget _buildIcon({required NavigationBarType type, bool selected = false}) {
-    final icon = selected ? type.selectIcon : type.icon;
+    final icon = YuiNavIcon(
+      type: type,
+      color: selected ? _colorScheme.primary : _colorScheme.onSurfaceVariant,
+      selected: selected,
+      size: 26,
+    );
     return type == .dynamics
         ? Obx(
             () {
