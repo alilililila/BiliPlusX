@@ -235,7 +235,7 @@ class _MemberPageState extends State<MemberPage> {
                   ),
                 ),
                 child: SingleChildScrollView(
-                  padding: .only(top: padding.top, bottom: padding.bottom + 16),
+                  padding: .only(bottom: padding.bottom + 16),
                   child: Obx(() => _userInfoCard(response, inSidebar: true)),
                 ),
               ),
