@@ -36,6 +36,17 @@
 可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载安卓版，或克隆仓库拉取代码后在本地编译。
 
 
+## 本分支改动
+
+相对上游做了一些 UI 定制与精简（`master` 包名 `tv.danmaku.biliplusx`，`pink-local` 包名 `tv.danmaku.bili`）：
+
+- 品牌与主题：应用名改为 BiliPlusX，YuiBili 风格粉色主题与扁平图标。
+- 平板布局：平板播放器沉浸、YuiBili 风格侧栏/底栏、大屏 UP 主页左右布局。
+- 播放与界面：修复起播卡顿/闪烁与加载提示，调整简介、评论、卡片、搜索和弹幕样式与交互。
+- 默认设置：默认侧边栏、动态页 UP 主右侧常驻、弹幕合并开启、简介标题加粗开启等。
+- 精简优化：清理冗余模型/依赖/线程化评论，仅保留 arm64-v8a，修复 R8 启动卡屏。
+
+
 ## 声明
 
 - 此项目（BiliPlusX）是个人为了兴趣而开发，仅用于学习和测试，请于下载后24小时内删除。
