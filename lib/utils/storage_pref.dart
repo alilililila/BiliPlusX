@@ -1081,7 +1081,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.danmakuWeight, defaultValue: 0);
 
   static double get danmakuShowArea =>
-      _setting.get(SettingBoxKey.danmakuShowArea, defaultValue: 0.5);
+      _setting.get(SettingBoxKey.danmakuShowArea, defaultValue: 0.3);
 
   static double get danmakuOpacity =>
       _setting.get(SettingBoxKey.danmakuOpacity, defaultValue: 1.0);

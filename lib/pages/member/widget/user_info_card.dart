@@ -880,15 +880,6 @@ class UserInfoCard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 16),
-        Padding(
-          padding: const .symmetric(horizontal: 20),
-          child: _buildRight(scheme, spacing: 10),
-        ),
-        if (card.sign?.isNotEmpty ?? false) ...[
-          const SizedBox(height: 12),
-          _buildSign(top: 8),
-        ],
         if (card.officialVerify?.desc?.isNotEmpty ?? false) ...[
           gap,
           _buildVerify(scheme),
@@ -901,6 +892,15 @@ class UserInfoCard extends StatelessWidget {
         gap,
         _buildExtraInfo(scheme),
         if (silence == 1) ...[gap, _buildBanWidget(scheme, isLight)],
+        const SizedBox(height: 14),
+        Padding(
+          padding: const .symmetric(horizontal: 20),
+          child: _buildRight(scheme, spacing: 10),
+        ),
+        if (card.sign?.isNotEmpty ?? false) ...[
+          const SizedBox(height: 12),
+          _buildSign(top: 8),
+        ],
         if (card.prInfo?.content?.isNotEmpty ?? false)
           buildPrInfo(context, scheme, isLight, card.prInfo!),
         const SizedBox(height: 16),

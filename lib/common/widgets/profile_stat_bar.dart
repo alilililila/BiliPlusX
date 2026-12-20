@@ -5,7 +5,7 @@ class ProfileStatBar extends StatelessWidget {
   const ProfileStatBar({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+    this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
   });
 
   final Widget child;
@@ -14,14 +14,17 @@ class ProfileStatBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: scheme.onSurface.withValues(
-          alpha: scheme.brightness == Brightness.dark ? 0.09 : 0.055,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.onSurface.withValues(
+            alpha: scheme.brightness == Brightness.dark ? 0.09 : 0.055,
+          ),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: Padding(padding: padding, child: child),
       ),
-      child: Padding(padding: padding, child: child),
     );
   }
 }
