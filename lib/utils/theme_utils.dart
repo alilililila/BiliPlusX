@@ -33,29 +33,30 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
+    final emphasisWeight = _shiftWeight(fontWeight, 1);
     final fontFamily = FontUtils.fontFamily;
 
-    TextTheme? textTheme;
-    if (fontWeight != .normal) {
-      final textStyle = TextStyle(fontWeight: fontWeight);
-      textTheme = TextTheme(
-        displayLarge: textStyle,
-        displayMedium: textStyle,
-        displaySmall: textStyle,
-        headlineLarge: textStyle,
-        headlineMedium: textStyle,
-        headlineSmall: textStyle,
-        titleLarge: textStyle,
-        titleMedium: textStyle,
-        titleSmall: textStyle,
-        bodyLarge: textStyle,
-        bodyMedium: textStyle,
-        bodySmall: textStyle,
-        labelLarge: textStyle,
-        labelMedium: textStyle,
-        labelSmall: textStyle,
-      );
-    }
+    // 保留 Material 3 的字重层级：正文基础字重，标题/标签高 100。
+    // 旧实现把所有 15 个角色都覆盖成同一个字重，导致正文过粗、层级丢失。
+    final bodyStyle = TextStyle(fontWeight: fontWeight);
+    final emphasisStyle = TextStyle(fontWeight: emphasisWeight);
+    final textTheme = TextTheme(
+      displayLarge: bodyStyle,
+      displayMedium: bodyStyle,
+      displaySmall: bodyStyle,
+      headlineLarge: bodyStyle,
+      headlineMedium: bodyStyle,
+      headlineSmall: bodyStyle,
+      titleLarge: bodyStyle,
+      titleMedium: emphasisStyle,
+      titleSmall: emphasisStyle,
+      bodyLarge: bodyStyle,
+      bodyMedium: bodyStyle,
+      bodySmall: bodyStyle,
+      labelLarge: emphasisStyle,
+      labelMedium: emphasisStyle,
+      labelSmall: emphasisStyle,
+    );
 
     final theme = ThemeData(
       useMaterial3: true,
@@ -70,7 +71,7 @@ abstract final class ThemeUtils {
         backgroundColor: colorScheme.surface,
         titleTextStyle: TextStyle(
           fontSize: 16,
-          fontWeight: fontWeight,
+          fontWeight: emphasisWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
@@ -109,7 +110,7 @@ abstract final class ThemeUtils {
       dialogTheme: DialogThemeData(
         titleTextStyle: TextStyle(
           fontSize: 18,
-          fontWeight: fontWeight,
+          fontWeight: emphasisWeight,
           fontFamily: fontFamily,
           color: colorScheme.onSurface,
         ),
@@ -169,6 +170,11 @@ abstract final class ThemeUtils {
       return darkenTheme(theme);
     }
     return theme;
+  }
+
+  static FontWeight _shiftWeight(FontWeight weight, int steps) {
+    final value = (weight.value + steps * 100).clamp(100, 900);
+    return FontWeight.values[value ~/ 100 - 1];
   }
 
   static ThemeData darkenTheme(ThemeData theme) {

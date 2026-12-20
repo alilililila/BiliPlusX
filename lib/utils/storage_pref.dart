@@ -797,24 +797,32 @@ abstract final class Pref {
   );
 
   static FontWeight get appFontWeight {
-    // TODO: remove next 2 version
-    const appFontWeightV1 = 'appFontWeight';
-    final int? valV1 = _setting.get(appFontWeightV1);
-    if (valV1 != null) {
-      _setting.delete(appFontWeightV1);
-      if (valV1 == -1) {
-        return .w500;
-      } else {
-        _setting.put(SettingBoxKey.appFontWeightV2, valV1);
-        return .values[valV1];
-      }
+    // appFontWeightV3 表示正文基础字重，标题/标签由主题自动高一档
+    final int? valV3 = _setting.get(SettingBoxKey.appFontWeightV3);
+    if (valV3 != null) {
+      return .values[valV3.clamp(0, 8).toInt()];
     }
 
-    final int? val = _setting.get(SettingBoxKey.appFontWeightV2);
-    if (val == null) {
-      return .w500;
+    // 旧设置迁移：旧版是全局统一字重，默认 w500(index 4)；
+    // 新版标准为正文 w400(index 3) + 强调 w500，所以 w500 及以上整体降一档
+    const appFontWeightV1 = 'appFontWeight';
+    final int? valV1 = _setting.get(appFontWeightV1);
+    int? legacy;
+    if (valV1 != null) {
+      _setting.delete(appFontWeightV1);
+      legacy = valV1 == -1 ? 3 : valV1;
+    } else {
+      legacy = _setting.get(SettingBoxKey.appFontWeightV2);
     }
-    return .values[val];
+    if (legacy != null) {
+      final migrated = (legacy >= 4 ? legacy - 1 : legacy).clamp(0, 8).toInt();
+      _setting
+        ..put(SettingBoxKey.appFontWeightV3, migrated)
+        ..delete(SettingBoxKey.appFontWeightV2);
+      return .values[migrated];
+    }
+
+    return .w400;
   }
 
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
