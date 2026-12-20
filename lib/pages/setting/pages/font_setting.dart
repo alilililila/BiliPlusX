@@ -26,15 +26,11 @@ class _FontSettingPageState extends State<FontSettingPage> {
   AppFont _appFont = FontUtils.appFont;
   String? get _selectedFont => _appFont.fontFamily;
 
-  // ignore: deprecated_member_use
-  static final _normalFontWeight = FontWeight.normal.index;
+  static const int _normalFontWeight = 400;
 
-  // 默认正文基础字重 w400（标题/标签自动 w500）
-  // ignore: deprecated_member_use
-  static final _defaultFontWeight = FontWeight.w400.index;
+  int get _defaultFontWeight => Pref.defaultAppFontWeight.value;
 
-  // ignore: deprecated_member_use
-  int _selectedWeight = Pref.appFontWeight.index;
+  int _selectedWeight = Pref.appFontWeight.value;
   double _selectedScale = Pref.defaultTextScale;
 
   final Map<String, Uint8List> _customFonts = {};
@@ -85,7 +81,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
 
     await GStorage.setting.putAllNE({
       SettingBoxKey.appFont: _selectedFont,
-      SettingBoxKey.appFontWeightV3: _selectedWeight,
+      SettingBoxKey.appFontWeightV4: _selectedWeight,
       SettingBoxKey.defaultTextScale: _selectedScale,
     });
 
@@ -190,7 +186,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   '注：部分字体可能无法应用',
                   style: TextStyle(
                     fontFamily: _selectedFont ?? '',
-                    fontWeight: .values[_selectedWeight],
+                    fontWeight: FontWeight(_selectedWeight),
                     fontSize: 14 * _selectedScale,
                   ),
                 ),
@@ -322,13 +318,15 @@ class _FontSettingPageState extends State<FontSettingPage> {
                           child: Slider(
                             padding: .zero,
                             value: _selectedWeight.toDouble(),
-                            min: 0,
-                            max: 8,
-                            divisions: 8,
+                            min: 100,
+                            max: 900,
+                            divisions: 16,
                             secondaryTrackValue: _normalFontWeight.toDouble(),
-                            label: 'w${(_selectedWeight + 1) * 100}',
+                                                        label: 'w$_selectedWeight',
                             onChanged: (value) {
-                              setState(() => _selectedWeight = value.toInt());
+                              setState(
+                                () => _selectedWeight = value.round(),
+                              );
                             },
                           ),
                         ),
