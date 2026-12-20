@@ -62,6 +62,7 @@ class UserInfoCard extends StatelessWidget {
     required this.guards,
     required this.guardCount,
     required this.hasMedal,
+    this.inSidebar = false,
   });
 
   final bool isOwner;
@@ -78,18 +79,29 @@ class UserInfoCard extends StatelessWidget {
   final List<Owner>? guards;
   final Object? guardCount;
   final bool hasMedal;
+  final bool inSidebar;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isLight = colorScheme.isLight;
-    final width = MediaQuery.widthOf(context);
-    final isPortrait = width < 600;
+    if (inSidebar) {
+      return LayoutBuilder(
+        builder: (context, constraints) => _buildSidebar(
+          context,
+          colorScheme,
+          isLight,
+          constraints.maxWidth,
+        ),
+      );
+    }
     return ViewSafeArea(
-      top: !isPortrait,
-      child: isPortrait
-          ? _buildV(context, colorScheme, isLight, width)
-          : _buildH(context, colorScheme, isLight, width),
+      child: _buildV(
+        context,
+        colorScheme,
+        isLight,
+        MediaQuery.widthOf(context),
+      ),
     );
   }
 
@@ -833,55 +845,32 @@ class UserInfoCard extends StatelessWidget {
     return child;
   }
 
-  Widget _buildH(
+  Widget _buildSidebar(
     BuildContext context,
     ColorScheme scheme,
     bool isLight,
     double width,
-  ) => Stack(
+  ) => Column(
+    mainAxisSize: .min,
+    crossAxisAlignment: .stretch,
     children: [
-      Positioned(
-        top: 0,
-        left: 0,
-        right: 0,
-        child: _buildTopHeader(context, scheme, isLight, width),
+      _buildTopHeader(context, scheme, isLight, width),
+      Padding(
+        padding: const .only(left: 20, top: 12),
+        child: Align(
+          alignment: .centerLeft,
+          child: _buildAvatar(scheme),
+        ),
       ),
-      Column(
-        mainAxisSize: .min,
-        crossAxisAlignment: .start,
-        children: [
-          const SizedBox(height: kToolbarHeight),
-          Row(
-            children: [
-              const SizedBox(width: 20),
-              Padding(
-                padding: .only(
-                  top: 10,
-                  bottom: card.prInfo?.content?.isNotEmpty == true ? 0 : 10,
-                ),
-                child: _buildAvatar(scheme),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 5,
-                child: Column(
-                  mainAxisSize: .min,
-                  crossAxisAlignment: .start,
-                  children: [
-                    const SizedBox(height: 10),
-                    ..._buildLeft(context, scheme, isLight, false),
-                    const SizedBox(height: 5),
-                  ],
-                ),
-              ),
-              Expanded(flex: 3, child: _buildRight(scheme)),
-              const SizedBox(width: 20),
-            ],
-          ),
-          if (card.prInfo?.content?.isNotEmpty ?? false)
-            buildPrInfo(context, scheme, isLight, card.prInfo!),
-        ],
+      const SizedBox(height: 8),
+      ..._buildLeft(context, scheme, isLight, true),
+      Padding(
+        padding: const .symmetric(horizontal: 20),
+        child: _buildRight(scheme),
       ),
+      if (card.prInfo?.content?.isNotEmpty ?? false)
+        buildPrInfo(context, scheme, isLight, card.prInfo!),
+      const SizedBox(height: 8),
     ],
   );
 

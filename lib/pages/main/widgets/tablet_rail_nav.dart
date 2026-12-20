@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:typed_data' show Float64List;
 
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:material_ui/material_ui.dart';
@@ -337,42 +338,50 @@ class _RailIconPainter extends CustomPainter {
           );
         canvas.drawPath(path, paint);
       case _RailIconKind.message:
-        final bell = Path()
-          ..moveTo(cx - 5.4 * s, cy + 2.8 * s)
-          ..quadraticBezierTo(
-            cx - 3.5 * s,
-            cy + 1.6 * s,
-            cx - 3.5 * s,
-            cy - 1.0 * s,
-          )
-          ..cubicTo(
-            cx - 3.5 * s,
-            cy - 6.2 * s,
-            cx + 3.5 * s,
-            cy - 6.2 * s,
-            cx + 3.5 * s,
-            cy - 1.0 * s,
-          )
-          ..quadraticBezierTo(
-            cx + 3.5 * s,
-            cy + 1.6 * s,
-            cx + 5.4 * s,
-            cy + 2.8 * s,
-          )
-          ..close();
-        canvas
-          ..drawPath(bell, paint)
-          ..drawPath(
-            Path()
+        // 纵向上拉到和其他导航图标一致的高度，描边宽度保持不变
+        const stretchY = 1.28;
+        final stretch = Float64List.fromList([
+          1, 0, 0, 0,
+          0, stretchY, 0, 0,
+          0, 0, 1, 0,
+          0, -(stretchY - 1) * cy, 0, 1,
+        ]);
+        final bell = (Path()
+              ..moveTo(cx - 5.4 * s, cy + 2.8 * s)
+              ..quadraticBezierTo(
+                cx - 3.5 * s,
+                cy + 1.6 * s,
+                cx - 3.5 * s,
+                cy - 1.0 * s,
+              )
+              ..cubicTo(
+                cx - 3.5 * s,
+                cy - 6.2 * s,
+                cx + 3.5 * s,
+                cy - 6.2 * s,
+                cx + 3.5 * s,
+                cy - 1.0 * s,
+              )
+              ..quadraticBezierTo(
+                cx + 3.5 * s,
+                cy + 1.6 * s,
+                cx + 5.4 * s,
+                cy + 2.8 * s,
+              )
+              ..close())
+            .transform(stretch);
+        final clapper = (Path()
               ..moveTo(cx - 1.9 * s, cy + 3.6 * s)
               ..quadraticBezierTo(
                 cx,
                 cy + 6.0 * s,
                 cx + 1.9 * s,
                 cy + 3.6 * s,
-              ),
-            paint,
-          );
+              ))
+            .transform(stretch);
+        canvas
+          ..drawPath(bell, paint)
+          ..drawPath(clapper, paint);
       case _RailIconKind.search:
         paint.strokeWidth = 1.8 * s;
         final circleCenter = Offset(cx - 1.0 * s, cy - 1.0 * s);
