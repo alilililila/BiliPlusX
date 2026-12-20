@@ -157,7 +157,7 @@ class LiveCardVApp extends StatelessWidget {
   Widget liveContent(ThemeData theme) {
     return Expanded(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 8, 5, 4),
+        padding: const EdgeInsets.fromLTRB(6, 10, 6, 4),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.spaceBetween,

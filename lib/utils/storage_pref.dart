@@ -902,6 +902,9 @@ abstract final class Pref {
   static bool get tabletPlayerImmersion =>
       _setting.get(SettingBoxKey.tabletPlayerImmersion, defaultValue: true);
 
+  static bool get boldIntroTitle =>
+      _setting.get(SettingBoxKey.boldIntroTitle, defaultValue: true);
+
   static String get banWordForDyn =>
       _setting.get(SettingBoxKey.banWordForDyn, defaultValue: '');
 

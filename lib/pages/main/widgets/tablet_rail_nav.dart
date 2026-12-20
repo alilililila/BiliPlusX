@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// - 78dp 宽；
 /// - 主区导航可滚动（首页 / 动态等），「我的」底部锚定；
 /// - 选中项为浅粉圆角底 + 主题粉线框图标/文字，未选中灰色；
-/// - 图标为 YuiBili 同款自绘细线图标（20dp，选中加粗）。
+/// - 图标为 YuiBili 同款自绘细线图标（22dp，选中加粗）。
 class TabletRailNav extends StatelessWidget {
   const TabletRailNav({
     super.key,
@@ -135,12 +135,45 @@ class _RailItem extends StatelessWidget {
       NavigationBarType.dynamics => _RailIconKind.dynamics,
       NavigationBarType.mine => _RailIconKind.profile,
     };
-    final icon = _RailIcon(kind: kind, color: color, selected: selected);
+    final icon = badge ?? _RailIcon(kind: kind, color: color, selected: selected);
 
+    return TabletRailAction(
+      icon: icon,
+      label: type.label,
+      selected: selected,
+      showLabel: showLabel,
+      colorScheme: colorScheme,
+      onTap: onTap,
+    );
+  }
+}
+
+/// 侧栏通用按钮：统一导航项与底部搜索/消息入口的尺寸、圆角与文字样式。
+class TabletRailAction extends StatelessWidget {
+  const TabletRailAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.colorScheme,
+    required this.onTap,
+    this.selected = false,
+    this.showLabel = true,
+  });
+
+  final Widget icon;
+  final String label;
+  final ColorScheme colorScheme;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool showLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? colorScheme.primary : colorScheme.onSurfaceVariant;
     return Semantics(
       button: true,
       selected: selected,
-      label: type.label,
+      label: label,
       child: Material(
         color: selected
             ? colorScheme.primary.withValues(alpha: 0.10)
@@ -156,14 +189,14 @@ class _RailItem extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: Center(child: badge ?? icon),
+                  width: 22,
+                  height: 22,
+                  child: Center(child: icon),
                 ),
                 if (showLabel) ...[
                   const SizedBox(height: 4),
                   Text(
-                    type.label,
+                    label,
                     maxLines: 1,
                     softWrap: false,
                     overflow: TextOverflow.ellipsis,
@@ -184,14 +217,14 @@ class _RailItem extends StatelessWidget {
   }
 }
 
-enum _RailIconKind { home, dynamics, profile, search }
+enum _RailIconKind { home, dynamics, profile, search, message }
 
 class _RailIcon extends StatelessWidget {
   const _RailIcon({
     required this.kind,
     required this.color,
     required this.selected,
-    this.size = 20,
+    this.size = 22,
   });
 
   final _RailIconKind kind;
@@ -303,6 +336,43 @@ class _RailIconPainter extends CustomPainter {
             cy + 6.2 * s,
           );
         canvas.drawPath(path, paint);
+      case _RailIconKind.message:
+        final bell = Path()
+          ..moveTo(cx - 5.4 * s, cy + 2.8 * s)
+          ..quadraticBezierTo(
+            cx - 3.5 * s,
+            cy + 1.6 * s,
+            cx - 3.5 * s,
+            cy - 1.0 * s,
+          )
+          ..cubicTo(
+            cx - 3.5 * s,
+            cy - 6.2 * s,
+            cx + 3.5 * s,
+            cy - 6.2 * s,
+            cx + 3.5 * s,
+            cy - 1.0 * s,
+          )
+          ..quadraticBezierTo(
+            cx + 3.5 * s,
+            cy + 1.6 * s,
+            cx + 5.4 * s,
+            cy + 2.8 * s,
+          )
+          ..close();
+        canvas
+          ..drawPath(bell, paint)
+          ..drawPath(
+            Path()
+              ..moveTo(cx - 1.9 * s, cy + 3.6 * s)
+              ..quadraticBezierTo(
+                cx,
+                cy + 6.0 * s,
+                cx + 1.9 * s,
+                cy + 3.6 * s,
+              ),
+            paint,
+          );
       case _RailIconKind.search:
         paint.strokeWidth = 1.8 * s;
         final circleCenter = Offset(cx - 1.0 * s, cy - 1.0 * s);
@@ -329,7 +399,7 @@ class YuiRailSearchIcon extends StatelessWidget {
   const YuiRailSearchIcon({
     super.key,
     required this.color,
-    this.size = 20,
+    this.size = 22,
   });
 
   final Color color;
@@ -339,6 +409,28 @@ class YuiRailSearchIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return _RailIcon(
       kind: _RailIconKind.search,
+      color: color,
+      selected: false,
+      size: size,
+    );
+  }
+}
+
+/// YuiBili 同款细线消息图标，供侧栏底部消息入口使用。
+class YuiRailMessageIcon extends StatelessWidget {
+  const YuiRailMessageIcon({
+    super.key,
+    required this.color,
+    this.size = 22,
+  });
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return _RailIcon(
+      kind: _RailIconKind.message,
       color: color,
       selected: false,
       size: size,

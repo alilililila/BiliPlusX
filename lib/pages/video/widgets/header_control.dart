@@ -6,6 +6,7 @@ import 'dart:typed_data' show Uint8List;
 import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/icon_chip.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
@@ -374,163 +375,6 @@ class HeaderControlState extends State<HeaderControl>
             child: ListView(
               padding: const EdgeInsets.symmetric(vertical: 14),
               children: [
-                ListTile(
-                  dense: true,
-                  onTap: () {
-                    Get.back();
-                    introController.viewLater();
-                  },
-                  leading: const Icon(Icons.watch_later_outlined, size: 20),
-                  title: const Text('添加至「稍后再看」', style: titleStyle),
-                ),
-                if (videoDetailCtr.epId == null)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.showNoteList(context);
-                    },
-                    leading: const Icon(Icons.note_alt_outlined, size: 20),
-                    title: const Text('查看笔记', style: titleStyle),
-                  ),
-                if (!isFileSource)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.onDownload(this.context);
-                    },
-                    leading: const Icon(
-                      MdiIcons.folderDownloadOutline,
-                      size: 20,
-                    ),
-                    title: const Text('离线缓存', style: titleStyle),
-                  ),
-                if (widget.videoDetailCtr.cover.value.isNotEmpty)
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      ImageUtils.downloadImg([
-                        widget.videoDetailCtr.cover.value,
-                      ]);
-                    },
-                    leading: const Icon(Icons.image_outlined, size: 20),
-                    title: const Text('保存封面', style: titleStyle),
-                  ),
-                ListTile(
-                  dense: true,
-                  onTap: () {
-                    Get.back();
-                    shutdownTimerService.showScheduleExitDialog(
-                      this.context,
-                      isFullScreen: isFullScreen,
-                    );
-                  },
-                  leading: const Icon(Icons.hourglass_top_outlined, size: 20),
-                  title: const Text('定时关闭', style: titleStyle),
-                  subtitle: shutdownTimerService.isActive
-                      ? ShutdownPanel(
-                          buildCountdownText: (text) =>
-                              Text(text == null ? '已结束' : '剩余 $text'),
-                          builder: (
-                            context,
-                            countdown,
-                            onCountdown,
-                            setState,
-                          ) => countdown,
-                        )
-                      : null,
-                ),
-                if (!isFileSource) ...[
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.editPlayUrl();
-                    },
-                    leading: const Icon(
-                      Icons.link,
-                      size: 20,
-                    ),
-                    title: const Text('播放地址', style: titleStyle),
-                  ),
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.queryVideoUrl(fromReset: true);
-                    },
-                    leading: const Icon(Icons.refresh_outlined, size: 20),
-                    title: const Text('重载视频', style: titleStyle),
-                  ),
-                ],
-                PopupListTile<SuperResolutionType>(
-                  dense: true,
-                  leading: const Icon(
-                    Icons.stay_current_landscape_outlined,
-                    size: 20,
-                  ),
-                  title: const Text('超分辨率', style: titleStyle),
-                  titleStyle: theme.textTheme.bodyLarge,
-                  value: () {
-                    final value = plPlayerController.superResolutionType.value;
-                    return (value, value.label);
-                  },
-                  itemBuilder: (_) => enumItemBuilder(
-                    SuperResolutionType.values,
-                  ),
-                  onSelected: (value, setState) {
-                    plPlayerController.setShader(value);
-                    setState();
-                  },
-                  descPosType: .subtitle,
-                  descStyle: subTitleStyle,
-                ),
-                if (PlatformUtils.isMobile)
-                  if (plPlayerController.videoPlayerController
-                      case final player?)
-                    Builder(
-                      builder: (context) => ListTile(
-                        dense: true,
-                        leading: const Icon(Icons.volume_up, size: 20),
-                        title: const Text('播放器音量'),
-                        subtitle: Text(
-                          '当前: ${Pref.playerVolume.toStringAsFixed(0)}%',
-                        ),
-                        onTap: () => showPlayerVolumeDialog(
-                          context,
-                          () => (context as Element).markNeedsBuild(),
-                          onChanged: player.setVolume,
-                        ),
-                      ),
-                    ),
-                if (!isFileSource)
-                  ListTile(
-                    dense: true,
-                    title: const Text('CDN 设置', style: titleStyle),
-                    leading: const Icon(MdiIcons.cloudPlusOutline, size: 20),
-                    subtitle: Text(
-                      '当前：${VideoUtils.effectiveCdnDesc()}，无法播放请切换',
-                      style: subTitleStyle,
-                    ),
-                    onTap: () async {
-                      Get.back();
-                      final result = await showDialog<CdnSelectResult>(
-                        context: context,
-                        builder: (context) => CdnSelectDialog(
-                          sample: videoInfo.dash?.video?.firstOrNull,
-                        ),
-                      );
-                      if (result != null) {
-                        await applyCdnSelectResult(
-                          result,
-                          toastSuffix: '，正在重载视频',
-                        );
-                        videoDetailCtr.queryVideoUrl(fromReset: true);
-                      }
-                    },
-                  ),
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -613,6 +457,154 @@ class HeaderControlState extends State<HeaderControl>
                     ],
                   ),
                 ),
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    introController.viewLater();
+                  },
+                  leading: pinkIconChip(const Icon(Icons.watch_later_outlined)),
+                  title: const Text('添加至「稍后再看」', style: titleStyle),
+                ),
+                if (videoDetailCtr.epId == null)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.showNoteList(context);
+                    },
+                    leading: pinkIconChip(const Icon(Icons.note_alt_outlined)),
+                    title: const Text('查看笔记', style: titleStyle),
+                  ),
+                if (!isFileSource)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.onDownload(this.context);
+                    },
+                    leading: pinkIconChip(const Icon(MdiIcons.folderDownloadOutline)),
+                    title: const Text('离线缓存', style: titleStyle),
+                  ),
+                if (widget.videoDetailCtr.cover.value.isNotEmpty)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      ImageUtils.downloadImg([
+                        widget.videoDetailCtr.cover.value,
+                      ]);
+                    },
+                    leading: pinkIconChip(const Icon(Icons.image_outlined)),
+                    title: const Text('保存封面', style: titleStyle),
+                  ),
+                ListTile(
+                  dense: true,
+                  onTap: () {
+                    Get.back();
+                    shutdownTimerService.showScheduleExitDialog(
+                      this.context,
+                      isFullScreen: isFullScreen,
+                    );
+                  },
+                  leading: pinkIconChip(const Icon(Icons.hourglass_top_outlined)),
+                  title: const Text('定时关闭', style: titleStyle),
+                  subtitle: shutdownTimerService.isActive
+                      ? ShutdownPanel(
+                          buildCountdownText: (text) =>
+                              Text(text == null ? '已结束' : '剩余 $text'),
+                          builder: (
+                            context,
+                            countdown,
+                            onCountdown,
+                            setState,
+                          ) => countdown,
+                        )
+                      : null,
+                ),
+                if (!isFileSource) ...[
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.editPlayUrl();
+                    },
+                    leading: pinkIconChip(const Icon(Icons.link)),
+                    title: const Text('播放地址', style: titleStyle),
+                  ),
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.queryVideoUrl(fromReset: true);
+                    },
+                    leading: pinkIconChip(const Icon(Icons.refresh_outlined)),
+                    title: const Text('重载视频', style: titleStyle),
+                  ),
+                ],
+                PopupListTile<SuperResolutionType>(
+                  dense: true,
+                  leading: pinkIconChip(const Icon(Icons.stay_current_landscape_outlined)),
+                  title: const Text('超分辨率', style: titleStyle),
+                  titleStyle: theme.textTheme.bodyLarge,
+                  value: () {
+                    final value = plPlayerController.superResolutionType.value;
+                    return (value, value.label);
+                  },
+                  itemBuilder: (_) => enumItemBuilder(
+                    SuperResolutionType.values,
+                  ),
+                  onSelected: (value, setState) {
+                    plPlayerController.setShader(value);
+                    setState();
+                  },
+                  descPosType: .subtitle,
+                  descStyle: subTitleStyle,
+                ),
+                if (PlatformUtils.isMobile)
+                  if (plPlayerController.videoPlayerController
+                      case final player?)
+                    Builder(
+                      builder: (context) => ListTile(
+                        dense: true,
+                        leading: pinkIconChip(const Icon(Icons.volume_up)),
+                        title: const Text('播放器音量'),
+                        subtitle: Text(
+                          '当前: ${Pref.playerVolume.toStringAsFixed(0)}%',
+                        ),
+                        onTap: () => showPlayerVolumeDialog(
+                          context,
+                          () => (context as Element).markNeedsBuild(),
+                          onChanged: player.setVolume,
+                        ),
+                      ),
+                    ),
+                if (!isFileSource)
+                  ListTile(
+                    dense: true,
+                    title: const Text('CDN 设置', style: titleStyle),
+                    leading: pinkIconChip(const Icon(MdiIcons.cloudPlusOutline)),
+                    subtitle: Text(
+                      '当前：${VideoUtils.effectiveCdnDesc()}，无法播放请切换',
+                      style: subTitleStyle,
+                    ),
+                    onTap: () async {
+                      Get.back();
+                      final result = await showDialog<CdnSelectResult>(
+                        context: context,
+                        builder: (context) => CdnSelectDialog(
+                          sample: videoInfo.dash?.video?.firstOrNull,
+                        ),
+                      );
+                      if (result != null) {
+                        await applyCdnSelectResult(
+                          result,
+                          toastSuffix: '，正在重载视频',
+                        );
+                        videoDetailCtr.queryVideoUrl(fromReset: true);
+                      }
+                    },
+                  ),
                 if (!isFileSource) ...[
                   ListTile(
                     dense: true,
@@ -620,7 +612,7 @@ class HeaderControlState extends State<HeaderControl>
                       Get.back();
                       showSetVideoQa();
                     },
-                    leading: const Icon(Icons.play_circle_outline, size: 20),
+                    leading: pinkIconChip(const Icon(Icons.play_circle_outline)),
                     title: const Text('选择画质', style: titleStyle),
                     subtitle: Text(
                       '当前画质 ${videoDetailCtr.currentVideoQa.value?.desc}',
@@ -634,7 +626,7 @@ class HeaderControlState extends State<HeaderControl>
                         Get.back();
                         showSetAudioQa();
                       },
-                      leading: const Icon(Icons.album_outlined, size: 20),
+                      leading: pinkIconChip(const Icon(Icons.album_outlined)),
                       title: const Text('选择音质', style: titleStyle),
                       subtitle: Text(
                         '当前音质 ${videoDetailCtr.currentAudioQa!.desc}',
@@ -647,7 +639,7 @@ class HeaderControlState extends State<HeaderControl>
                       Get.back();
                       showSetDecodeFormats();
                     },
-                    leading: const Icon(Icons.av_timer_outlined, size: 20),
+                    leading: pinkIconChip(const Icon(Icons.av_timer_outlined)),
                     title: const Text('解码格式', style: titleStyle),
                     subtitle: Text(
                       '当前解码格式 ${videoDetailCtr.currentDecodeFormats.description}',
@@ -657,7 +649,7 @@ class HeaderControlState extends State<HeaderControl>
                 ],
                 PopupListTile(
                   dense: true,
-                  leading: const Icon(Icons.repeat, size: 20),
+                  leading: pinkIconChip(const Icon(Icons.repeat)),
                   title: const Text('播放顺序', style: titleStyle),
                   titleStyle: theme.textTheme.bodyLarge,
                   value: () {
@@ -678,7 +670,7 @@ class HeaderControlState extends State<HeaderControl>
                     Get.back();
                     showDanmakuPool();
                   },
-                  leading: const Icon(CustomIcons.dm_on, size: 20),
+                  leading: pinkIconChip(const Icon(CustomIcons.dm_on)),
                   title: const Text('弹幕列表', style: titleStyle),
                 ),
                 ListTile(
@@ -687,7 +679,7 @@ class HeaderControlState extends State<HeaderControl>
                     Get.back();
                     showSetDanmaku();
                   },
-                  leading: const Icon(CustomIcons.dm_settings, size: 20),
+                  leading: pinkIconChip(const Icon(CustomIcons.dm_settings)),
                   title: const Text('弹幕设置', style: titleStyle),
                 ),
                 ListTile(
@@ -696,7 +688,7 @@ class HeaderControlState extends State<HeaderControl>
                     Get.back();
                     showSetSubtitle();
                   },
-                  leading: const Icon(Icons.subtitles_outlined, size: 20),
+                  leading: pinkIconChip(const Icon(Icons.subtitles_outlined)),
                   title: const Text('字幕设置', style: titleStyle),
                 ),
                 ListTile(
@@ -730,7 +722,7 @@ class HeaderControlState extends State<HeaderControl>
                       SmartDialog.showToast('加载失败: $e');
                     }
                   },
-                  leading: const Icon(Icons.file_open_outlined, size: 20),
+                  leading: pinkIconChip(const Icon(Icons.file_open_outlined)),
                   title: const Text('加载字幕', style: titleStyle),
                 ),
                 if (!videoDetailCtr.isFileSource &&
@@ -741,14 +733,14 @@ class HeaderControlState extends State<HeaderControl>
                       Get.back();
                       onExportSubtitle();
                     },
-                    leading: const Icon(Icons.download_outlined, size: 20),
+                    leading: pinkIconChip(const Icon(Icons.download_outlined)),
                     title: const Text('保存字幕', style: titleStyle),
                   ),
                 if (plPlayerController.videoPlayerController case final player?)
                   ListTile(
                     dense: true,
                     title: const Text('播放信息', style: titleStyle),
-                    leading: const Icon(Icons.info_outline, size: 20),
+                    leading: pinkIconChip(const Icon(Icons.info_outline)),
                     onTap: () => showPlayerInfo(context, player: player),
                   ),
                 ListTile(
@@ -761,7 +753,7 @@ class HeaderControlState extends State<HeaderControl>
                     Get.back();
                     PageUtils.reportVideo(videoDetailCtr.aid);
                   },
-                  leading: const Icon(Icons.error_outline, size: 20),
+                  leading: pinkIconChip(const Icon(Icons.error_outline)),
                   title: const Text('举报', style: titleStyle),
                 ),
               ],

@@ -209,7 +209,7 @@ class VideoCardV extends StatelessWidget {
     final theme = Theme.of(context);
     return Expanded(
       child: Padding(
-        padding: const .fromLTRB(6, 5, 6, 5),
+        padding: const .fromLTRB(6, 10, 6, 4),
         child: Column(
           crossAxisAlignment: .start,
           children: [

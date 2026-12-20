@@ -250,14 +250,27 @@ class _MainAppState extends PopScopeState<MainApp>
         bottomExtras: Column(
           mainAxisSize: .min,
           children: [
-            IconButton(
-              tooltip: '搜索',
-              padding: .zero,
-              constraints: const BoxConstraints.tightFor(width: 40, height: 40),
+            TabletRailAction(
               icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
-              onPressed: () => Get.toNamed('/search'),
+              label: '搜索',
+              showLabel: !_mainController.hideSideBarLabel,
+              colorScheme: _colorScheme,
+              onTap: () => Get.toNamed('/search'),
             ),
-            msgBadge(_mainController),
+            const SizedBox(height: 4),
+            msgBadge(
+              _mainController,
+              customIcon: YuiRailMessageIcon(
+                color: _colorScheme.onSurfaceVariant,
+              ),
+              builder: (icon, onTap) => TabletRailAction(
+                icon: icon,
+                label: '消息',
+                showLabel: !_mainController.hideSideBarLabel,
+                colorScheme: _colorScheme,
+                onTap: onTap,
+              ),
+            ),
           ],
         ),
       );

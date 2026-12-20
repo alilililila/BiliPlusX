@@ -273,9 +273,9 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
           Expanded(
             child: Text(
               item.title!,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.bold,
+                fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
                 height: 1.35,
               ),
               maxLines: 1,
@@ -397,9 +397,9 @@ class _PgcIntroPageState extends State<PgcIntroPage> {
         ],
         Text(
           item.title!,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.bold,
+            fontWeight: Pref.boldIntroTitle ? FontWeight.bold : FontWeight.normal,
             height: 1.35,
           ),
         ),

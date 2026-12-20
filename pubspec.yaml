@@ -243,8 +243,8 @@ flutter_launcher_icons:
   image_path: assets/icon/logo_yui.png
   image_path_android: assets/icon/logo_yui.png
   image_path_ios: assets/icon/logo_yui.png
-  adaptive_icon_background: "#F04C85"
-  adaptive_icon_foreground: android/app/src/main/res/drawable-nodpi/ic_launcher_foreground_img.png
+  adaptive_icon_background: "#FB7299"
+  adaptive_icon_foreground: assets/icon/logo_yui_foreground.png
   adaptive_icon_monochrome: android/app/src/main/res/drawable/ic_launcher_monochrome.xml
   macos:
     generate: true
