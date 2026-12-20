@@ -165,14 +165,13 @@ class UserInfoCard extends StatelessWidget {
     BuildContext context,
     ColorScheme colorScheme,
     bool isLight,
-    bool isPortrait,
   ) {
     return [
       _buildName(context, colorScheme),
       if (card.officialVerify?.desc?.isNotEmpty ?? false)
         _buildVerify(colorScheme),
       if (card.sign?.isNotEmpty ?? false) _buildSign(),
-      ?_buildChargeAndGuard(colorScheme, isPortrait),
+      ?_buildChargeAndGuard(colorScheme),
       if (card.followingsFollowedUpper?.items?.isNotEmpty ?? false)
         _buildFollowedUp(colorScheme, card.followingsFollowedUpper!),
       _buildExtraInfo(colorScheme),
@@ -648,7 +647,7 @@ class UserInfoCard extends StatelessWidget {
           actions: _buildRight(scheme),
         ),
         const SizedBox(height: 5),
-        ..._buildLeft(context, scheme, isLight, true),
+        ..._buildLeft(context, scheme, isLight),
         if (card.prInfo?.content?.isNotEmpty ?? false)
           buildPrInfo(context, scheme, isLight, card.prInfo!),
         const SizedBox(height: 5),
@@ -861,7 +860,7 @@ class UserInfoCard extends StatelessWidget {
     bool isLight,
     double width,
   ) {
-    final chargeAndGuard = _buildChargeAndGuard(scheme, true);
+    final chargeAndGuard = _buildChargeAndGuard(scheme);
     const gap = SizedBox(height: 6);
     return Column(
       mainAxisSize: .min,
@@ -930,7 +929,7 @@ class UserInfoCard extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: NumUtils.numFormat(count),
+                  text: '${NumUtils.numFormat(count)}人',
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -956,14 +955,14 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Widget? _buildChargeAndGuard(ColorScheme colorScheme, bool isPortrait) {
+  Widget? _buildChargeAndGuard(ColorScheme colorScheme) {
     final children = [
       if (charges?.isNotEmpty ?? false)
         _buildChargeItem(
           colorScheme,
           charges,
           chargeCount,
-          '人为TA充电',
+          '充电',
           () => UpowerRankPage.toUpowerRank(
             mid: card.mid!,
             name: card.name!,
@@ -975,7 +974,7 @@ class UserInfoCard extends StatelessWidget {
           colorScheme,
           guards,
           guardCount,
-          '人加入大航海',
+          '大航海',
           () => MemberGuard.toMemberGuard(
             mid: card.mid!,
             name: card.name!,
@@ -988,9 +987,11 @@ class UserInfoCard extends StatelessWidget {
       if (children.length == 1) {
         child = children.first;
       } else {
-        child = isPortrait
-            ? Row(mainAxisAlignment: .spaceBetween, children: children)
-            : Wrap(spacing: 10, runSpacing: 6, children: children);
+        child = Wrap(
+          spacing: 16,
+          runSpacing: 6,
+          children: children,
+        );
       }
       return Padding(
         padding: const .only(left: 20, right: 20, top: 6),
