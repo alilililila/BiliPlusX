@@ -123,6 +123,10 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
       Success(:final response) => Column(
         children: [
           _buildUserInfo(response),
+          Divider(
+            height: 1,
+            color: colorScheme.outline.withValues(alpha: 0.2),
+          ),
           Expanded(
             child: Stack(
               clipBehavior: .none,

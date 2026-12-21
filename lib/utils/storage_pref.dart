@@ -624,7 +624,7 @@ abstract final class Pref {
   );
 
   static int? get replyLengthLimit {
-    int length = _setting.get(SettingBoxKey.replyLengthLimit, defaultValue: 6);
+    int length = _setting.get(SettingBoxKey.replyLengthLimit, defaultValue: 7);
     if (length <= 0) {
       return null;
     }
