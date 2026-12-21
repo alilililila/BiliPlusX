@@ -27,8 +27,8 @@ abstract final class Grid {
     maxCrossAxisExtent: Grid.smallCardWidth * 2,
     mainAxisSpacing: mainAxisSpacing,
     // 卡片越宽封面越大；窄侧栏保持紧凑
-    childAspectRatio: 5,
-    mainAxisExtent: 50,
+    childAspectRatio: 4,
+    minMainAxisExtent: 110,
   );
 }
 
@@ -45,10 +45,12 @@ class SliverGridDelegateWithExtentAndRatio extends SliverGridDelegate {
     this.crossAxisSpacing = 0.0,
     this.childAspectRatio = 1.0,
     this.mainAxisExtent = 0.0,
+    this.minMainAxisExtent = 0.0,
   }) : assert(maxCrossAxisExtent > 0),
        assert(mainAxisSpacing >= 0),
        assert(crossAxisSpacing >= 0),
-       assert(childAspectRatio > 0);
+       assert(childAspectRatio > 0),
+       assert(minMainAxisExtent >= 0);
 
   /// The maximum extent of tiles in the cross axis.
   ///
@@ -75,6 +77,9 @@ class SliverGridDelegateWithExtentAndRatio extends SliverGridDelegate {
   /// The extent of each tile in the main axis. If provided, it would add
   /// after [childAspectRatio] is used.
   final double mainAxisExtent;
+
+  /// 主轴上每项的最小高度，避免窄布局压缩过度。
+  final double minMainAxisExtent;
 
   bool _debugAssertIsValid(double crossAxisExtent) {
     assert(crossAxisExtent > 0.0);
@@ -109,8 +114,10 @@ class SliverGridDelegateWithExtentAndRatio extends SliverGridDelegate {
       constraints.crossAxisExtent - crossAxisSpacing * (crossAxisCount - 1),
     );
     final double childCrossAxisExtent = usableCrossAxisExtent / crossAxisCount;
-    final double childMainAxisExtent =
-        childCrossAxisExtent / childAspectRatio + mainAxisExtent;
+    final double childMainAxisExtent = max(
+      minMainAxisExtent,
+      childCrossAxisExtent / childAspectRatio + mainAxisExtent,
+    );
     return layoutCache = SliverGridRegularTileLayout(
       crossAxisCount: crossAxisCount,
       mainAxisStride: childMainAxisExtent + mainAxisSpacing,
@@ -128,7 +135,8 @@ class SliverGridDelegateWithExtentAndRatio extends SliverGridDelegate {
         oldDelegate.mainAxisSpacing != mainAxisSpacing ||
         oldDelegate.crossAxisSpacing != crossAxisSpacing ||
         oldDelegate.childAspectRatio != childAspectRatio ||
-        oldDelegate.mainAxisExtent != mainAxisExtent;
+        oldDelegate.mainAxisExtent != mainAxisExtent ||
+        oldDelegate.minMainAxisExtent != minMainAxisExtent;
     if (flag) layoutCache = null;
     return flag;
   }
