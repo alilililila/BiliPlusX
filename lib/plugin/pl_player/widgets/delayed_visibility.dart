@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 /// 只有在 [visible] 持续为 true 超过 [delay] 后才显示 [child]；
 /// [visible] 变为 false 时立即隐藏。
 ///
-/// 用于播放器加载指示等：短暂（几百毫秒内就加载完）的情况不再闪现一个加载图标。
+/// 用于播放器加载指示等：短暂（1.5 秒内就加载完）的情况不再闪现一个加载图标。
 class DelayedVisibility extends StatefulWidget {
   const DelayedVisibility({
     super.key,
     required this.visible,
     required this.child,
-    this.delay = const Duration(milliseconds: 1000),
+    this.delay = const Duration(milliseconds: 1500),
     this.duration = const Duration(milliseconds: 120),
   });
 

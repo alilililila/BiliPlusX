@@ -23,7 +23,7 @@
 ## 适配平台
 
 - [x] Android
-- [x] Pad
+- [x] IOS
 - [x] Linux
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/piliplus.svg)](https://repology.org/project/piliplus/versions)
@@ -31,7 +31,7 @@
 
 ## 下载
 
-可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载安卓版，或克隆仓库拉取代码后在本地编译。
+可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载，或克隆仓库拉取代码后在本地编译。
 
 
 ## 本分支改动

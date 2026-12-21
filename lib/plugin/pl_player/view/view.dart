@@ -2116,7 +2116,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         ],
 
         Obx(() {
-          // 短暂加载（<1s）不再闪出加载图标，只有真的卡住才显示；只留图标不写文字
+          // 短暂加载（<1.5s）不再闪出加载图标，只有真的卡住才显示；只留图标不写文字
           final visible =
               plPlayerController.dataStatus.loading ||
               (plPlayerController.isBuffering.value &&

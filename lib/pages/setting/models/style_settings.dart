@@ -87,13 +87,6 @@ List<SettingsModel> get styleSettings => [
     defaultVal: true,
   ),
   const SwitchModel(
-    title: '简介标题加粗',
-    subtitle: '控制视频简介中的标题字重',
-    leading: Icon(Icons.format_bold),
-    setKey: SettingBoxKey.boldIntroTitle,
-    defaultVal: true,
-  ),
-  const SwitchModel(
     title: '改用侧边栏',
     subtitle: '开启后底栏与顶栏被替换，且相关设置失效',
     leading: Icon(Icons.chrome_reader_mode_outlined),
@@ -173,6 +166,13 @@ List<SettingsModel> get styleSettings => [
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
     needReboot: true,
+  ),
+  const SwitchModel(
+    title: '简介标题加粗',
+    subtitle: '控制视频简介中的标题字重',
+    leading: Icon(Icons.format_bold),
+    setKey: SettingBoxKey.boldIntroTitle,
+    defaultVal: true,
   ),
   SwitchModel(
     title: '显示粉丝勋章',
@@ -827,11 +827,11 @@ Future<void> _showCardWidthDialog(
   final res = await showDialog<(double, double)>(
     context: context,
     builder: (context) => DualSliderDialog(
-      title: const Text('列表最大列宽度（默认300dp）'),
+      title: const Text('列表最大列宽度（主页默认300dp，其他默认350dp）'),
       value1: Pref.recommendCardWidth,
       value2: Pref.smallCardWidth,
-      description1: const Text('主页推荐流'),
-      description2: const Text('其他'),
+      description1: const Text('主页推荐流（默认300dp）'),
+      description2: const Text('其他（默认350dp）'),
       min: 150.0,
       max: 500.0,
       divisions: 35,

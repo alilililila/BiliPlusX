@@ -64,8 +64,8 @@ class TabletRailNav extends StatelessWidget {
               ? NavDynBadge(
                   count: dynCount,
                   showNumber: showDynBadgeNumber,
-                  child: _RailIcon(
-                    kind: _RailIconKind.dynamics,
+                  child: YuiNavIcon(
+                    type: type,
                     color: i == selectedIndex
                         ? colorScheme.primary
                         : colorScheme.onSurfaceVariant,

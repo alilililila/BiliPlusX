@@ -98,9 +98,9 @@ class ActionItem extends StatelessWidget {
         onSecondaryTap: PlatformUtils.isMobile || _isThumbsUp
             ? null
             : onLongPress,
-        onTapDown: _isThumbsUp ? (_) => onStartTriple!() : null,
-        onTapUp: _isThumbsUp ? (_) => onCancelTriple!(true) : null,
-        onTapCancel: _isThumbsUp ? onCancelTriple : null,
+        onTapDown: _isThumbsUp ? (_) => onStartTriple?.call() : null,
+        onTapUp: _isThumbsUp ? (_) => onCancelTriple?.call(true) : null,
+        onTapCancel: _isThumbsUp ? () => onCancelTriple?.call() : null,
         child: expand
             ? Column(
                 mainAxisAlignment: MainAxisAlignment.center,
