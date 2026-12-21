@@ -13,9 +13,9 @@
 </div>
     <p>使用Flutter开发的BiliBili第三方客户端</p>
     
-<img src="assets/screenshots/510shots_so.png" width="32%" alt="home" />
-<img src="assets/screenshots/174shots_so.png" width="32%" alt="home" />
-<img src="assets/screenshots/850shots_so.png" width="32%" alt="home" />
+<img src="assets/screenshots/home.jpg" width="32%" alt="首页" />
+<img src="assets/screenshots/video.jpg" width="32%" alt="播放页" />
+<img src="assets/screenshots/member.jpg" width="32%" alt="UP主页" />
 <br/>
 </div>
 
@@ -29,11 +29,6 @@
 [![Packaging status](https://repology.org/badge/vertical-allrepos/piliplus.svg)](https://repology.org/project/piliplus/versions)
 
 
-## 下载
-
-可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载，或克隆仓库拉取代码后在本地编译。
-
-
 ## 本分支改动
 
 相对上游做了一些 UI 定制与精简：
@@ -42,6 +37,11 @@
 - 平板布局：平板播放器沉浸、大屏 UP 主页左右布局。
 - 播放与界面：修复起播卡顿/闪烁与加载提示，调整简介、评论、卡片、搜索和弹幕样式与交互。
 - 精简优化：清理冗余模型/依赖/线程化评论。
+
+
+## 下载
+
+可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载，或克隆仓库拉取代码后在本地编译。
 
 
 ## 声明
