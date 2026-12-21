@@ -36,12 +36,17 @@ android {
     }
 
     packagingOptions.jniLibs.useLegacyPackaging = true
-    // 仅打包 arm64-v8a 原生库：Flutter 侧本来就是 android-arm64，
-    // 依赖 AAR 附带的 x86_64 / armeabi-v7a libmpv 等不会被使用，直接剔除以减小约 13MB 包体
-    packagingOptions.jniLibs.excludes += listOf(
-        "lib/armeabi-v7a/**",
-        "lib/x86_64/**",
-    )
+    // 仅打包目标架构对应的原生库，剔除依赖 AAR 附带的其它 ABI（如 x86_64 / libmpv）
+    val targetPlatforms = (project.findProperty("target-platform") as? String)
+        ?.split(',')
+        ?.map { it.trim() }
+        ?.takeIf { it.isNotEmpty() }
+        ?: listOf("android-arm64")
+    packagingOptions.jniLibs.excludes += buildList {
+        add("lib/x86_64/**")
+        if ("android-arm" !in targetPlatforms) add("lib/armeabi-v7a/**")
+        if ("android-arm64" !in targetPlatforms) add("lib/arm64-v8a/**")
+    }
 
     val keyProperties = Properties().also {
         val properties = rootProject.file("key.properties")
