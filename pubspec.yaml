@@ -14,8 +14,6 @@ publish_to: "none" # Remove this line if you wish to publish to pub.dev
 # In iOS, build-name is used as CFBundleShortVersionString while build-number is used as CFBundleVersion.
 # Read more about iOS versioning at
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
-# In Windows, build-name is used as the major, minor, and patch parts
-# of the product and file versions while build-number is used as the build suffix.
 # update when release
 version: 2.2.1+1
 
@@ -46,10 +44,6 @@ dependencies:
     git:
       url: https://github.com/Tobiichi-Origuchi/audio-service-mpris.git
       ref: piliplus
-  audio_service_win:
-    git:
-      url: https://github.com/Starfallan/audio_service_win.git
-      ref: main
   audio_session:
     git:
       url: https://github.com/bggRGjQaUbCoE/audio_session.git
@@ -177,7 +171,6 @@ dependencies:
       ref: main
   webview_all_linux: ^1.4.9
   webview_platform_interface: ^1.4.9
-  win32: ^6.3.0
   window_manager: ^0.6.0
 
 dependency_overrides:
@@ -185,11 +178,6 @@ dependency_overrides:
     git:
       url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
       path: flutter_inappwebview_android
-      ref: v6.1.5
-  flutter_inappwebview_windows:
-    git:
-      url: https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git
-      path: flutter_inappwebview_windows
       ref: v6.1.5
   media_kit:
     git:
@@ -210,11 +198,6 @@ dependency_overrides:
     git:
       url: https://github.com/My-Responsitories/media-kit.git
       path: libs/universal/media_kit_libs_video
-      ref: native
-  media_kit_libs_windows_video:
-    git:
-      url: https://github.com/My-Responsitories/media-kit.git
-      path: libs/windows/media_kit_libs_windows_video
       ref: native
   media_kit_native_event_loop:
     git:
@@ -265,8 +248,6 @@ flutter:
   assets:
     - path: assets/images/
     - path: assets/images/logo/
-    - path: assets/images/logo/ico/
-      platforms: [windows]
     - path: assets/images/logo/desktop/
       platforms: [linux, macos]
     - path: assets/images/live/

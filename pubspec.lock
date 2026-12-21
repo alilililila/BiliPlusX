@@ -131,15 +131,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.1.4"
-  audio_service_win:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: main
-      resolved-ref: ef8d0db373f5cf193f7679ef2f2bb12bc6e921ba
-      url: "https://github.com/Starfallan/audio_service_win.git"
-    source: git
-    version: "0.0.3"
   audio_session:
     dependency: "direct main"
     description:
@@ -713,13 +704,12 @@ packages:
     source: hosted
     version: "1.1.2"
   flutter_inappwebview_windows:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: flutter_inappwebview_windows
-      ref: "v6.1.5"
-      resolved-ref: "0bfa46dfff87f0d9e9d5e13cbd5c4a7c7310f8c9"
-      url: "https://github.com/bggRGjQaUbCoE/flutter_inappwebview.git"
-    source: git
+      name: flutter_inappwebview_windows
+      sha256: "8b4d3a46078a2cdc636c4a3d10d10f2a16882f6be607962dbfff8874d1642055"
+      url: "https://pub.dev"
+    source: hosted
     version: "0.6.0"
   flutter_launcher_icons:
     dependency: "direct dev"
@@ -1226,14 +1216,13 @@ packages:
     source: git
     version: "1.0.5"
   media_kit_libs_windows_video:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "libs/windows/media_kit_libs_windows_video"
-      ref: native
-      resolved-ref: "73771ec38176be2d984a3049c28177bce23b54a0"
-      url: "https://github.com/My-Responsitories/media-kit.git"
-    source: git
-    version: "1.0.10"
+      name: media_kit_libs_windows_video
+      sha256: dff76da2778729ab650229e6b4ec6ec111eb5151431002cbd7ea304ff1f112ab
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.11"
   media_kit_native_event_loop:
     dependency: "direct overridden"
     description:
@@ -1982,7 +1971,7 @@ packages:
     source: hosted
     version: "1.5.0"
   win32:
-    dependency: "direct main"
+    dependency: transitive
     description:
       name: win32
       sha256: a0b93865d5644f11cf6a8c3f6db909f1ec168958b5805f6cc684adea957cd63d

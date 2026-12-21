@@ -153,8 +153,6 @@ switch ($platform.ToLower()) {
     }
     "macos" {
     }
-    "windows" {
-    }
     default {}
 }
 
@@ -230,9 +228,6 @@ switch ($platform.ToLower()) {
     }
     "macos" {
     }
-    "windows" {
-        $PubCacheDir = "$env:LOCALAPPDATA/Pub/Cache"
-    }
     default {}
 }
 
@@ -288,8 +283,6 @@ switch ($platform.ToLower()) {
     "linux" {
     }
     "macos" {
-    }
-    "windows" {
     }
     default {}
 }

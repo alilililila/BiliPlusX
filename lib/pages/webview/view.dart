@@ -5,7 +5,6 @@ import 'package:PiliPlus/common/widgets/route_aware_mixin.dart'
     show routeObserver;
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/http/browser_ua.dart';
-import 'package:PiliPlus/main.dart' show webViewEnvironment;
 import 'package:PiliPlus/models/common/webview_menu_type.dart';
 import 'package:PiliPlus/plugin/linux_webview.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -365,7 +364,6 @@ document.addEventListener('click', function(e) {
           ? null
           : SafeArea(
               child: InAppWebView(
-                webViewEnvironment: webViewEnvironment,
                 initialSettings: InAppWebViewSettings(
                   clearCache: true,
                   javaScriptEnabled: true,

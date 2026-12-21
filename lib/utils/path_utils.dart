@@ -29,15 +29,13 @@ abstract final class PathUtils {
   ) {
     return shaders
         .map((shader) => path.join(baseDirectory, shader))
-        .join(Platform.isWindows ? ';' : ':');
+        .join(':');
   }
 
   static Future<void> openDir(String dirPath) async {
     try {
       final String executable;
-      if (Platform.isWindows) {
-        executable = 'explorer';
-      } else if (Platform.isMacOS) {
+      if (Platform.isMacOS) {
         executable = 'open';
       } else if (Platform.isLinux) {
         executable = 'xdg-open';

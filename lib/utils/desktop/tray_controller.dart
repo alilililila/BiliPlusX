@@ -30,9 +30,7 @@ class TrayController {
 
     _trayIcon = trayIcon;
     _trayListenerId = trayIcon.addListener(_trayListener);
-    _icon = ImageAsset.fromAsset(
-      Platform.isWindows ? Assets.logoIco : Assets.logoLarge,
-    );
+    _icon = ImageAsset.fromAsset(Assets.logoLarge);
     trayIcon
       ..icon = _icon
       ..setTooltip(Constants.appName);

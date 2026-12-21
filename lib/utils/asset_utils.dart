@@ -7,7 +7,7 @@ import 'package:path/path.dart' as path;
 abstract final class AssetUtils {
   /// from media-kit AssetLoader
   static String? tryGetPath(String key) {
-    if (Platform.isWindows || Platform.isLinux) {
+    if (Platform.isLinux) {
       return path.join(
         path.dirname(Platform.resolvedExecutable),
         'data',

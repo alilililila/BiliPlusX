@@ -15,7 +15,6 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:jni/jni.dart';
 import 'package:path/path.dart' as path;
-import 'package:win32/win32.dart';
 
 typedef AppFont = ({String? fontFamily, bool isCustom});
 
@@ -119,7 +118,6 @@ abstract final class FontUtils {
     _initialized = true;
     if (!switch (defaultTargetPlatform) {
       .android => _initAndroid(),
-      .windows => _initWindows(),
       .linux => _initLinux(),
       _ => true,
     }) {
@@ -127,42 +125,6 @@ abstract final class FontUtils {
       SmartDialog.showToast('加载系统字体失败');
     }
     return _fonts;
-  }
-
-  static int _enumFontCallback(
-    Pointer<LOGFONT> lpelfe,
-    Pointer<TEXTMETRIC> lpntme,
-    int fontType,
-    int lParam,
-  ) {
-    final familyName = lpelfe.ref.lfFaceName;
-    if (familyName.startsWith('@')) return 1;
-    _fonts.add(lpelfe.ref.lfFaceName);
-    return 1;
-  }
-
-  @pragma('vm:prefer-inline')
-  static bool _initWindows() {
-    final hdc = GetDC(null);
-
-    final logfont = calloc<LOGFONT>();
-    logfont.ref.lfCharSet = DEFAULT_CHARSET;
-    logfont.ref.lfFaceName = '';
-
-    try {
-      final result = EnumFontFamiliesEx(
-        hdc,
-        logfont,
-        Pointer.fromFunction(_enumFontCallback, 0),
-        const LPARAM(0),
-        0,
-      );
-
-      return result != 0;
-    } finally {
-      calloc.free(logfont);
-      ReleaseDC(null, hdc);
-    }
   }
 
   @pragma('vm:prefer-inline')

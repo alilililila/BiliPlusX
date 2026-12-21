@@ -1,5 +1,4 @@
 import 'dart:async' show Timer;
-import 'dart:io' show Platform;
 
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
@@ -18,8 +17,6 @@ class WindowController {
   int? _windowId;
   nativeapi.Window? _window;
   nativeapi.Window? get window => _window;
-
-  double? _opacity;
 
   final _setting = GStorage.setting;
   bool _isMaximized = false;
@@ -48,8 +45,6 @@ class WindowController {
   void _windowListener(WindowEvent event) {
     switch (event) {
       case WindowFocusedEvent():
-        // https://github.com/leanflutter/window_manager/issues/571
-        _setOpacityOnWindows(1.0);
         break;
       case WindowBlurredEvent():
         break;
@@ -146,17 +141,8 @@ class WindowController {
     DeviceUtils.exitApp();
   }
 
-  void _setOpacityOnWindows(double opacity) {
-    if (Platform.isWindows && _opacity != opacity) {
-      _opacity = opacity;
-      _window?.opacity = opacity;
-    }
-  }
-
   void _hide() {
     _pauseIfNeeded();
-    // https://github.com/leanflutter/window_manager/issues/571
-    _setOpacityOnWindows(0.0);
     _window?.hide();
   }
 

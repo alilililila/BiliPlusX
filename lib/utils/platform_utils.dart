@@ -5,8 +5,7 @@ abstract final class PlatformUtils {
   static final bool isMobile = Platform.isAndroid || Platform.isIOS;
 
   @pragma("vm:platform-const")
-  static final bool isDesktop =
-      Platform.isWindows || Platform.isMacOS || Platform.isLinux;
+  static final bool isDesktop = Platform.isMacOS || Platform.isLinux;
 
   @pragma("vm:platform-const")
   static final bool isDarwin = Platform.isIOS || Platform.isMacOS;
