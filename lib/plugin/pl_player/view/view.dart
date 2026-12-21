@@ -50,7 +50,6 @@ import 'package:PiliPlus/plugin/pl_player/widgets/delayed_visibility.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/forward_seek.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/mpv_convert_webp.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/play_pause_btn.dart';
-import 'package:PiliPlus/plugin/pl_player/widgets/speed_lock_arrows.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
@@ -1613,7 +1612,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           '${plPlayerController.playbackSpeed}x播放';
                       _speedLockToastContent = switch (hint) {
                         SpeedLockHint.swipeUpToLock => (
-                          const SpeedLockArrows(),
+                          const Icon(
+                            Icons.keyboard_arrow_up_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                           '上滑锁定$speedText',
                         ),
                         SpeedLockHint.releaseToLock => (
@@ -1629,7 +1632,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                           '已经锁定$speedText',
                         ),
                         SpeedLockHint.swipeDownToUnlock => (
-                          const SpeedLockArrows(down: true),
+                          const Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 16,
+                            color: Colors.white,
+                          ),
                           '下滑退出$speedText',
                         ),
                         SpeedLockHint.releaseToUnlock => (

@@ -929,7 +929,7 @@ class UserInfoCard extends StatelessWidget {
             TextSpan(
               children: [
                 TextSpan(
-                  text: '${NumUtils.numFormat(count)}人',
+                  text: NumUtils.numFormat(count),
                   style: TextStyle(
                     fontSize: 12,
                     color: colorScheme.onSurfaceVariant,
@@ -962,7 +962,7 @@ class UserInfoCard extends StatelessWidget {
           colorScheme,
           charges,
           chargeCount,
-          '充电',
+          '人为TA充电',
           () => UpowerRankPage.toUpowerRank(
             mid: card.mid!,
             name: card.name!,
@@ -974,7 +974,7 @@ class UserInfoCard extends StatelessWidget {
           colorScheme,
           guards,
           guardCount,
-          '大航海',
+          '人加入大航海',
           () => MemberGuard.toMemberGuard(
             mid: card.mid!,
             name: card.name!,

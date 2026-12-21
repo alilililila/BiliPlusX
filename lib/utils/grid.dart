@@ -21,13 +21,14 @@ mixin GridMixin {
 abstract final class Grid {
   static final double smallCardWidth = Pref.smallCardWidth;
 
-  static SliverGridDelegateWithMaxCrossAxisExtent videoCardHDelegate({
-    double mainAxisExtent = 110,
+  static SliverGridDelegateWithExtentAndRatio videoCardHDelegate({
     double mainAxisSpacing = 6,
-  }) => SliverGridDelegateWithMaxCrossAxisExtent(
-    mainAxisSpacing: mainAxisSpacing,
-    mainAxisExtent: mainAxisExtent,
+  }) => SliverGridDelegateWithExtentAndRatio(
     maxCrossAxisExtent: Grid.smallCardWidth * 2,
+    mainAxisSpacing: mainAxisSpacing,
+    // 卡片越宽封面越大；窄侧栏保持紧凑
+    childAspectRatio: 5,
+    mainAxisExtent: 50,
   );
 }
 
