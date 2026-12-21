@@ -471,6 +471,15 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     );
   }
 
+  Widget _buildDislikeIcon(Color color) => RotatedBox(
+    quarterTurns: 2,
+    child: Icon(
+      Icons.thumb_down,
+      size: BiliActionIcons.defaultSize,
+      color: color,
+    ),
+  );
+
   Widget actionGrid(
     BuildContext context,
     bool isLoading,
@@ -496,14 +505,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           ),
           Obx(
             () => ActionItem(
-              icon: const Icon(
-                Icons.thumb_down,
-                size: BiliActionIcons.defaultSize,
-              ),
-              selectIcon: const Icon(
-                Icons.thumb_down,
-                size: BiliActionIcons.defaultSize,
-              ),
+              iconBuilder: _buildDislikeIcon,
+              selectIconBuilder: _buildDislikeIcon,
               onTap: () => introController.handleAction(
                 introController.actionDislikeVideo,
               ),
