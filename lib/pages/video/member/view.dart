@@ -274,7 +274,7 @@ class _HorizontalMemberPageState extends State<HorizontalMemberPage> {
 
   Widget _buildUserInfo(MemberInfoModel memberInfoModel) {
     return Padding(
-      padding: const .only(left: 16, top: 20, right: 16, bottom: 3),
+      padding: const .only(left: 16, top: 20, right: 16, bottom: 12),
       child: Row(
         spacing: 10,
         children: [

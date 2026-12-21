@@ -14,10 +14,12 @@ import 'package:material_ui/material_ui.dart';
 class SliverHotKeyword extends StatelessWidget {
   final List<SearchTrendingItemModel> hotSearchList;
   final Function? onClick;
+  final bool boxed;
   const SliverHotKeyword({
     super.key,
     required this.hotSearchList,
     this.onClick,
+    this.boxed = false,
   });
 
   @override
@@ -36,6 +38,7 @@ class SliverHotKeyword extends StatelessWidget {
 
     late final cacheHeight = (MediaQuery.devicePixelRatioOf(context) * 15.0)
         .round();
+    final borderRadius = BorderRadius.circular(boxed ? 6 : 3);
 
     return SliverToBoxAdapter(
       child: _HotKeywordGrid(
@@ -45,20 +48,25 @@ class SliverHotKeyword extends StatelessWidget {
         children: hotSearchList
             .map(
               (i) => Material(
-                type: .transparency,
-                borderRadius: const .all(.circular(3)),
+                color: boxed ? colorScheme.onInverseSurface : Colors.transparent,
+                borderRadius: borderRadius,
                 child: InkWell(
-                  borderRadius: const .all(.circular(3)),
+                  borderRadius: borderRadius,
                   onTap: () => onClick?.call(i.keyword),
                   child: Padding(
-                    padding: const .only(left: 2, right: 10),
+                    padding: boxed
+                        ? const .fromLTRB(11, 8, 11, 0)
+                        : const .only(left: 2, right: 10),
                     child: Tooltip(
                       message: i.showName,
                       child: Row(
+                        mainAxisSize: boxed ? MainAxisSize.min : MainAxisSize.max,
                         children: [
                           Flexible(
                             child: Padding(
-                              padding: const .fromLTRB(6, 5, 0, 5),
+                              padding: boxed
+                                  ? EdgeInsets.zero
+                                  : const .fromLTRB(6, 5, 0, 5),
                               child: Text(
                                 i.showName,
                                 overflow: TextOverflow.ellipsis,

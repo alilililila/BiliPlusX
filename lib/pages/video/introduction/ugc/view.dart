@@ -471,10 +471,13 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     );
   }
 
-  Widget _buildDislikeIcon(Color color) => Icon(
-    Icons.thumb_down,
-    size: BiliActionIcons.defaultSize,
-    color: color,
+  Widget _buildDislikeIcon(Color color) => Transform.flip(
+    flipX: true,
+    child: Icon(
+      Icons.thumb_down,
+      size: BiliActionIcons.defaultSize,
+      color: color,
+    ),
   );
 
   Widget actionGrid(

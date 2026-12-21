@@ -436,6 +436,7 @@ class _SearchPageState extends State<SearchPage> {
         SliverHotKeyword(
           hotSearchList: response.list!,
           onClick: _searchController.onClickKeyword,
+          boxed: !isTrending,
         ),
       Error(:final errMsg) => HttpError(
         safeArea: false,

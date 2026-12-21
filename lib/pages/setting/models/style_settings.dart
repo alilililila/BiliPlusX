@@ -459,7 +459,9 @@ List<SettingsModel> get styleSettings => [
       '/barSetting',
       arguments: {
         'key': SettingBoxKey.searchTypeSort,
-        'defaultBars': SearchType.values,
+        'defaultBars': SearchType.visible(
+          showHk: Pref.apiHKUrl.isNotEmpty,
+        ),
         'title': '搜索分类',
       },
     ),

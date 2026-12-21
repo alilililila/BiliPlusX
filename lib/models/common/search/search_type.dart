@@ -3,6 +3,7 @@ import 'package:PiliPlus/http/api.dart';
 import 'package:PiliPlus/models/common/enum_with_label.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 
 enum SearchType implements EnumWithLabel {
   all('综合', api: Api.searchAll),
@@ -45,15 +46,22 @@ enum SearchType implements EnumWithLabel {
     .article,
   ];
 
+  /// 未配置港澳台代理时不展示港澳台番剧
+  static List<SearchType> visible({required bool showHk}) => showHk
+      ? values
+      : values.where((e) => e != SearchType.media_hk_bangumi).toList();
+
   static List<SearchType> get activeValues {
+    final visibleTypes = visible(showHk: Pref.apiHKUrl.isNotEmpty);
     final List? indices = GStorage.setting.get(SettingBoxKey.searchTypeSort);
     if (indices == null || indices.isEmpty) {
-      return actives;
+      return actives.where(visibleTypes.contains).toList();
     }
     return indices
         .whereType<int>()
         .where((index) => index >= 0 && index < values.length)
         .map((index) => values[index])
+        .where(visibleTypes.contains)
         .toList();
   }
 }
