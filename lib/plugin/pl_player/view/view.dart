@@ -1613,7 +1613,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       _speedLockToastContent = switch (hint) {
                         SpeedLockHint.swipeUpToLock => (
                           const Icon(
-                            Icons.keyboard_arrow_up_rounded,
+                            Icons.keyboard_double_arrow_up_rounded,
                             size: 16,
                             color: Colors.white,
                           ),
@@ -1633,7 +1633,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         ),
                         SpeedLockHint.swipeDownToUnlock => (
                           const Icon(
-                            Icons.keyboard_arrow_down_rounded,
+                            Icons.keyboard_double_arrow_down_rounded,
                             size: 16,
                             color: Colors.white,
                           ),
