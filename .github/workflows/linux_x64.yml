@@ -23,7 +23,7 @@ jobs:
       - name: Install dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang cmake libgtk-3-dev ninja-build libayatana-appindicator3-dev unzip webkit2gtk-4.1 libasound2-dev rpm patchelf elfutils
+          sudo apt-get install -y clang cmake libgtk-3-dev ninja-build libayatana-appindicator3-dev unzip webkit2gtk-4.1 libasound2-dev patchelf elfutils
           sudo apt-get install -y gcc g++ autoconf automake debhelper glslang-dev ladspa-sdk xutils-dev libasound2-dev \
               libarchive-dev libbluray-dev libbs2b-dev libcaca-dev libcdio-paranoia-dev libdrm-dev \
               libdav1d-dev libdvdnav-dev libegl1-mesa-dev libepoxy-dev libfontconfig-dev libfreetype6-dev \
@@ -56,14 +56,10 @@ jobs:
         run: lib/scripts/patch.ps1 Linux
         continue-on-error: true
 
-        #TODO: deb and rpm packages need to be build
-      - name: Build Linux
+        - name: Build Linux
         run: flutter build linux --release --dart-define-from-file=pili_release.json --no-pub
 
-      - name: Package .tar.gz
-        run: tar -zcvf BiliPlusX_linux_${{ env.version }}_amd64.tar.gz -C build/linux/x64/release/bundle .
-
-      - name: Packege deb
+      - name: Package deb
         run: |
           printf "建立构建目录...\n"
           mkdir "BiliPlusX_linux_${{ env.version }}_amd64"
@@ -104,85 +100,6 @@ jobs:
           popd
           dpkg-deb --build --verbose --root-owner-group "BiliPlusX_linux_${{ env.version }}_amd64"
           printf "完成: BiliPlusX_linux_%s_amd64.deb\n" "${{ env.version }}"
-        shell: bash
-
-      - name: Packege rpm
-        run: |
-          printf "建立 RPM 构建目录...\n"
-          RPM_BUILD_ROOT="$PWD/rpm_build"
-          mkdir -p "$RPM_BUILD_ROOT/BUILD" "$RPM_BUILD_ROOT/RPMS" "$RPM_BUILD_ROOT/SOURCES" "$RPM_BUILD_ROOT/SPECS" "$RPM_BUILD_ROOT/SRPMS"
-
-          printf "准备源码归档（仅包含运行时与元数据）...\n"
-          DATE="$(date '+%a %b %d %Y')"
-          SRC_DIR="$PWD/biliplusx-${{ env.version }}"
-          mkdir -p "$SRC_DIR/bundle" "$SRC_DIR/assets"
-          cp -r build/linux/x64/release/bundle/* "$SRC_DIR/bundle/"
-          cp assets/linux/tv.danmaku.biliplusx.desktop "$SRC_DIR/assets/tv.danmaku.biliplusx.desktop"
-          cp assets/images/logo/logo.png "$SRC_DIR/assets/biliplusx.png"
-          tar -zcvf "$RPM_BUILD_ROOT/SOURCES/biliplusx-${{ env.version }}.tar.gz" -C "$PWD" "biliplusx-${{ env.version }}"
-
-          printf "生成 spec 文件...\n"
-          cat > "$RPM_BUILD_ROOT/SPECS/biliplusx.spec" <<EOF
-          Name:           biliplusx
-          Version:        ${{ env.version }}
-          Release:        1%{?dist}
-          Summary:        BiliPlusX Linux Version
-          License:        GPL-3.0
-          Source0:        biliplusx-${{ env.version }}.tar.gz
-          Requires:       desktop-file-utils, hicolor-icon-theme
-
-          %description
-          使用 Flutter 开发的 BiliBili 第三方客户端
-
-          %prep
-          %setup -q -n biliplusx-${{ env.version }}
-
-          %build
-
-          %install
-          mkdir -p %{buildroot}/opt/BiliPlusX
-          cp -r bundle/* %{buildroot}/opt/BiliPlusX/
-
-          # 二进制权限与命令行入口
-          chmod 755 %{buildroot}/opt/BiliPlusX/biliplusx
-          mkdir -p %{buildroot}/usr/bin
-          ln -sf /opt/BiliPlusX/biliplusx %{buildroot}/usr/bin/biliplusx
-
-          # 桌面集成
-          mkdir -p %{buildroot}/usr/share/applications
-          install -m 644 assets/tv.danmaku.biliplusx.desktop %{buildroot}/usr/share/applications/tv.danmaku.biliplusx.desktop
-
-          mkdir -p %{buildroot}/usr/share/icons/hicolor/512x512/apps
-          install -m 644 assets/biliplusx.png %{buildroot}/usr/share/icons/hicolor/512x512/apps/biliplusx.png
-
-          %post
-          update-desktop-database -q || true
-          gtk-update-icon-cache -q -t -f %{_datadir}/icons/hicolor || true
-
-          %postun
-          update-desktop-database -q || true
-          gtk-update-icon-cache -q -t -f %{_datadir}/icons/hicolor || true
-
-          %files
-          /opt/BiliPlusX
-          /usr/bin/biliplusx
-          /usr/share/applications/tv.danmaku.biliplusx.desktop
-          /usr/share/icons/hicolor/512x512/apps/biliplusx.png
-
-          %changelog
-          * DATE - ${{ env.version }}-1
-          - Initial RPM release
-          EOF
-
-          sed -i "s/DATE/${DATE}/g" "$RPM_BUILD_ROOT/SPECS/biliplusx.spec"
-
-          printf "构建 RPM 包...\n"
-          rpmbuild --define "_topdir $RPM_BUILD_ROOT" -bb "$RPM_BUILD_ROOT/SPECS/biliplusx.spec"
-
-          printf "移动生成的 RPM...\n"
-          find "$RPM_BUILD_ROOT/RPMS" -name "*.rpm" -exec mv {} "BiliPlusX_linux_${{ env.version }}_amd64.rpm" \;
-
-          printf "完成: BiliPlusX_linux_%s_amd64.rpm\n" "${{ env.version }}"
         shell: bash
 
       - name: Package AppImage
@@ -237,17 +154,8 @@ jobs:
           draft: true
           prerelease: true
           files: |
-            BiliPlusX_linux_*.tar.gz
             BiliPlusX_linux_*.deb
-            BiliPlusX_linux_*.rpm
             BiliPlusX_linux_*.AppImage
-
-      - name: Upload linux targz package
-        uses: actions/upload-artifact@v7
-        with:
-          archive: false
-          name: Linux_targz_amd64_packege
-          path: BiliPlusX_linux_*.tar.gz
 
       - name: Upload linux deb package
         uses: actions/upload-artifact@v7
@@ -255,13 +163,6 @@ jobs:
           archive: false
           name: Linux_deb_amd64_package
           path: BiliPlusX_linux_*.deb
-
-      - name: Upload linux rpm package
-        uses: actions/upload-artifact@v7
-        with:
-          archive: false
-          name: Linux_rpm_amd64_package
-          path: BiliPlusX_linux_*.rpm
 
       - name: Upload linux AppImage package
         uses: actions/upload-artifact@v7
