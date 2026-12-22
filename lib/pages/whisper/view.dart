@@ -40,6 +40,7 @@ class _WhisperPageState extends State<WhisperPage> {
     final padding = MediaQuery.viewPaddingOf(context);
     return SimpleScaffold(
       appBar: AppBar(
+        primary: widget.onBack == null,
         leading: widget.onBack == null
             ? null
             : BackButton(onPressed: widget.onBack),

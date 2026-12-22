@@ -246,6 +246,8 @@ class _MainAppState extends PopScopeState<MainApp>
       final dynCount = _mainController.dynCount.value;
       final auxPage = _mainController.auxPage.value;
       final showLabel = !_mainController.hideSideBarLabel;
+      final searchSelected = auxPage == MainAuxPage.search;
+      final msgSelected = auxPage == MainAuxPage.whisper;
       return TabletRailNav(
         items: _mainController.navigationBars,
         selectedIndex: auxPage == null
@@ -257,9 +259,14 @@ class _MainAppState extends PopScopeState<MainApp>
         dynCount: dynCount,
         showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
         afterDynamics: TabletRailAction(
-          icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
+          icon: YuiRailSearchIcon(
+            color: searchSelected
+                ? _colorScheme.primary
+                : _colorScheme.onSurfaceVariant,
+            selected: searchSelected,
+          ),
           label: '搜索',
-          selected: auxPage == MainAuxPage.search,
+          selected: searchSelected,
           showLabel: showLabel,
           colorScheme: _colorScheme,
           onTap: _mainController.openSearch,
@@ -270,12 +277,15 @@ class _MainAppState extends PopScopeState<MainApp>
             msgBadge(
               _mainController,
               customIcon: YuiRailMessageIcon(
-                color: _colorScheme.onSurfaceVariant,
+                color: msgSelected
+                    ? _colorScheme.primary
+                    : _colorScheme.onSurfaceVariant,
+                selected: msgSelected,
               ),
               builder: (icon, onTap) => TabletRailAction(
                 icon: icon,
                 label: '消息',
-                selected: auxPage == MainAuxPage.whisper,
+                selected: msgSelected,
                 showLabel: showLabel,
                 colorScheme: _colorScheme,
                 onTap: onTap,

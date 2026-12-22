@@ -406,14 +406,13 @@ class _RailIconPainter extends CustomPainter {
           ..drawPath(bell, paint)
           ..drawPath(clapper, paint);
       case _RailIconKind.search:
-        paint.strokeWidth = 1.8 * s;
-        final circleCenter = Offset(cx - 1.0 * s, cy - 1.0 * s);
-        final r = 6.2 * s;
+        final circleCenter = Offset(cx - 0.9 * s, cy - 0.9 * s);
+        final r = 5.9 * s;
         canvas.drawCircle(circleCenter, r, paint);
         final offset = r * 0.72;
         canvas.drawLine(
           Offset(circleCenter.dx + offset, circleCenter.dy + offset),
-          Offset(cx + 7.6 * s, cy + 7.6 * s),
+          Offset(cx + 7.2 * s, cy + 7.2 * s),
           paint,
         );
     }
@@ -481,10 +480,12 @@ class YuiRailSearchIcon extends StatelessWidget {
   const YuiRailSearchIcon({
     super.key,
     required this.color,
+    this.selected = false,
     this.size = 22,
   });
 
   final Color color;
+  final bool selected;
   final double size;
 
   @override
@@ -492,7 +493,7 @@ class YuiRailSearchIcon extends StatelessWidget {
     return _RailIcon(
       kind: _RailIconKind.search,
       color: color,
-      selected: false,
+      selected: selected,
       size: size,
     );
   }
@@ -503,10 +504,12 @@ class YuiRailMessageIcon extends StatelessWidget {
   const YuiRailMessageIcon({
     super.key,
     required this.color,
+    this.selected = false,
     this.size = 22,
   });
 
   final Color color;
+  final bool selected;
   final double size;
 
   @override
@@ -514,7 +517,7 @@ class YuiRailMessageIcon extends StatelessWidget {
     return _RailIcon(
       kind: _RailIconKind.message,
       color: color,
-      selected: false,
+      selected: selected,
       size: size,
     );
   }

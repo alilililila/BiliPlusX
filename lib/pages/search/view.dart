@@ -95,6 +95,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   PreferredSizeWidget get _buildAppBar => AppBar(
+    primary: widget.onBack == null,
     leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
     shape: Border(
       bottom: BorderSide(
