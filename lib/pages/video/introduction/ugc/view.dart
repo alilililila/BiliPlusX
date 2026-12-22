@@ -488,6 +488,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   ) {
     return SizedBox(
       height: 48,
+      width: double.infinity,
       child: Row(
         crossAxisAlignment: .start,
         children: [

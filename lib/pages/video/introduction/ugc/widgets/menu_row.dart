@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,9 +23,9 @@ class ActionRowLineItem extends StatelessWidget {
     return Material(
       color: selectStatus ? colorScheme.secondaryContainer : null,
       type: selectStatus ? MaterialType.canvas : MaterialType.transparency,
-      borderRadius: const BorderRadius.all(Radius.circular(30)),
+      borderRadius: Style.borderRadius6,
       child: InkWell(
-        borderRadius: const BorderRadius.all(Radius.circular(30)),
+        borderRadius: Style.borderRadius6,
         onTap: () => {
           feedBack(),
           onTap?.call(),
@@ -32,7 +33,7 @@ class ActionRowLineItem extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.fromLTRB(13, 5.5, 13, 4.5),
           decoration: BoxDecoration(
-            borderRadius: const BorderRadius.all(Radius.circular(30)),
+            borderRadius: Style.borderRadius6,
             border: Border.all(
               color: selectStatus
                   ? Colors.transparent

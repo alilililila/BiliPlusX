@@ -73,20 +73,26 @@ class ActionItem extends StatelessWidget {
               );
 
     if (animation != null) {
-      child = Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          AnimatedBuilder(
-            animation: animation!,
-            builder: (context, child) =>
-                Arc(size: 28, color: primary, progress: -animation!.value),
-          ),
-          child,
-        ],
+      child = SizedBox.square(
+        dimension: 28,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            AnimatedBuilder(
+              animation: animation!,
+              builder: (context, child) =>
+                  Arc(size: 28, color: primary, progress: -animation!.value),
+            ),
+            child,
+          ],
+        ),
       );
     } else {
-      child = SizedBox.square(dimension: 28, child: child);
+      child = SizedBox.square(
+        dimension: 28,
+        child: Center(child: child),
+      );
     }
 
     child = Material(

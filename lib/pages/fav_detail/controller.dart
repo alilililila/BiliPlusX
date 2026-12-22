@@ -115,6 +115,11 @@ class FavDetailController
     mediaId = int.parse(Get.parameters['mediaId']!);
     heroTag = Get.parameters['heroTag']!;
 
+    if (Get.arguments case final FavFolderInfo info) {
+      folderInfo.value = info;
+      _isOwner.value = info.mid == account.mid;
+    }
+
     queryData();
   }
 

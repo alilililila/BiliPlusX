@@ -9,6 +9,7 @@ import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/music.dart';
@@ -105,24 +106,34 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
   Widget _buildBody() => Obx(() {
     switch (controller.infoState.value) {
       case Success(:final response):
-        final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-        final child = Padding(
-          padding: EdgeInsets.symmetric(horizontal: padding),
-          child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              SliverToBoxWithOffsetAdapter(
+        final maxExtent = Grid.smallCardWidth * 2;
+        final contentWidth = min(
+          maxWidth - padding.horizontal,
+          maxExtent,
+        );
+        final child = CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            CenteredSliverConstrainedCrossAxis(
+              maxExtent: maxExtent,
+              sliver: SliverToBoxWithOffsetAdapter(
                 offset: 45,
                 onVisibilityChanged: controller.showTitle.call,
-                child: _buildCard(response, maxWidth),
+                child: _buildCard(response, contentWidth),
               ),
-              SliverToBoxAdapter(
-                child: _buildChart(response, maxWidth),
+            ),
+            CenteredSliverConstrainedCrossAxis(
+              maxExtent: maxExtent,
+              sliver: SliverToBoxAdapter(
+                child: _buildChart(response, contentWidth),
               ),
-              buildReplyHeader(),
-              Obx(() => replyList(controller.loadingState.value)),
-            ],
-          ),
+            ),
+            buildReplyHeader(),
+            CenteredSliverConstrainedCrossAxis(
+              maxExtent: maxExtent,
+              sliver: Obx(() => replyList(controller.loadingState.value)),
+            ),
+          ],
         );
         return ScaffoldLayout(
           body: child,

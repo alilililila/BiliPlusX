@@ -17,6 +17,7 @@ import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
+import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:get/get.dart';
@@ -139,31 +140,36 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     final secondary = theme.colorScheme.secondary;
     return SliverPinnedHeader(
       backgroundColor: theme.colorScheme.surface,
-      child: Padding(
-        padding: const .fromLTRB(12, 2.5, 6, 2.5),
-        child: Row(
-          mainAxisAlignment: .spaceBetween,
-          children: [
-            Obx(
-              () {
-                final count = controller.count.value;
-                return Text(
-                  '${count == -1 ? 0 : NumUtils.numFormat(count)}条回复',
-                );
-              },
-            ),
-            TextButton.icon(
-              style: Style.buttonStyle,
-              onPressed: controller.queryBySort,
-              icon: Icon(Icons.sort, size: 16, color: secondary),
-              label: Obx(
-                () => Text(
-                  controller.sortType.value.descShort,
-                  style: TextStyle(fontSize: 13, color: secondary),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Grid.smallCardWidth * 2),
+          child: Padding(
+            padding: const .fromLTRB(12, 2.5, 6, 2.5),
+            child: Row(
+              mainAxisAlignment: .spaceBetween,
+              children: [
+                Obx(
+                  () {
+                    final count = controller.count.value;
+                    return Text(
+                      '${count == -1 ? 0 : NumUtils.numFormat(count)}条回复',
+                    );
+                  },
                 ),
-              ),
+                TextButton.icon(
+                  style: Style.buttonStyle,
+                  onPressed: controller.queryBySort,
+                  icon: Icon(Icons.sort, size: 16, color: secondary),
+                  label: Obx(
+                    () => Text(
+                      controller.sortType.value.descShort,
+                      style: TextStyle(fontSize: 13, color: secondary),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

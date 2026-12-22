@@ -1641,7 +1641,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                             size: 16,
                             color: Colors.white,
                           ),
-                          '上滑锁定$speedText',
+                          '上滑锁定倍速播放',
                         ),
                         SpeedLockHint.releaseToLock => (
                           const Icon(
@@ -1690,7 +1690,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         ),
                         decoration: const BoxDecoration(
                           color: Color(0x88000000),
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
+                          borderRadius: Style.borderRadius6,
                         ),
                         // 定高内容行：各状态胶囊等高，位置不随内容跳变
                         child: SizedBox(
@@ -1741,7 +1741,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     child: Container(
                       decoration: const BoxDecoration(
                         color: Color(0x88000000),
-                        borderRadius: BorderRadius.all(Radius.circular(64)),
+                        borderRadius: Style.borderRadius6,
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
@@ -1797,7 +1797,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     ),
                     decoration: const BoxDecoration(
                       color: Color(0x88000000),
-                      borderRadius: BorderRadius.all(Radius.circular(64)),
+                      borderRadius: Style.borderRadius6,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -1846,7 +1846,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   ),
                   decoration: const BoxDecoration(
                     color: Color(0x88000000),
-                    borderRadius: BorderRadius.all(Radius.circular(64)),
+                    borderRadius: Style.borderRadius6,
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

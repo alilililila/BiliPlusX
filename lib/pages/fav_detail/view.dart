@@ -432,17 +432,18 @@ class _FavDetailPageState extends State<FavDetailPage>
                               ),
                             ),
                           ),
-                          GestureDetector(
-                            onTap: () => Get.toNamed(
-                              '/member?mid=${folderInfo.upper!.mid}',
-                            ),
-                            child: Text(
-                              folderInfo.upper!.name!,
-                              style: TextStyle(
-                                color: theme.colorScheme.primary,
+                          if (folderInfo.upper case final upper?)
+                            GestureDetector(
+                              onTap: () => Get.toNamed(
+                                '/member?mid=${upper.mid}',
+                              ),
+                              child: Text(
+                                upper.name ?? '',
+                                style: TextStyle(
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
                             ),
-                          ),
                           const SizedBox(height: 4),
                           if (folderInfo.intro?.isNotEmpty == true) ...[
                             Text(

@@ -18,8 +18,6 @@ import 'package:get/get_core/src/get_main.dart';
 import 'package:get/get_navigation/src/extension_navigation.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _kItemWidth = 140.0;
-const _kItemHeight = _kItemWidth / Style.aspectRatio16x9;
 const _kRadius = Radius.circular(6);
 const _kBorderRadius = BorderRadius.all(_kRadius);
 
@@ -33,6 +31,10 @@ class SearchAllUserItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final double itemWidth = (MediaQuery.sizeOf(context).width * 0.38)
+        .clamp(140.0, 220.0)
+        .toDouble();
+    final itemHeight = itemWidth / Style.aspectRatio16x9;
     final colorScheme = ColorScheme.of(context);
     final descStyle = TextStyle(color: colorScheme.outline, fontSize: 12.5);
     return Material(
@@ -108,17 +110,19 @@ class SearchAllUserItem extends StatelessWidget {
               padding: const .only(top: 5),
               child: SizedBox(
                 height:
-                    _kItemHeight + MediaQuery.textScalerOf(context).scale(60),
+                    itemHeight + MediaQuery.textScalerOf(context).scale(60),
                 child: ListView.builder(
                   itemCount: list.length,
                   scrollDirection: .horizontal,
-                  itemExtent: _kItemWidth + 10,
+                  itemExtent: itemWidth + 10,
                   padding: const .only(left: 12),
                   physics: const AlwaysScrollableScrollPhysics(),
                   itemBuilder: (context, index) {
                     final video = list[index];
                     return _buildVideoItem(
                       colorScheme,
+                      itemWidth,
+                      itemHeight,
                       index == list.length - 1
                           ? const .only(right: 12)
                           : const .only(right: 10),
@@ -140,6 +144,8 @@ class SearchAllUserItem extends StatelessWidget {
 
 Widget _buildVideoItem(
   ColorScheme colorScheme,
+  double itemWidth,
+  double itemHeight,
   EdgeInsets padding,
   SearchVideoItemModel video,
 ) {
@@ -173,8 +179,8 @@ Widget _buildVideoItem(
               children: [
                 NetworkImgLayer(
                   src: video.cover,
-                  width: _kItemWidth,
-                  height: _kItemHeight,
+                  width: itemWidth,
+                  height: itemHeight,
                   borderRadius: _kBorderRadius,
                 ),
                 Positioned(

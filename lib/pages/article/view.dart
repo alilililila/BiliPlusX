@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:PiliPlus/models/common/dynamic/article_type.dart';
 import 'package:PiliPlus/models/common/image_preview_type.dart';
@@ -113,20 +114,25 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   }
 
   Widget _buildPage() {
-    final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-    return Padding(
-      padding: .symmetric(horizontal: padding),
-      child: SelectionArea(
-        child: CustomScrollView(
-          primary: true,
-          key: _centerKey,
-          center: _centerKey,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            _buildContent(
-              maxWidth - this.padding.horizontal - 2 * padding - 24,
-            ),
-            SelectionContainer.disabled(
+    final maxExtent = Grid.smallCardWidth * 2;
+    final contentWidth = min(
+      maxWidth - padding.horizontal,
+      maxExtent,
+    );
+    return SelectionArea(
+      child: CustomScrollView(
+        primary: true,
+        key: _centerKey,
+        center: _centerKey,
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          CenteredSliverConstrainedCrossAxis(
+            maxExtent: maxExtent,
+            sliver: _buildContent(contentWidth - 24),
+          ),
+          CenteredSliverConstrainedCrossAxis(
+            maxExtent: maxExtent,
+            sliver: SelectionContainer.disabled(
               child: SliverToBoxAdapter(
                 child: Divider(
                   thickness: 8,
@@ -134,15 +140,21 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                 ),
               ),
             ),
-            SelectionContainer.disabled(
-              key: _centerKey,
+          ),
+          CenteredSliverConstrainedCrossAxis(
+            key: _centerKey,
+            maxExtent: maxExtent,
+            sliver: SelectionContainer.disabled(
               child: buildReplyHeader(),
             ),
-            SelectionContainer.disabled(
+          ),
+          CenteredSliverConstrainedCrossAxis(
+            maxExtent: maxExtent,
+            sliver: SelectionContainer.disabled(
               child: Obx(() => replyList(controller.loadingState.value)),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

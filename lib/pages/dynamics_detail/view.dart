@@ -13,6 +13,7 @@ import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show ReloadScrollPhysics, platformAlwaysClampingPhysics;
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
 import 'package:PiliPlus/common/widgets/tap_region_surface.dart';
@@ -358,7 +359,10 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
                 ),
                 slivers: [
                   buildReplyHeader(),
-                  Obx(() => replyList(controller.loadingState.value)),
+                  CenteredSliverConstrainedCrossAxis(
+                    maxExtent: Grid.smallCardWidth * 2,
+                    sliver: Obx(() => replyList(controller.loadingState.value)),
+                  ),
                 ],
               ),
               .like => DynLikePage(
@@ -402,27 +406,38 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
-  Widget _buildPortrait(double padding) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: padding),
-      child: NestedScrollView(
-        scrollBehavior: const NoOverscrollIndicator(),
-        headerSliverBuilder: (context, innerBoxIsScrolled) {
-          return [_buildDynPanel()];
-        },
-        body: Column(
-          children: [
-            _buildTabBar(),
-            Expanded(child: _buildTabBody()),
-          ],
-        ),
+  Widget _buildPortrait() {
+    final maxExtent = Grid.smallCardWidth * 2;
+    final contentWidth = min(
+      maxWidth - padding.horizontal,
+      maxExtent,
+    );
+    return NestedScrollView(
+      scrollBehavior: const NoOverscrollIndicator(),
+      headerSliverBuilder: (context, innerBoxIsScrolled) {
+        return [
+          CenteredSliverConstrainedCrossAxis(
+            maxExtent: maxExtent,
+            sliver: _buildDynPanel(),
+          ),
+        ];
+      },
+      body: Column(
+        children: [
+          Center(
+            child: SizedBox(
+              width: contentWidth,
+              child: _buildTabBar(),
+            ),
+          ),
+          Expanded(child: _buildTabBody()),
+        ],
       ),
     );
   }
 
   Widget _buildBody() {
-    final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-    return fabAnimWrapper(child: _buildPortrait(padding));
+    return fabAnimWrapper(child: _buildPortrait());
   }
 
   Widget _buildBottom() {
