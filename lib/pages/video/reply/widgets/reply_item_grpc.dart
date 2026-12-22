@@ -68,7 +68,7 @@ const _replyTextButtonStyle = ButtonStyle(
   padding: WidgetStatePropertyAll(EdgeInsets.zero),
 );
 
-const double _replyContentFontSize = 16;
+const double _replyContentFontSize = 15.5;
 
 Widget _replyItemLayout({
   required BuildContext context,
@@ -817,7 +817,7 @@ class ReplyItemGrpc extends StatelessWidget {
         child: TextEllipsis.rich(
           style: TextStyle(
             height: 1.5,
-            fontSize: _replyContentFontSize - 1,
+            fontSize: _replyContentFontSize - 0.5,
             color: colorScheme.onSurface.withValues(alpha: 0.85),
           ),
           overflow: TextOverflow.ellipsis,

@@ -264,6 +264,7 @@ class _MainAppState extends PopScopeState<MainApp>
                 ? _colorScheme.primary
                 : _colorScheme.onSurfaceVariant,
             selected: searchSelected,
+            size: 19,
           ),
           label: '搜索',
           selected: searchSelected,
