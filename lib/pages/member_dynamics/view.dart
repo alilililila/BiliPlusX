@@ -67,9 +67,10 @@ class _MemberDynamicsPageState extends State<MemberDynamicsPage>
         SliverPadding(
           padding: EdgeInsets.only(bottom: padding.bottom + 100),
           sliver: buildPage(
-            Obx(
-              () => _buildContent(_memberDynamicController.loadingState.value),
-            ),
+            Obx(() {
+              GlobalData().settingsVersion.value;
+              return _buildContent(_memberDynamicController.loadingState.value);
+            }),
           ),
         ),
       ],

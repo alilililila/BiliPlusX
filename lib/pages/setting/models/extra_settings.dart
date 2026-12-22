@@ -9,10 +9,13 @@ import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recogniz
 import 'package:PiliPlus/common/widgets/image_grid/image_grid_view.dart'
     show ImageGridView, ImageModel;
 import 'package:PiliPlus/http/fav.dart';
+import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/sponsor_block/skip_type.dart';
 import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
+import 'package:PiliPlus/pages/pgc/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
@@ -24,6 +27,7 @@ import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/filtering_text.dart';
+import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -124,13 +128,13 @@ List<SettingsModel> get extraSettings => [
         '当前指示器高度: ${Pref.refreshDisplacement}, 刷新滑动距离: $refreshDragExtent',
     onTap: _showRefreshDialog,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '显示热门推荐',
     subtitle: '热门页面显示每周必看等推荐内容入口',
-    leading: Icon(Icons.local_fire_department_outlined),
+    leading: const Icon(Icons.local_fire_department_outlined),
     setKey: SettingBoxKey.showHotRcmd,
     defaultVal: false,
-    needReboot: true,
+    onChanged: (_) => GlobalData().notifySettingsChanged(),
   ),
   const SwitchModel(
     title: '搜索建议',
@@ -159,12 +163,21 @@ List<SettingsModel> get extraSettings => [
     defaultVal: Platform.isIOS,
     onChanged: (value) => CommonSlideMixin.slideDismissReplyPage = value,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '展示追番时间表',
-    leading: Icon(MdiIcons.chartTimelineVariantShimmer),
+    leading: const Icon(MdiIcons.chartTimelineVariantShimmer),
     setKey: SettingBoxKey.showPgcTimeline,
     defaultVal: true,
-    needReboot: true,
+    onChanged: (value) {
+      if (value) {
+        for (final tab in [HomeTabType.bangumi, HomeTabType.hk_bangumi]) {
+          if (Get.isRegistered<PgcController>(tag: tab.name)) {
+            Get.find<PgcController>(tag: tab.name).reloadShowPgcTimeline();
+          }
+        }
+      }
+      GlobalData().notifySettingsChanged();
+    },
   ),
   SwitchModel(
     title: '静默下载图片',
@@ -827,8 +840,9 @@ Future<void> _showReplyCountDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryCount, res.toInt());
+    Request.updateRetry(count: res.toInt(), delay: Pref.retryDelay);
     setState();
-    SmartDialog.showToast('重启生效');
+    SmartDialog.showToast('设置成功');
   }
 }
 
@@ -850,8 +864,9 @@ Future<void> _showReplyDelayDialog(
   );
   if (res != null) {
     await GStorage.setting.put(SettingBoxKey.retryDelay, res.toInt());
+    Request.updateRetry(count: Pref.retryCount, delay: res.toInt());
     setState();
-    SmartDialog.showToast('重启生效');
+    SmartDialog.showToast('设置成功');
   }
 }
 

@@ -18,7 +18,17 @@ class TrayController {
   Menu? _trayMenu;
   final List<(MenuItem, int)> _trayMenuItems = <(MenuItem, int)>[];
 
-  final bool showTrayIcon = Pref.showTrayIcon;
+  bool showTrayIcon = Pref.showTrayIcon;
+
+  void setShowTrayIcon(bool value) {
+    if (showTrayIcon == value) return;
+    showTrayIcon = value;
+    if (value) {
+      init();
+    } else {
+      dispose();
+    }
+  }
 
   void init() {
     if (!showTrayIcon) return;
@@ -79,7 +89,7 @@ class TrayController {
   }
 
   void dispose() {
-    if (!showTrayIcon) return;
+    if (_trayIcon == null) return;
 
     for (final (item, id) in _trayMenuItems) {
       item

@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/dynamics_create/view.dart';
 import 'package:PiliPlus/pages/dynamics_tab/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
+import 'package:PiliPlus/utils/global_data.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart' hide DraggableScrollableSheet;
 
@@ -115,6 +116,13 @@ class _DynamicsPageState extends CommonPageState<DynamicsPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
+    return Obx(() {
+      GlobalData().settingsVersion.value;
+      return _buildContent(context);
+    });
+  }
+
+  Widget _buildContent(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
 
     Widget? drawer;

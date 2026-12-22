@@ -1,4 +1,5 @@
 import 'dart:async' show Timer;
+import 'dart:io' show Platform;
 
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
@@ -40,6 +41,15 @@ class WindowController {
     _window = window;
     _windowId = window.addListener(_windowListener);
     _isMaximized = window.isMaximized;
+  }
+
+  void setShowTitleBar(bool show) {
+    final window = _window;
+    if (window == null) return;
+    final useContentUnderTitleBar = Platform.isMacOS && !show;
+    window
+      ..titleBarStyle = useContentUnderTitleBar || show ? .normal : .hidden
+      ..setContentUnderTitleBar(useContentUnderTitleBar);
   }
 
   void _windowListener(WindowEvent event) {

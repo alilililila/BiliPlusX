@@ -9,12 +9,37 @@ import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:device_info_plus/device_info_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class Update {
+  static final _versionRegex = RegExp(r'(\d+)\.(\d+)\.(\d+)(?:\+(\d+))?');
+
+  static bool _hasNewVersion(Map data) {
+    final tag = '${data['tag_name'] ?? data['name'] ?? ''}';
+    final match = _versionRegex.firstMatch(tag);
+    if (match != null) {
+      final current = _versionRegex.firstMatch(BuildConfig.versionName);
+      if (current != null) {
+        for (var i = 1; i <= 3; i++) {
+          final remotePart = int.parse(match.group(i)!);
+          final currentPart = int.parse(current.group(i)!);
+          if (remotePart != currentPart) return remotePart > currentPart;
+        }
+        final remoteCode = int.tryParse(match.group(4) ?? '');
+        if (remoteCode != null) return remoteCode > BuildConfig.versionCode;
+        return false;
+      }
+    }
+    // 兼容没有版本号格式的旧 tag，仅作为兜底
+    final createdAt = DateTime.tryParse('${data['created_at']}');
+    return createdAt != null &&
+        createdAt.millisecondsSinceEpoch ~/ 1000 > BuildConfig.buildTime;
+  }
+
   // 检查更新
   static Future<void> checkUpdate([bool isAuto = true]) async {
     if (kDebugMode) return;
@@ -27,20 +52,14 @@ abstract final class Update {
           extra: {'account': const NoAccount()},
         ),
       );
-      final List<dynamic> releases = [res.data];
-      if (releases.isEmpty ||
-          (releases.length == 1 &&
-              releases[0] is Map &&
-              (releases[0] as Map).isEmpty)) {
+      final data = res.data;
+      if (data is! Map || (data['tag_name'] == null && data['name'] == null)) {
         if (!isAuto) {
           SmartDialog.showToast('检查更新失败，GitHub接口未返回数据，请检查网络');
         }
         return;
       }
-      final data = releases[0];
-      final int latest =
-          DateTime.parse(data['created_at']).millisecondsSinceEpoch ~/ 1000;
-      if (BuildConfig.buildTime >= latest) {
+      if (!_hasNewVersion(data)) {
         if (!isAuto) {
           SmartDialog.showToast('已是最新版本');
         }
@@ -100,9 +119,8 @@ abstract final class Update {
                   ),
                 ),
                 if (Platform.isLinux) ...[
-                  downloadBtn('rpm', ext: 'rpm'),
-                  downloadBtn('deb', ext: 'deb'),
-                  downloadBtn('targz', ext: 'tar.gz'),
+                  downloadBtn('deb', ext: '.deb'),
+                  downloadBtn('AppImage', ext: '.AppImage'),
                 ] else
                   downloadBtn('Github'),
               ],
@@ -112,6 +130,9 @@ abstract final class Update {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('failed to check update: $e');
+      if (!isAuto) {
+        SmartDialog.showToast('检查更新失败，请检查网络');
+      }
     }
   }
 
@@ -119,25 +140,29 @@ abstract final class Update {
   static Future<void> onDownload(Map data, {String? ext}) async {
     SmartDialog.dismiss();
     try {
-      void download(String plat) {
-        if (data['assets'].isNotEmpty) {
-          for (Map<String, dynamic> i in data['assets']) {
-            final String name = i['name'];
-            if (name.contains(plat) &&
-                (ext == null || ext.isEmpty ? true : name.endsWith(ext))) {
-              PageUtils.launchURL(i['browser_download_url']);
+      void download(String platform, {String? exclude, String? ext}) {
+        final assets = data['assets'];
+        if (assets is List && assets.isNotEmpty) {
+          for (final item in assets) {
+            if (item is! Map) continue;
+            final name = '${item['name']}';
+            if (name.contains(platform) &&
+                (exclude == null || !name.contains(exclude)) &&
+                (ext == null || ext.isEmpty || name.endsWith(ext))) {
+              PageUtils.launchURL('${item['browser_download_url']}');
               return;
             }
           }
-          throw UnsupportedError('platform not found: $plat');
+          throw UnsupportedError('platform not found: $platform');
         }
       }
 
       if (Platform.isAndroid) {
-        // pink 通道固定使用 arm64-v8a 包
-        download("pink");
+        final androidInfo = await DeviceInfoPlugin().androidInfo;
+        final abi = androidInfo.supportedAbis.first;
+        download(abi, exclude: abi == 'pink' ? null : 'pink');
       } else {
-        download(Platform.operatingSystem);
+        download(Platform.operatingSystem, ext: ext);
       }
     } catch (e) {
       if (kDebugMode) debugPrint('download error: $e');

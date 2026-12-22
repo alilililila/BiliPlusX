@@ -4,6 +4,7 @@ import 'package:PiliPlus/http/dynamics.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/member.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
+import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/dynamics/result.dart';
 import 'package:PiliPlus/models/dynamics/up.dart';
@@ -32,10 +33,10 @@ class DynamicsController
   late bool _isEnd = false;
   Set<UpItem>? _cacheUpList;
   late int hostMid = -1, currentMid = -1;
-  late bool showLiveUp = Pref.expandDynLivePanel;
+  late final RxBool showLiveUp = Pref.expandDynLivePanel.obs;
   late final _showAllUp = Pref.dynamicsShowAllFollowedUp;
 
-  final upPanelPosition = Pref.upPanelPosition;
+  UpPanelPosition get upPanelPosition => Pref.upPanelPosition;
 
   /// 分组动态开关（设置-外观），关闭时动态页与原始版本完全一致
   late final bool groupEnabled = Pref.dynamicsGroupEnabled;

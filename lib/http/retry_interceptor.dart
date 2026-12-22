@@ -5,10 +5,15 @@ import 'package:http2/http2.dart';
 
 class RetryInterceptor extends Interceptor {
   final Dio _client;
-  final int _count;
-  final int _delay;
+  int _count;
+  int _delay;
 
   RetryInterceptor(this._client, this._count, this._delay);
+
+  void update({required int count, required int delay}) {
+    _count = count;
+    _delay = delay;
+  }
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {

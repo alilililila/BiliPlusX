@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_v.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/pages/rcmd/controller.dart';
+import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -30,47 +31,50 @@ class _RcmdPageState extends State<RcmdPage>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final colorScheme = ColorScheme.of(context);
-    final child = Container(
-      clipBehavior: .hardEdge,
-      margin: const .symmetric(horizontal: Style.safeSpace),
-      decoration: const BoxDecoration(borderRadius: Style.mdRadius),
-      child: refreshIndicator(
-        key: controller.refreshKey,
-        onRefresh: controller.onRefresh,
-        child: CustomScrollView(
-          controller: controller.scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: const .only(top: Style.cardSpace, bottom: 100),
-              sliver: Obx(
-                () => _buildBody(controller.loadingState.value),
+    return Obx(() {
+      GlobalData().settingsVersion.value;
+      final colorScheme = ColorScheme.of(context);
+      final child = Container(
+        clipBehavior: .hardEdge,
+        margin: const .symmetric(horizontal: Style.safeSpace),
+        decoration: const BoxDecoration(borderRadius: Style.mdRadius),
+        child: refreshIndicator(
+          key: controller.refreshKey,
+          onRefresh: controller.onRefresh,
+          child: CustomScrollView(
+            controller: controller.scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverPadding(
+                padding: const .only(top: Style.cardSpace, bottom: 100),
+                sliver: Obx(
+                  () => _buildBody(controller.loadingState.value),
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
-    );
-    if (PlatformUtils.isDesktop && Pref.showRefreshFAB) {
-      return ScaffoldLayout(
-        body: child,
-        fab: Padding(
-          padding: const .only(
-            right: kFloatingActionButtonMargin,
-            bottom: 80 + kFloatingActionButtonMargin,
-          ),
-          child: FloatingActionButton(
-            tooltip: '刷新',
-            onPressed: controller.toTopAndRefresh,
-            backgroundColor: colorScheme.secondaryContainer,
-            foregroundColor: colorScheme.onSecondaryContainer,
-            child: const Icon(Icons.refresh),
+            ],
           ),
         ),
       );
-    }
-    return child;
+      if (PlatformUtils.isDesktop && Pref.showRefreshFAB) {
+        return ScaffoldLayout(
+          body: child,
+          fab: Padding(
+            padding: const .only(
+              right: kFloatingActionButtonMargin,
+              bottom: 80 + kFloatingActionButtonMargin,
+            ),
+            child: FloatingActionButton(
+              tooltip: '刷新',
+              onPressed: controller.toTopAndRefresh,
+              backgroundColor: colorScheme.secondaryContainer,
+              foregroundColor: colorScheme.onSecondaryContainer,
+              child: const Icon(Icons.refresh),
+            ),
+          ),
+        );
+      }
+      return child;
+    });
   }
 
   late final gridDelegate = SliverGridDelegateWithExtentAndRatio(

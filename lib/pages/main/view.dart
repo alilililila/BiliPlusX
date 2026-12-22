@@ -277,6 +277,13 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   Widget build(BuildContext context) {
+    return Obx(() {
+      _mainController.layoutVersion.value;
+      return _buildMain(context);
+    });
+  }
+
+  Widget _buildMain(BuildContext context) {
     Widget child;
     if (_mainController.mainTabBarView) {
       child = TabBarView(

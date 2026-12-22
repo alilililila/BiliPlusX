@@ -30,7 +30,13 @@ class Request {
   static late AccountManager accountManager;
   static final _enableHttp2 = Pref.enableHttp2;
   static late final Dio dio;
+  static late final RetryInterceptor _retryInterceptor;
   static Dio? _http11Dio;
+
+  static void updateRetry({required int count, required int delay}) {
+    Request();
+    _retryInterceptor.update(count: count, delay: delay);
+  }
   static Dio get http11Dio =>
       _http11Dio ??= _enableHttp2 ? _cloneHttp11Dio() : dio;
   factory Request() => _instance;
@@ -224,12 +230,13 @@ class Request {
           ? Http2Adapter(connectionManager, fallbackAdapter: h11)
           : h11;
 
-    // 先于其他Interceptor
-    if (Pref.retryCount != 0) {
-      dio.interceptors.add(
-        RetryInterceptor(dio, Pref.retryCount, Pref.retryDelay),
-      );
-    }
+    // 先于其他Interceptor（参数可在线修改，无需重启）
+    _retryInterceptor = RetryInterceptor(
+      dio,
+      Pref.retryCount,
+      Pref.retryDelay,
+    );
+    dio.interceptors.add(_retryInterceptor);
     // 港澳台支持
     dio.interceptors.add(HkApiRetryInterceptor());
 

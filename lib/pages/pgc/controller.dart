@@ -24,9 +24,15 @@ class PgcController
   final HomeTabType tabType;
   final int? indexType;
 
-  late final showPgcTimeline =
+  bool get showPgcTimeline =>
       (tabType == HomeTabType.bangumi || tabType == HomeTabType.hk_bangumi) &&
       Pref.showPgcTimeline;
+
+  void reloadShowPgcTimeline() {
+    if (!showPgcTimeline) return;
+    timelineState.value = LoadingState<List<TimelineResult>?>.loading();
+    queryPgcTimeline();
+  }
 
   @override
   final accountService = Get.find<AccountService>();

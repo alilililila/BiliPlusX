@@ -1,4 +1,5 @@
 import 'package:PiliPlus/utils/storage_pref.dart';
+import 'package:get/get.dart';
 
 class GlobalData {
   int imgQuality = Pref.picQuality;
@@ -20,6 +21,11 @@ class GlobalData {
   bool dynamicsWaterfallFlow = Pref.dynamicsWaterfallFlow;
 
   bool showMedal = Pref.showMedal;
+
+  /// 少数无需重启即可生效的设置变更信号，页面按需监听，避免重建整棵应用树。
+  final RxInt settingsVersion = 0.obs;
+
+  void notifySettingsChanged() => settingsVersion.value++;
 
   // 私有构造函数
   GlobalData._();

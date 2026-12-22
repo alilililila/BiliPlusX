@@ -59,10 +59,11 @@ class MainController extends GetxController
   late final RxnString msgUnReadCount = RxnString(null);
   late int lastCheckUnreadAt = 0;
 
-  final enableMYBar = Pref.enableMYBar;
-  final floatingNavBar = Pref.floatingNavBar;
+  final RxInt layoutVersion = 0.obs;
+  bool enableMYBar = Pref.enableMYBar;
+  bool floatingNavBar = Pref.floatingNavBar;
   final useSideBar = Pref.useSideBar;
-  final hideSideBarLabel = Pref.hideSideBarLabel;
+  bool hideSideBarLabel = Pref.hideSideBarLabel;
   final mainTabBarView = Pref.mainTabBarView;
 
   late bool directExitOnBack = Pref.directExitOnBack;
@@ -119,6 +120,13 @@ class MainController extends GetxController
         queryUnreadMsg();
       }
     }
+  }
+
+  void refreshLayoutSettings() {
+    enableMYBar = Pref.enableMYBar;
+    floatingNavBar = Pref.floatingNavBar;
+    hideSideBarLabel = Pref.hideSideBarLabel;
+    layoutVersion.value++;
   }
 
   Future<int> _msgUnread() async {

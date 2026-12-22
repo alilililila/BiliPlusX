@@ -45,11 +45,15 @@ class _MemberSearchChildPageState extends State<MemberSearchChildPage>
               bottom: MediaQuery.viewPaddingOf(context).bottom + 100,
             ),
             sliver: switch (widget.searchType) {
-              MemberSearchType.archive => Obx(
-                () => _buildBody(_controller.loadingState.value),
-              ),
+              MemberSearchType.archive => Obx(() {
+                GlobalData().settingsVersion.value;
+                return _buildBody(_controller.loadingState.value);
+              }),
               MemberSearchType.dynamic => buildPage(
-                Obx(() => _buildBody(_controller.loadingState.value)),
+                Obx(() {
+                  GlobalData().settingsVersion.value;
+                  return _buildBody(_controller.loadingState.value);
+                }),
               ),
             },
           ),

@@ -59,7 +59,12 @@ class _DynamicsTabPageState extends State<DynamicsTabPage>
           SliverPadding(
             padding: const EdgeInsets.only(bottom: 100),
             sliver: buildPage(
-              Obx(() => _buildBody(controller.loadingState.value)),
+              Obx(
+              () {
+                GlobalData().settingsVersion.value;
+                return _buildBody(controller.loadingState.value);
+              },
+            ),
             ),
           ),
         ],

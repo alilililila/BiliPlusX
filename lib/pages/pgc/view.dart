@@ -20,6 +20,7 @@ import 'package:PiliPlus/pages/pgc/widgets/pgc_card_v_timeline.dart';
 import 'package:PiliPlus/pages/pgc_index/controller.dart';
 import 'package:PiliPlus/pages/pgc_index/view.dart';
 import 'package:PiliPlus/pages/pgc_index/widgets/pgc_card_v_pgc_index.dart';
+import 'package:PiliPlus/utils/global_data.dart';
 import 'package:PiliPlus/utils/grid.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,30 +55,33 @@ class _PgcPageState extends State<PgcPage> with AutomaticKeepAliveClientMixin {
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    final ThemeData theme = Theme.of(context);
-    return refreshIndicator(
-      key: controller.refreshKey,
-      onRefresh: controller.onRefresh,
-      child: CustomScrollView(
-        controller: controller.scrollController,
-        physics: const AlwaysScrollableScrollPhysics(),
-        slivers: [
-          _buildFollow(theme),
-          if (controller.showPgcTimeline)
-            SliverToBoxAdapter(
-              child: SizedBox(
-                height:
-                    Grid.smallCardWidth / 2 / 0.75 +
-                    MediaQuery.textScalerOf(context).scale(96),
-                child: Obx(
-                  () => _buildTimeline(theme, controller.timelineState.value),
+    return Obx(() {
+      GlobalData().settingsVersion.value;
+      final ThemeData theme = Theme.of(context);
+      return refreshIndicator(
+        key: controller.refreshKey,
+        onRefresh: controller.onRefresh,
+        child: CustomScrollView(
+          controller: controller.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _buildFollow(theme),
+            if (controller.showPgcTimeline)
+              SliverToBoxAdapter(
+                child: SizedBox(
+                  height:
+                      Grid.smallCardWidth / 2 / 0.75 +
+                      MediaQuery.textScalerOf(context).scale(96),
+                  child: Obx(
+                    () => _buildTimeline(theme, controller.timelineState.value),
+                  ),
                 ),
               ),
-            ),
-          ..._buildRcmd(theme),
-        ],
-      ),
-    );
+            ..._buildRcmd(theme),
+          ],
+        ),
+      );
+    });
   }
 
   Widget _buildTimeline(

@@ -28,7 +28,7 @@ class UpPanel extends StatefulWidget {
 
 class _UpPanelState extends State<UpPanel> {
   late final controller = widget.dynamicsController;
-  late final isTop = controller.upPanelPosition == UpPanelPosition.top;
+  bool get isTop => controller.upPanelPosition == UpPanelPosition.top;
 
   void toFollowPage() => Get.to(const LiveFollowPage());
 
@@ -64,9 +64,7 @@ class _UpPanelState extends State<UpPanel> {
         slivers: [
           SliverToBoxAdapter(
             child: InkWell(
-              onTap: () => setState(() {
-                controller.showLiveUp = !controller.showLiveUp;
-              }),
+              onTap: () => controller.showLiveUp.value = !controller.showLiveUp.value,
               onLongPress: toFollowPage,
               onSecondaryTap: PlatformUtils.isMobile ? null : toFollowPage,
               child: Container(
@@ -89,7 +87,7 @@ class _UpPanelState extends State<UpPanel> {
                         WidgetSpan(
                           alignment: .middle,
                           child: Icon(
-                            controller.showLiveUp
+                            controller.showLiveUp.value
                                 ? Icons.expand_less
                                 : Icons.expand_more,
                             size: 12,
@@ -100,7 +98,7 @@ class _UpPanelState extends State<UpPanel> {
                         WidgetSpan(
                           alignment: .middle,
                           child: Icon(
-                            controller.showLiveUp
+                            controller.showLiveUp.value
                                 ? Icons.keyboard_arrow_right
                                 : Icons.keyboard_arrow_left,
                             color: theme.colorScheme.primary,
@@ -113,7 +111,7 @@ class _UpPanelState extends State<UpPanel> {
               ),
             ),
           ),
-          if (controller.showLiveUp && liveList != null && liveList.isNotEmpty)
+          if (controller.showLiveUp.value && liveList != null && liveList.isNotEmpty)
             SliverList.builder(
               itemCount: liveList.length,
               itemBuilder: (context, index) {

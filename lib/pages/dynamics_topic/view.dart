@@ -133,7 +133,10 @@ class _DynTopicPageState extends State<DynTopicPage>
                   bottom: padding.bottom + 100,
                 ),
                 sliver: buildPage(
-                  Obx(() => _buildBody(_controller.loadingState.value)),
+                  Obx(() {
+                  GlobalData().settingsVersion.value;
+                  return _buildBody(_controller.loadingState.value);
+                }),
                 ),
               ),
             ],

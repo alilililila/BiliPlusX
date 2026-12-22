@@ -24,6 +24,7 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
+import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
@@ -35,6 +36,8 @@ import 'package:PiliPlus/pages/setting/widgets/select_dialog.dart';
 import 'package:PiliPlus/pages/setting/widgets/slider_dialog.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
 import 'package:PiliPlus/utils/danmaku_font.dart';
+import 'package:PiliPlus/utils/desktop/tray_controller.dart';
+import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/extension/file_ext.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -55,19 +58,19 @@ import 'package:path/path.dart' as path;
 
 List<SettingsModel> get styleSettings => [
   if (PlatformUtils.isDesktop) ...[
-    const SwitchModel(
+    SwitchModel(
       title: '显示窗口标题栏',
-      leading: Icon(Icons.window),
+      leading: const Icon(Icons.window),
       setKey: SettingBoxKey.showWindowTitleBar,
       defaultVal: true,
-      needReboot: true,
+      onChanged: (value) => WindowController.instance.setShowTitleBar(value),
     ),
-    const SwitchModel(
+    SwitchModel(
       title: '显示托盘图标',
-      leading: Icon(Icons.donut_large_rounded),
+      leading: const Icon(Icons.donut_large_rounded),
       setKey: SettingBoxKey.showTrayIcon,
       defaultVal: true,
-      needReboot: true,
+      onChanged: (value) => TrayController.instance.setShowTrayIcon(value),
     ),
   ],
   if (Platform.isLinux) _useSSDModel(),
@@ -94,13 +97,13 @@ List<SettingsModel> get styleSettings => [
     defaultVal: true,
     needReboot: true,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '隐藏侧边栏文字',
     subtitle: '仅显示图标，减少侧边栏占用宽度',
-    leading: Icon(Icons.label_off_outlined),
+    leading: const Icon(Icons.label_off_outlined),
     setKey: SettingBoxKey.hideSideBarLabel,
     defaultVal: false,
-    needReboot: true,
+    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
   ),
   NormalModel(
     title: 'App字体设置',
@@ -138,12 +141,12 @@ List<SettingsModel> get styleSettings => [
     needReboot: true,
   ),
   if (PlatformUtils.isDesktop)
-    const SwitchModel(
+    SwitchModel(
       title: '首页显示刷新按钮',
-      leading: Icon(Icons.refresh),
+      leading: const Icon(Icons.refresh),
       setKey: SettingBoxKey.showRefreshFAB,
       defaultVal: true,
-      needReboot: true,
+      onChanged: (_) => GlobalData().notifySettingsChanged(),
     ),
   NormalModel(
     title: '页面过渡动画',
@@ -152,20 +155,20 @@ List<SettingsModel> get styleSettings => [
     onTap: _showTransitionDialog,
   ),
 
-  const SwitchModel(
+  SwitchModel(
     title: 'MD3样式底栏',
     subtitle: 'Material You设计规范底栏，关闭可变窄',
-    leading: Icon(Icons.design_services_outlined),
+    leading: const Icon(Icons.design_services_outlined),
     setKey: SettingBoxKey.enableMYBar,
     defaultVal: false,
-    needReboot: true,
+    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '悬浮底栏',
-    leading: Icon(MdiIcons.soundbar),
+    leading: const Icon(MdiIcons.soundbar),
     setKey: SettingBoxKey.floatingNavBar,
     defaultVal: false,
-    needReboot: true,
+    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
   ),
   const SwitchModel(
     title: '简介标题加粗',
@@ -220,7 +223,11 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.view_array_outlined),
     setKey: SettingBoxKey.dynamicsWaterfallFlow,
     defaultVal: Pref.horizontalScreen,
-    needReboot: true,
+    onChanged: (value) {
+      final data = GlobalData();
+      data.dynamicsWaterfallFlow = value;
+      data.notifySettingsChanged();
+    },
   ),
   PopupModel(
     title: '动态页UP主显示位置',
@@ -230,8 +237,10 @@ List<SettingsModel> get styleSettings => [
     onSelected: (value, setState) {
       GStorage.setting
           .put(SettingBoxKey.upPanelPosition, value.index)
-          .whenComplete(setState);
-      SmartDialog.showToast('重启生效');
+          .whenComplete(() {
+            GlobalData().notifySettingsChanged();
+            setState();
+          });
     },
   ),
   const SwitchModel(
@@ -249,12 +258,16 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     needReboot: true,
   ),
-  const SwitchModel(
+  SwitchModel(
     title: '动态页展开正在直播UP列表',
-    leading: Icon(Icons.live_tv),
+    leading: const Icon(Icons.live_tv),
     setKey: SettingBoxKey.expandDynLivePanel,
     defaultVal: false,
-    needReboot: true,
+    onChanged: (value) {
+      if (Get.isRegistered<DynamicsController>()) {
+        Get.find<DynamicsController>().showLiveUp.value = value;
+      }
+    },
   ),
   PopupModel(
     title: '动态未读标记',
@@ -765,8 +778,17 @@ void _showSpringDialog(BuildContext context, _) {
         TextButton(
           onPressed: () {
             Get.back();
-            GStorage.setting.delete(SettingBoxKey.springDescription);
-            SmartDialog.showToast('重置成功，重启生效');
+            GStorage.setting
+                .delete(SettingBoxKey.springDescription)
+                .whenComplete(() {
+                  final spring = Pref.springDescription;
+                  kSpringDescription = SpringDescription(
+                    mass: spring[0],
+                    stiffness: spring[1],
+                    damping: spring[2],
+                  );
+                  SmartDialog.showToast('重置成功');
+                });
           },
           child: const Text('重置'),
         ),
