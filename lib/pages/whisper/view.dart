@@ -5,6 +5,11 @@ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart';
 import 'package:PiliPlus/http/loading_state.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
+import 'package:PiliPlus/pages/msg_feed_top/at_me/view.dart';
+import 'package:PiliPlus/pages/msg_feed_top/like_me/view.dart';
+import 'package:PiliPlus/pages/msg_feed_top/reply_me/view.dart';
+import 'package:PiliPlus/pages/msg_feed_top/sys_msg/view.dart';
 import 'package:PiliPlus/pages/whisper/controller.dart';
 import 'package:PiliPlus/pages/whisper/widgets/item.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
@@ -223,7 +228,16 @@ class _WhisperPageState extends State<WhisperPage> {
                   return;
                 }
                 _controller.unreadCounts[index] = 0;
-                Get.toNamed(item.route);
+                final page = switch (item.route) {
+                  '/replyMe' => const ReplyMePage(),
+                  '/atMe' => const AtMePage(),
+                  '/likeMe' => const LikeMePage(),
+                  '/sysMsg' => const SysMsgPage(),
+                  _ => null,
+                };
+                if (page == null || !MainAuxNav.push(page)) {
+                  Get.toNamed(item.route);
+                }
               },
             );
           }),

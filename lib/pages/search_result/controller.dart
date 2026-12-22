@@ -2,7 +2,10 @@ import 'package:PiliPlus/models/common/search/search_type.dart';
 import 'package:get/get.dart';
 
 class SearchResultController extends GetxController {
-  String keyword = Get.parameters['keyword'] ?? '';
+  SearchResultController({String? keyword})
+    : keyword = keyword ?? Get.parameters['keyword'] ?? '';
+
+  final String keyword;
 
   RxList<int> count = List.filled(SearchType.values.length, -1).obs;
 

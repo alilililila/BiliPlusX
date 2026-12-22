@@ -11,6 +11,8 @@ import 'package:PiliPlus/grpc/bilibili/app/im/v1.pbenum.dart'
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/models_new/msg/msg_reply/item.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
+import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/pages/msg_feed_top/reply_me/controller.dart';
 import 'package:PiliPlus/pages/whisper_settings/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -124,7 +126,12 @@ class _ReplyMePageState extends State<ReplyMePage> {
                 onLongPress: onLongPress,
                 onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
                 leading: GestureDetector(
-                  onTap: () => Get.toNamed('/member?mid=${item.user?.mid}'),
+                  onTap: () {
+                    final mid = item.user?.mid;
+                    if (mid == null || !MainAuxNav.push(MemberPage(mid: mid))) {
+                      Get.toNamed('/member?mid=$mid');
+                    }
+                  },
                   child: NetworkImgLayer(
                     width: 45,
                     height: 45,

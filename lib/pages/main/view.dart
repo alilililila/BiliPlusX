@@ -8,6 +8,7 @@ import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/main/widgets/tablet_rail_nav.dart';
 import 'package:PiliPlus/pages/search/view.dart';
@@ -136,6 +137,11 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
+    final auxNav = MainAuxNav.navigator;
+    if (auxNav != null && auxNav.canPop()) {
+      auxNav.pop();
+      return;
+    }
     if (_mainController.auxPage.value != null) {
       _mainController.closeAuxPage();
       return;
@@ -330,10 +336,19 @@ class _MainAppState extends PopScopeState<MainApp>
         fit: .expand,
         children: [
           IgnorePointer(ignoring: auxPage != null, child: tabView),
-          if (auxPage == MainAuxPage.search)
-            SearchPage(onBack: _mainController.closeAuxPage)
-          else if (auxPage == MainAuxPage.whisper)
-            WhisperPage(onBack: _mainController.closeAuxPage),
+          if (auxPage != null)
+            MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: Navigator(
+                key: MainAuxNav.key,
+                onGenerateRoute: (_) => MaterialPageRoute<void>(
+                  builder: (_) => auxPage == MainAuxPage.search
+                      ? SearchPage(onBack: _mainController.closeAuxPage)
+                      : WhisperPage(onBack: _mainController.closeAuxPage),
+                ),
+              ),
+            ),
         ],
       );
     });

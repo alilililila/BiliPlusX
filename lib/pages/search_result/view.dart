@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/pages/search/controller.dart';
 import 'package:PiliPlus/pages/search_panel/all/view.dart';
 import 'package:PiliPlus/pages/search_panel/article/view.dart';
@@ -14,7 +15,18 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchResultPage extends StatefulWidget {
-  const SearchResultPage({super.key});
+  const SearchResultPage({
+    super.key,
+    this.keyword,
+    this.searchTag,
+    this.initIndex = 0,
+    this.fromSearch,
+  });
+
+  final String? keyword;
+  final String? searchTag;
+  final int initIndex;
+  final bool? fromSearch;
 
   @override
   State<SearchResultPage> createState() => _SearchResultPageState();
@@ -24,19 +36,26 @@ class _SearchResultPageState extends State<SearchResultPage>
     with SingleTickerProviderStateMixin {
   late SearchResultController _searchResultController;
   late TabController _tabController;
-  final String _tag = DateTime.now().millisecondsSinceEpoch.toString();
-  final bool _isFromSearch = Get.arguments?['fromSearch'] ?? false;
+  late final String _tag = DateTime.now().millisecondsSinceEpoch.toString();
+  late final String _keyword =
+      widget.keyword ?? Get.parameters['keyword'] ?? '';
+  late final bool _isFromSearch = widget.keyword != null
+      ? (widget.fromSearch ?? false)
+      : (Get.arguments?['fromSearch'] ?? false);
   SSearchController? sSearchController;
 
   @override
   void initState() {
     super.initState();
     _searchResultController = Get.put(
-      SearchResultController(),
+      SearchResultController(keyword: _keyword),
       tag: _tag,
     );
 
-    var initIndex = Get.arguments?['initIndex'] ?? 0;
+    var initIndex =
+        widget.keyword != null
+            ? widget.initIndex
+            : (Get.arguments?['initIndex'] ?? widget.initIndex);
     if (initIndex >= SearchType.activeValues.length) {
       initIndex = 0;
     }
@@ -49,7 +68,7 @@ class _SearchResultPageState extends State<SearchResultPage>
     if (_isFromSearch) {
       try {
         sSearchController = Get.find<SSearchController>(
-          tag: Get.parameters['tag'],
+          tag: widget.searchTag ?? Get.parameters['tag'],
         );
         _tabController.addListener(listener);
       } catch (_) {}
@@ -65,6 +84,9 @@ class _SearchResultPageState extends State<SearchResultPage>
     _tabController
       ..removeListener(listener)
       ..dispose();
+    if (Get.isRegistered<SearchResultController>(tag: _tag)) {
+      Get.delete<SearchResultController>(tag: _tag);
+    }
     super.dispose();
   }
 
@@ -83,7 +105,9 @@ class _SearchResultPageState extends State<SearchResultPage>
         title: GestureDetector(
           onTap: () {
             if (_isFromSearch) {
-              Get.back(result: true);
+              Navigator.of(context).pop(true);
+            } else if (MainAuxNav.navigator != null) {
+              Navigator.of(context).popUntil((route) => route.isFirst);
             } else {
               Get.offNamed(
                 '/search',

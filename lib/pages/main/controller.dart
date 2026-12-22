@@ -9,6 +9,7 @@ import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
@@ -311,9 +312,14 @@ class MainController extends GetxController
   void _openAuxPage(MainAuxPage page) {
     if (useBottomNav) {
       Get.toNamed(page == MainAuxPage.search ? '/search' : '/whisper');
-    } else {
-      auxPage.value = page;
+      return;
     }
+    if (auxPage.value == page) {
+      MainAuxNav.navigator?.popUntil((route) => route.isFirst);
+      return;
+    }
+    MainAuxNav.reset();
+    auxPage.value = page;
   }
 
   void closeAuxPage() => auxPage.value = null;

@@ -6,6 +6,8 @@ import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/models/search/suggest.dart';
 import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
 import 'package:PiliPlus/models_new/search/search_trending/data.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
+import 'package:PiliPlus/pages/search_result/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
@@ -83,6 +85,7 @@ class SSearchController extends GetxController
     with DebounceStreamMixin<String> {
   SSearchController(this.tag);
   final String tag;
+  VoidCallback? onBack;
 
   final searchFocusNode = FocusNode();
   final controller = TextEditingController();
@@ -158,7 +161,12 @@ class SSearchController extends GetxController
       searchFocusNode.requestFocus();
       showUidBtn.value = false;
     } else {
-      Get.back();
+      final onBack = this.onBack;
+      if (onBack != null) {
+        onBack();
+      } else {
+        Get.back();
+      }
     }
   }
 
@@ -186,10 +194,18 @@ class SSearchController extends GetxController
     }
 
     searchFocusNode.unfocus();
-    Get.toNamed(
-      '/searchResult',
-      parameters: {'tag': tag, 'keyword': text},
-      arguments: {'initIndex': initIndex, 'fromSearch': true},
+    MainAuxNav.pushOr<Object?>(
+      SearchResultPage(
+        keyword: text,
+        searchTag: tag,
+        initIndex: initIndex,
+        fromSearch: true,
+      ),
+      () => Get.toNamed(
+        '/searchResult',
+        parameters: {'tag': tag, 'keyword': text},
+        arguments: {'initIndex': initIndex, 'fromSearch': true},
+      ),
     )?.then((val) {
       searchFocusNode.requestFocus();
       if (val is bool && val) {

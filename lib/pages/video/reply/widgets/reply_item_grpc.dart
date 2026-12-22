@@ -68,7 +68,7 @@ const _replyTextButtonStyle = ButtonStyle(
   padding: WidgetStatePropertyAll(EdgeInsets.zero),
 );
 
-const double _replyContentFontSize = 15.5;
+const double _replyContentFontSize = 15.0;
 
 Widget _replyItemLayout({
   required BuildContext context,

@@ -8,7 +8,10 @@ import 'package:PiliPlus/common/widgets/sliver_wrap.dart';
 import 'package:PiliPlus/common/widgets/view_insets_safe_area.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/search/search_rcmd/data.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
+import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/pages/search/controller.dart';
+import 'package:PiliPlus/pages/search_trending/view.dart';
 import 'package:PiliPlus/pages/search/widgets/hot_keyword.dart';
 import 'package:PiliPlus/pages/search/widgets/search_text.dart';
 import 'package:PiliPlus/utils/em.dart' show Em;
@@ -37,7 +40,8 @@ class _SearchPageState extends State<SearchPage> {
   @override
   void initState() {
     super.initState();
-    _searchController = Get.put(SSearchController(_tag), tag: _tag);
+    _searchController = Get.put(SSearchController(_tag), tag: _tag)
+      ..onBack = widget.onBack;
   }
 
   @override
@@ -109,9 +113,14 @@ class _SearchPageState extends State<SearchPage> {
             ? IconButton(
                 tooltip: 'UID搜索用户',
                 icon: const Icon(Icons.person_outline, size: 22),
-                onPressed: () => Get.toNamed(
-                  '/member?mid=${_searchController.controller.text}',
-                ),
+                onPressed: () {
+                final mid = int.tryParse(_searchController.controller.text);
+                if (mid == null || !MainAuxNav.push(MemberPage(mid: mid))) {
+                  Get.toNamed(
+                    '/member?mid=${_searchController.controller.text}',
+                  );
+                }
+              },
               )
             : const SizedBox.shrink(),
       ),
@@ -234,7 +243,11 @@ class _SearchPageState extends State<SearchPage> {
                                   .symmetric(horizontal: 10),
                                 ),
                               ),
-                              onPressed: () => Get.toNamed('/searchTrending'),
+                              onPressed: () {
+                                if (!MainAuxNav.push(const SearchTrendingPage())) {
+                                  Get.toNamed('/searchTrending');
+                                }
+                              },
                               child: Row(
                                 children: [
                                   Text(

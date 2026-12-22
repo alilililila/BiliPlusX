@@ -1,5 +1,7 @@
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
 import 'package:PiliPlus/models/search/result.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
+import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -24,7 +26,11 @@ class SearchUserItem extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: InkWell(
-        onTap: () => Get.toNamed('/member?mid=${item.mid}'),
+        onTap: () {
+          if (!MainAuxNav.push(MemberPage(mid: item.mid))) {
+            Get.toNamed('/member?mid=${item.mid}');
+          }
+        },
         child: Row(
           children: [
             const SizedBox(width: 15),

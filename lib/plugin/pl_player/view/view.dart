@@ -55,7 +55,6 @@ import 'package:PiliPlus/utils/cache_manager.dart';
 import 'package:PiliPlus/utils/desktop/window_controller.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
@@ -999,10 +998,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     final isNotFileSource = !plPlayerController.isFileSource;
 
+    final showPrevNext = !isNotFileSource || anySeason;
     List<BottomControlType> userSpecifyItemLeft = [
+      if (showPrevNext) .pre,
       .playOrPause,
+      if (showPrevNext) .next,
       .time,
-      if (!isNotFileSource || anySeason) ...[.pre, .next],
     ];
 
     final flag =
@@ -1541,9 +1542,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     maxWidth = widget.maxWidth;
     maxHeight = widget.maxHeight;
     final isFullScreen = this.isFullScreen;
-    final primary = isFullScreen && colorScheme.isLight
-        ? colorScheme.inversePrimary
-        : colorScheme.primary;
+    final primary = colorScheme.primary;
 
     const TextStyle textStyle = TextStyle(
       color: Colors.white,
