@@ -1,9 +1,7 @@
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamics_type.dart';
-import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/dynamics/result.dart'
     show DynamicsDataModel, ItemModulesModel;
-import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
 import 'package:PiliPlus/utils/global_data.dart';
@@ -51,7 +49,7 @@ List<SettingsModel> get dynSettings => [
     defaultVal: true,
   ),
   PopupModel(
-    title: '动态页默认内容',
+    title: '动态展示',
     leading: const Icon(Icons.dynamic_feed_rounded),
     value: () => Pref.defaultDynamicType,
     items: DynamicsTabType.values.take(4),
@@ -67,56 +65,35 @@ List<SettingsModel> get dynSettings => [
     defaultVal: true,
     onChanged: (val) => ItemModulesModel.showDynInteraction = val,
   ),
-  SwitchModel(
-    title: '动态页启用瀑布流',
-    subtitle: '关闭会显示为单列',
-    leading: const Icon(Icons.view_array_outlined),
-    setKey: SettingBoxKey.dynamicsWaterfallFlow,
-    defaultVal: Pref.horizontalScreen,
+  getListBanWordModel(
+    title: '动态关键词过滤',
+    key: SettingBoxKey.banWordForDyn,
     onChanged: (value) {
-      GlobalData()
-        ..dynamicsWaterfallFlow = value
-        ..notifySettingsChanged();
+      DynamicsDataModel.banWordForDyn = value;
+      DynamicsDataModel.enableFilter = value.isNotEmpty;
     },
   ),
-  PopupModel(
-    title: '动态页UP主显示位置',
-    leading: const Icon(Icons.person_outlined),
-    value: () => Pref.upPanelPosition,
-    items: UpPanelPosition.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.upPanelPosition, value.index)
-          .whenComplete(() {
-            GlobalData().notifySettingsChanged();
-            setState();
-          });
+  getListUidModel(
+    title: '动态屏蔽用户',
+    getUids: () => Pref.dynamicsBlockedMids,
+    setUids: (uids) {
+      Pref.dynamicsBlockedMids = uids;
+      GlobalData().dynamicsBlockedMids = uids;
+      DynamicsDataModel.dynamicsBlockedMids = uids;
+    },
+    onUpdate: () {
+      // Changes are immediately reflected
     },
   ),
-  const SwitchModel(
-    title: '动态页显示所有已关注UP主',
-    leading: Icon(Icons.people_alt_outlined),
-    setKey: SettingBoxKey.dynamicsShowAllFollowedUp,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  const SwitchModel(
-    title: '分组动态',
-    subtitle: '开启后动态页显示关注分组标签，可按分组筛选动态',
-    leading: Icon(Icons.group_outlined),
-    setKey: SettingBoxKey.dynamicsGroupEnabled,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  SwitchModel(
-    title: '动态页展开正在直播UP列表',
-    leading: const Icon(Icons.live_tv),
-    setKey: SettingBoxKey.expandDynLivePanel,
-    defaultVal: false,
-    onChanged: (value) {
-      if (Get.isRegistered<DynamicsController>()) {
-        Get.find<DynamicsController>().showLiveUp.value = value;
-      }
+  getListUidWithNameModel(
+    title: '动态白名单用户',
+    leading: const Icon(Icons.person_add_alt_1_outlined),
+    emptySubtitle: '点击添加白名单用户',
+    countSubtitleBuilder: (count) => '已加入白名单 $count 个用户',
+    getUidsMap: () => Pref.whitelistMids,
+    setUidsMap: UserWhitelist.save,
+    onUpdate: () {
+      // Changes are immediately reflected
     },
   ),
   SwitchModel(
@@ -157,37 +134,6 @@ List<SettingsModel> get dynSettings => [
     defaultVal: false,
     onChanged: (value) {
       DynamicsDataModel.removeDynVideoDyn = value;
-    },
-  ),
-  getListBanWordModel(
-    title: '动态关键词过滤',
-    key: SettingBoxKey.banWordForDyn,
-    onChanged: (value) {
-      DynamicsDataModel.banWordForDyn = value;
-      DynamicsDataModel.enableFilter = value.isNotEmpty;
-    },
-  ),
-  getListUidModel(
-    title: '动态屏蔽用户',
-    getUids: () => Pref.dynamicsBlockedMids,
-    setUids: (uids) {
-      Pref.dynamicsBlockedMids = uids;
-      GlobalData().dynamicsBlockedMids = uids;
-      DynamicsDataModel.dynamicsBlockedMids = uids;
-    },
-    onUpdate: () {
-      // Changes are immediately reflected
-    },
-  ),
-  getListUidWithNameModel(
-    title: '动态白名单用户',
-    leading: const Icon(Icons.person_add_alt_1_outlined),
-    emptySubtitle: '点击添加白名单用户',
-    countSubtitleBuilder: (count) => '已加入白名单 $count 个用户',
-    getUidsMap: () => Pref.whitelistMids,
-    setUidsMap: UserWhitelist.save,
-    onUpdate: () {
-      // Changes are immediately reflected
     },
   ),
 ];

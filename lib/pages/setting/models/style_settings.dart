@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:PiliPlus/common/widgets/color_palette.dart';
 import 'package:PiliPlus/common/widgets/custom_toast.dart';
@@ -8,10 +9,13 @@ import 'package:PiliPlus/common/widgets/emote_tooltip.dart'
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/pendant_avatar.dart';
 import 'package:PiliPlus/common/widgets/scale_app.dart';
+import 'package:PiliPlus/common/widgets/scroll_physics.dart'
+    show kSpringDescription;
 import 'package:PiliPlus/common/widgets/stateful_builder.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
+import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
@@ -20,6 +24,7 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
+import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
@@ -52,6 +57,23 @@ import 'package:material_ui/material_ui.dart' hide StatefulBuilder;
 import 'package:path/path.dart' as path;
 
 List<SettingsModel> get styleSettings => [
+  if (PlatformUtils.isDesktop) ...[
+    SwitchModel(
+      title: '显示窗口标题栏',
+      leading: const Icon(Icons.window),
+      setKey: SettingBoxKey.showWindowTitleBar,
+      defaultVal: true,
+      onChanged: (value) => WindowController.instance.setShowTitleBar(value),
+    ),
+    SwitchModel(
+      title: '显示托盘图标',
+      leading: const Icon(Icons.donut_large_rounded),
+      setKey: SettingBoxKey.showTrayIcon,
+      defaultVal: true,
+      onChanged: (value) => TrayController.instance.setShowTrayIcon(value),
+    ),
+  ],
+  if (Platform.isLinux) _useSSDModel(),
   SwitchModel(
     title: '横屏适配',
     subtitle: '启用横屏布局与逻辑，平板、折叠屏等可开启；建议全屏方向设为【不改变当前方向】',
@@ -84,60 +106,6 @@ List<SettingsModel> get styleSettings => [
     onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
   ),
   NormalModel(
-    title: '界面缩放',
-    getSubtitle: () => '当前缩放比例：${Pref.uiScale.toStringAsFixed(2)}',
-    leading: const Icon(Icons.zoom_in_outlined),
-    onTap: _showUiScaleDialog,
-  ),
-  if (Platform.isAndroid)
-    NormalModel(
-      onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
-      title: '屏幕帧率',
-      leading: const Icon(Icons.autofps_select_outlined),
-    ),
-  if (PlatformUtils.isDesktop) ...[
-    SwitchModel(
-      title: '显示窗口标题栏',
-      leading: const Icon(Icons.window),
-      setKey: SettingBoxKey.showWindowTitleBar,
-      defaultVal: true,
-      onChanged: (value) => WindowController.instance.setShowTitleBar(value),
-    ),
-    SwitchModel(
-      title: '显示托盘图标',
-      leading: const Icon(Icons.donut_large_rounded),
-      setKey: SettingBoxKey.showTrayIcon,
-      defaultVal: true,
-      onChanged: (value) => TrayController.instance.setShowTrayIcon(value),
-    ),
-  ],
-  if (Platform.isLinux) _useSSDModel(),
-  PopupModel(
-    leading: const Icon(Icons.flashlight_on_outlined),
-    title: '主题模式',
-    value: () => Pref.themeType,
-    items: ThemeType.values,
-    onSelected: _setThemeType,
-  ),
-  SwitchModel(
-    leading: const Icon(Icons.invert_colors),
-    title: '纯黑主题',
-    setKey: SettingBoxKey.isPureBlackTheme,
-    defaultVal: false,
-    onChanged: (value) {
-      if (ThemeUtils.isDarkMode || Pref.darkVideoPage) {
-        Get.updateMyAppTheme();
-      }
-    },
-  ),
-  NormalModel(
-    onTap: (context, setState) => Get.toNamed('/colorSetting'),
-    leading: const Icon(Icons.color_lens_outlined),
-    title: '应用主题',
-    getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
-    getTrailing: _themeTrailing,
-  ),
-  NormalModel(
     title: 'App字体设置',
     subtitle: '点击设置',
     leading: const Icon(Icons.text_fields),
@@ -160,10 +128,10 @@ List<SettingsModel> get styleSettings => [
     onTap: _showDanmakuFontDialog,
   ),
   NormalModel(
-    title: '页面过渡动画',
-    leading: const Icon(Icons.animation),
-    getSubtitle: () => '当前：${Pref.pageTransition.name}',
-    onTap: _showTransitionDialog,
+    title: '界面缩放',
+    getSubtitle: () => '当前缩放比例：${Pref.uiScale.toStringAsFixed(2)}',
+    leading: const Icon(Icons.zoom_in_outlined),
+    onTap: _showUiScaleDialog,
   ),
   const SwitchModel(
     title: '首页切换页面动画',
@@ -181,21 +149,187 @@ List<SettingsModel> get styleSettings => [
       onChanged: (_) => GlobalData().notifySettingsChanged(),
     ),
   NormalModel(
+    title: '页面过渡动画',
+    leading: const Icon(Icons.animation),
+    getSubtitle: () => '当前：${Pref.pageTransition.name}',
+    onTap: _showTransitionDialog,
+  ),
+
+  SwitchModel(
+    title: 'MD3样式底栏',
+    subtitle: 'Material You设计规范底栏，关闭可变窄',
+    leading: const Icon(Icons.design_services_outlined),
+    setKey: SettingBoxKey.enableMYBar,
+    defaultVal: false,
+    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
+  ),
+  SwitchModel(
+    title: '悬浮底栏',
+    leading: const Icon(MdiIcons.soundbar),
+    setKey: SettingBoxKey.floatingNavBar,
+    defaultVal: false,
+    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
+  ),
+  const SwitchModel(
+    title: '简介标题加粗',
+    subtitle: '控制视频简介中的标题字重',
+    leading: Icon(Icons.format_bold),
+    setKey: SettingBoxKey.boldIntroTitle,
+    defaultVal: true,
+  ),
+  SwitchModel(
+    title: '显示粉丝勋章',
+    leading: const Icon(MdiIcons.medalOutline),
+    setKey: SettingBoxKey.showMedal,
+    defaultVal: true,
+    onChanged: (value) => GlobalData().showMedal = value,
+  ),
+  SwitchModel(
+    title: '展示头像/评论/动态装饰',
+    leading: const Icon(MdiIcons.stickerCircleOutline),
+    setKey: SettingBoxKey.showDecorate,
+    defaultVal: true,
+    onChanged: (value) => PendantAvatar.showDecorate = value,
+  ),
+  SwitchModel(
+    title: '点击表情显示 Tooltip',
+    leading: const Icon(Icons.emoji_emotions_outlined),
+    setKey: SettingBoxKey.enableEmoteTooltip,
+    defaultVal: false,
+    onChanged: (value) => enableEmoteTooltip = value,
+  ),
+  NormalModel(
     leading: const Icon(Icons.calendar_view_week_outlined),
     title: '列表宽度（dp）限制',
     getSubtitle: () =>
         '当前: 主页${Pref.recommendCardWidth.toInt()}dp 其他${Pref.smallCardWidth.toInt()}dp，屏幕宽度:${MediaQuery.widthOf(Get.context!).toPrecision(2)}dp。宽度越小列数越多。',
     onTap: _showCardWidthDialog,
   ),
+  const SwitchModel(
+    title: '播放页移除安全边距',
+    leading: Icon(Icons.fit_screen_outlined),
+    setKey: SettingBoxKey.removeSafeArea,
+    defaultVal: false,
+  ),
+  const SwitchModel(
+    title: '视频播放页使用深色主题',
+    leading: Icon(Icons.dark_mode_outlined),
+    setKey: SettingBoxKey.darkVideoPage,
+    defaultVal: false,
+  ),
+  SwitchModel(
+    title: '动态页启用瀑布流',
+    subtitle: '关闭会显示为单列',
+    leading: const Icon(Icons.view_array_outlined),
+    setKey: SettingBoxKey.dynamicsWaterfallFlow,
+    defaultVal: Pref.horizontalScreen,
+    onChanged: (value) {
+      GlobalData()
+        ..dynamicsWaterfallFlow = value
+        ..notifySettingsChanged();
+    },
+  ),
+  PopupModel(
+    title: '动态页UP主显示位置',
+    leading: const Icon(Icons.person_outlined),
+    value: () => Pref.upPanelPosition,
+    items: UpPanelPosition.values,
+    onSelected: (value, setState) {
+      GStorage.setting
+          .put(SettingBoxKey.upPanelPosition, value.index)
+          .whenComplete(() {
+            GlobalData().notifySettingsChanged();
+            setState();
+          });
+    },
+  ),
+  const SwitchModel(
+    title: '动态页显示所有已关注UP主',
+    leading: Icon(Icons.people_alt_outlined),
+    setKey: SettingBoxKey.dynamicsShowAllFollowedUp,
+    defaultVal: false,
+    needReboot: true,
+  ),
+  const SwitchModel(
+    title: '分组动态',
+    subtitle: '开启后动态页显示关注分组标签，可按分组筛选动态',
+    leading: Icon(Icons.group_outlined),
+    setKey: SettingBoxKey.dynamicsGroupEnabled,
+    defaultVal: false,
+    needReboot: true,
+  ),
+  SwitchModel(
+    title: '动态页展开正在直播UP列表',
+    leading: const Icon(Icons.live_tv),
+    setKey: SettingBoxKey.expandDynLivePanel,
+    defaultVal: false,
+    onChanged: (value) {
+      if (Get.isRegistered<DynamicsController>()) {
+        Get.find<DynamicsController>().showLiveUp.value = value;
+      }
+    },
+  ),
+  PopupModel(
+    title: '动态未读标记',
+    leading: const Icon(Icons.motion_photos_on_outlined),
+    value: () => Pref.dynamicBadgeType,
+    items: DynamicBadgeMode.values,
+    onSelected: _setDynBadge,
+  ),
+  PopupModel(
+    title: '消息未读标记',
+    leading: const Icon(MdiIcons.bellBadgeOutline),
+    value: () => Pref.msgBadgeMode,
+    items: DynamicBadgeMode.values,
+    onSelected: _setMsgBadge,
+  ),
   NormalModel(
-    leading: const Icon(Icons.opacity_outlined),
-    title: '气泡提示不透明度',
-    subtitle: '自定义气泡提示(Toast)不透明度',
-    getTrailing: (theme) => Text(
-      CustomToast.toastOpacity.toStringAsFixed(1),
-      style: theme.textTheme.titleSmall,
-    ),
-    onTap: _showToastDialog,
+    onTap: _showMsgUnReadDialog,
+    title: '消息未读类型',
+    leading: const Icon(MdiIcons.bellCogOutline),
+    getSubtitle: () =>
+        '当前消息类型：${Pref.msgUnReadTypeV2.map((item) => item.title).join('、')}',
+  ),
+  PopupModel(
+    title: '顶/底栏收起类型',
+    leading: const Icon(MdiIcons.arrowExpandVertical),
+    value: () => Pref.barHideType,
+    items: BarHideType.values,
+    onSelected: (value, setState) {
+      GStorage.setting
+          .put(SettingBoxKey.barHideType, value.index)
+          .whenComplete(setState);
+      SmartDialog.showToast('重启生效');
+    },
+  ),
+  NormalModel(
+    title: '用户页默认展示TAB',
+    leading: const Icon(Icons.tab),
+    getSubtitle: () => '当前优先展示「${Pref.memberTab.title}」',
+    onTap: _showMemberTabDialog,
+  ),
+  SwitchModel(
+    title: '显示UP主页小店TAB',
+    leading: const Icon(Icons.shop_outlined),
+    setKey: SettingBoxKey.showMemberShop,
+    defaultVal: false,
+    onChanged: (value) => MemberTabType.showMemberShop = value,
+  ),
+  SwitchModel(
+    title: '首页顶栏收起',
+    subtitle: '首页列表滑动时，收起顶栏',
+    leading: const Icon(Icons.vertical_align_top_outlined),
+    setKey: SettingBoxKey.hideTopBar,
+    defaultVal: PlatformUtils.isMobile,
+    needReboot: true,
+  ),
+  const SwitchModel(
+    title: '首页底栏收起',
+    subtitle: '首页列表滑动时，收起底栏',
+    leading: Icon(Icons.vertical_align_bottom_outlined),
+    setKey: SettingBoxKey.hideBottomBar,
+    defaultVal: false,
+    needReboot: true,
   ),
   NormalModel(
     onTap: (context, setState) => _showQualityDialog(
@@ -248,26 +382,64 @@ List<SettingsModel> get styleSettings => [
       ),
     ),
   ),
-  SwitchModel(
-    title: '显示粉丝勋章',
-    leading: const Icon(MdiIcons.medalOutline),
-    setKey: SettingBoxKey.showMedal,
-    defaultVal: true,
-    onChanged: (value) => GlobalData().showMedal = value,
+  NormalModel(
+    leading: const Icon(Icons.opacity_outlined),
+    title: '气泡提示不透明度',
+    subtitle: '自定义气泡提示(Toast)不透明度',
+    getTrailing: (theme) => Text(
+      CustomToast.toastOpacity.toStringAsFixed(1),
+      style: theme.textTheme.titleSmall,
+    ),
+    onTap: _showToastDialog,
+  ),
+  PopupModel(
+    leading: const Icon(Icons.flashlight_on_outlined),
+    title: '主题模式',
+    value: () => Pref.themeType,
+    items: ThemeType.values,
+    onSelected: _setThemeType,
   ),
   SwitchModel(
-    title: '展示头像/评论/动态装饰',
-    leading: const Icon(MdiIcons.stickerCircleOutline),
-    setKey: SettingBoxKey.showDecorate,
-    defaultVal: true,
-    onChanged: (value) => PendantAvatar.showDecorate = value,
-  ),
-  SwitchModel(
-    title: '点击表情显示 Tooltip',
-    leading: const Icon(Icons.emoji_emotions_outlined),
-    setKey: SettingBoxKey.enableEmoteTooltip,
+    leading: const Icon(Icons.invert_colors),
+    title: '纯黑主题',
+    setKey: SettingBoxKey.isPureBlackTheme,
     defaultVal: false,
-    onChanged: (value) => enableEmoteTooltip = value,
+    onChanged: (value) {
+      if (ThemeUtils.isDarkMode || Pref.darkVideoPage) {
+        Get.updateMyAppTheme();
+      }
+    },
+  ),
+  NormalModel(
+    onTap: (context, setState) => Get.toNamed('/colorSetting'),
+    leading: const Icon(Icons.color_lens_outlined),
+    title: '应用主题',
+    getSubtitle: () => '当前主题：${Pref.dynamicColor ? '动态取色' : '指定颜色'}',
+    getTrailing: _themeTrailing,
+  ),
+  NormalModel(
+    onTap: _showMineTabsDialog,
+    title: '我的页卡片',
+    leading: const Icon(Icons.person_outline),
+    getSubtitle: () =>
+        '当前显示：${Pref.mineTabs.map((item) => item.label).join('、')}',
+  ),
+  PopupModel(
+    leading: const Icon(Icons.home_outlined),
+    title: '默认启动页',
+    value: () => Pref.defaultHomePage,
+    items: NavigationBarType.values,
+    onSelected: (value, setState) {
+      GStorage.setting
+          .put(SettingBoxKey.defaultHomePage, value.index)
+          .whenComplete(setState);
+      SmartDialog.showToast('重启生效');
+    },
+  ),
+  const NormalModel(
+    title: '滑动动画弹簧参数',
+    leading: Icon(Icons.chrome_reader_mode_outlined),
+    onTap: _showSpringDialog,
   ),
   NormalModel(
     onTap: (context, setState) => Get.toNamed(
@@ -291,7 +463,7 @@ List<SettingsModel> get styleSettings => [
         'title': 'Navbar',
       },
     ),
-    title: '底部导航栏编辑',
+    title: 'Navbar编辑',
     subtitle: '删除或调换Navbar',
     leading: const Icon(Icons.toc_outlined),
   ),
@@ -311,56 +483,6 @@ List<SettingsModel> get styleSettings => [
     leading: const Icon(Icons.manage_search_outlined),
   ),
   SwitchModel(
-    title: '首页顶栏收起',
-    subtitle: '首页列表滑动时，收起顶栏',
-    leading: const Icon(Icons.vertical_align_top_outlined),
-    setKey: SettingBoxKey.hideTopBar,
-    defaultVal: PlatformUtils.isMobile,
-    needReboot: true,
-  ),
-  const SwitchModel(
-    title: '首页底栏收起',
-    subtitle: '首页列表滑动时，收起底栏',
-    leading: Icon(Icons.vertical_align_bottom_outlined),
-    setKey: SettingBoxKey.hideBottomBar,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  PopupModel(
-    title: '顶/底栏收起类型',
-    leading: const Icon(MdiIcons.arrowExpandVertical),
-    value: () => Pref.barHideType,
-    items: BarHideType.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.barHideType, value.index)
-          .whenComplete(setState);
-      SmartDialog.showToast('重启生效');
-    },
-  ),
-  SwitchModel(
-    title: 'MD3样式底栏',
-    subtitle: 'Material You设计规范底栏，关闭可变窄',
-    leading: const Icon(Icons.design_services_outlined),
-    setKey: SettingBoxKey.enableMYBar,
-    defaultVal: false,
-    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
-  ),
-  SwitchModel(
-    title: '悬浮底栏',
-    leading: const Icon(MdiIcons.soundbar),
-    setKey: SettingBoxKey.floatingNavBar,
-    defaultVal: false,
-    onChanged: (_) => Get.find<MainController>().refreshLayoutSettings(),
-  ),
-  const SwitchModel(
-    title: '简介标题加粗',
-    subtitle: '控制视频简介中的标题字重',
-    leading: Icon(Icons.format_bold),
-    setKey: SettingBoxKey.boldIntroTitle,
-    defaultVal: true,
-  ),
-  SwitchModel(
     title: '返回时直接退出',
     subtitle: '开启后在主页任意tab按返回键都直接退出，关闭则先回到Navbar的第一个tab',
     leading: const Icon(Icons.exit_to_app_outlined),
@@ -368,71 +490,12 @@ List<SettingsModel> get styleSettings => [
     defaultVal: false,
     onChanged: (value) => Get.find<MainController>().directExitOnBack = value,
   ),
-  PopupModel(
-    leading: const Icon(Icons.home_outlined),
-    title: '默认启动页',
-    value: () => Pref.defaultHomePage,
-    items: NavigationBarType.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.defaultHomePage, value.index)
-          .whenComplete(setState);
-      SmartDialog.showToast('重启生效');
-    },
-  ),
-  PopupModel(
-    title: '动态未读标记',
-    leading: const Icon(Icons.motion_photos_on_outlined),
-    value: () => Pref.dynamicBadgeType,
-    items: DynamicBadgeMode.values,
-    onSelected: _setDynBadge,
-  ),
-  PopupModel(
-    title: '消息未读标记',
-    leading: const Icon(MdiIcons.bellBadgeOutline),
-    value: () => Pref.msgBadgeMode,
-    items: DynamicBadgeMode.values,
-    onSelected: _setMsgBadge,
-  ),
-  NormalModel(
-    onTap: _showMsgUnReadDialog,
-    title: '消息未读类型',
-    leading: const Icon(MdiIcons.bellCogOutline),
-    getSubtitle: () =>
-        '当前消息类型：${Pref.msgUnReadTypeV2.map((item) => item.title).join('、')}',
-  ),
-  NormalModel(
-    title: 'UP主主页默认标签',
-    leading: const Icon(Icons.tab),
-    getSubtitle: () => '当前优先展示「${Pref.memberTab.title}」',
-    onTap: _showMemberTabDialog,
-  ),
-  SwitchModel(
-    title: '显示UP主小店标签',
-    leading: const Icon(Icons.shop_outlined),
-    setKey: SettingBoxKey.showMemberShop,
-    defaultVal: false,
-    onChanged: (value) => MemberTabType.showMemberShop = value,
-  ),
-  NormalModel(
-    onTap: _showMineTabsDialog,
-    title: '我的页卡片',
-    leading: const Icon(Icons.person_outline),
-    getSubtitle: () =>
-        '当前显示：${Pref.mineTabs.map((item) => item.label).join('、')}',
-  ),
-  const SwitchModel(
-    title: '播放页移除安全边距',
-    leading: Icon(Icons.fit_screen_outlined),
-    setKey: SettingBoxKey.removeSafeArea,
-    defaultVal: false,
-  ),
-  const SwitchModel(
-    title: '视频播放页使用深色主题',
-    leading: Icon(Icons.dark_mode_outlined),
-    setKey: SettingBoxKey.darkVideoPage,
-    defaultVal: false,
-  ),
+  if (Platform.isAndroid)
+    NormalModel(
+      onTap: (context, setState) => Get.toNamed('/displayModeSetting'),
+      title: '屏幕帧率',
+      leading: const Icon(Icons.autofps_select_outlined),
+    ),
 ];
 
 void _showQualityDialog({
@@ -612,6 +675,148 @@ void _showUiScaleDialog(
                 ScaledWidgetsFlutterBinding.instance.scaleFactor = uiScale;
               },
             );
+          },
+          child: const Text('确定'),
+        ),
+      ],
+    ),
+  );
+}
+
+void _showSpringDialog(BuildContext context, _) {
+  final List<String> springDescription = Pref.springDescription
+      .map((i) => i.toString())
+      .toList(growable: false);
+  bool physicalMode = true;
+
+  void physical2Duration() {
+    final mass = double.parse(springDescription[0]);
+    final stiffness = double.parse(springDescription[1]);
+    final damping = double.parse(springDescription[2]);
+
+    final duration = math.sqrt(4 * math.pi * math.pi * mass / stiffness);
+    final dampingRatio = damping / (2.0 * math.sqrt(mass * stiffness));
+    final bounce = dampingRatio < 1.0
+        ? 1.0 - dampingRatio
+        : 1.0 / dampingRatio - 1;
+
+    springDescription[0] = duration.toString();
+    springDescription[1] = bounce.toString();
+  }
+
+  /// from [SpringDescription.withDurationAndBounce] but with higher precision
+  void duration2Physical() {
+    final duration = double.parse(springDescription[0]);
+    final bounce = double.parse(springDescription[1]).clamp(-1.0, 1.0);
+
+    final stiffness = 4 * math.pi * math.pi / math.pow(duration, 2);
+    final dampingRatio = bounce > 0 ? 1.0 - bounce : 1.0 / (bounce + 1);
+    final damping = 2 * math.sqrt(stiffness) * dampingRatio;
+
+    springDescription[0] = '1';
+    springDescription[1] = stiffness.toString();
+    springDescription[2] = damping.toString();
+  }
+
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      title: Row(
+        mainAxisAlignment: .spaceBetween,
+        children: [
+          const Text('弹簧参数'),
+          TextButton(
+            style: TextButton.styleFrom(
+              visualDensity: .compact,
+              tapTargetSize: .shrinkWrap,
+            ),
+            onPressed: () {
+              try {
+                if (physicalMode) {
+                  physical2Duration();
+                } else {
+                  duration2Physical();
+                }
+                physicalMode = !physicalMode;
+                (context as Element).markNeedsBuild();
+              } catch (e) {
+                SmartDialog.showToast(e.toString());
+              }
+            },
+            child: Text(physicalMode ? '滑动时间' : '物理参数'),
+          ),
+        ],
+      ),
+      content: Column(
+        key: ValueKey(physicalMode),
+        mainAxisSize: .min,
+        children: List.generate(
+          physicalMode ? 3 : 2,
+          (index) => TextFormField(
+            autofocus: index == 0,
+            initialValue: springDescription[index],
+            keyboardType: .numberWithOptions(
+              signed: !physicalMode && index == 1,
+              decimal: true,
+            ),
+            onChanged: (value) => springDescription[index] = value,
+            inputFormatters: [
+              !physicalMode && index == 1
+                  ? FilteringTextInputFormatter.allow(RegExp(r'[-\d\.]+'))
+                  : FilteringTextInputFormatter.allow(RegExp(r'[\d\.]+')),
+            ],
+            decoration: InputDecoration(
+              labelText: (physicalMode
+                  ? const ['mass', 'stiffness', 'damping']
+                  : const ['duration', 'bounce'])[index],
+              suffixText: !physicalMode && index == 0 ? 's' : null,
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            Get.back();
+            GStorage.setting
+                .delete(SettingBoxKey.springDescription)
+                .whenComplete(() {
+                  final spring = Pref.springDescription;
+                  kSpringDescription = SpringDescription(
+                    mass: spring[0],
+                    stiffness: spring[1],
+                    damping: spring[2],
+                  );
+                  SmartDialog.showToast('重置成功');
+                });
+          },
+          child: const Text('重置'),
+        ),
+        TextButton(
+          onPressed: Get.back,
+          child: Text(
+            '取消',
+            style: TextStyle(color: ColorScheme.of(context).outline),
+          ),
+        ),
+        TextButton(
+          onPressed: () {
+            try {
+              if (!physicalMode) {
+                duration2Physical();
+              }
+              final res = springDescription.map(double.parse).toList();
+              Get.back();
+              GStorage.setting.put(SettingBoxKey.springDescription, res);
+              kSpringDescription = SpringDescription(
+                mass: res[0],
+                stiffness: res[1],
+                damping: res[2],
+              );
+              SmartDialog.showToast('设置成功');
+            } catch (e) {
+              SmartDialog.showToast(e.toString());
+            }
           },
           child: const Text('确定'),
         ),
@@ -876,7 +1081,7 @@ Future<void> _showMemberTabDialog(
   final res = await showDialog<MemberTabType>(
     context: context,
     builder: (context) => SelectDialog<MemberTabType>(
-      title: 'UP主主页默认标签',
+      title: '用户页默认展示TAB',
       value: Pref.memberTab,
       values: MemberTabType.values.map((e) => (e, e.title)).toList(),
     ),

@@ -38,37 +38,50 @@ List<SettingsModel> get videoSettings => [
     defaultVal: true,
   ),
   NormalModel(
-    title: '首选解码格式',
-    leading: const Icon(Icons.movie_creation_outlined),
-    getSubtitle: () =>
-        '首选解码格式：${(Pref.preferCodecs.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
-    onTap: _showCodecsDialog,
+    title: 'B站定向流量支持',
+    subtitle: '若套餐含B站定向流量，则会自动使用。可查阅运营商的流量记录确认。',
+    leading: const Icon(Icons.perm_data_setting_outlined),
+    getTrailing: (theme) => IgnorePointer(
+      child: Transform.scale(
+        scale: 0.8,
+        alignment: Alignment.centerRight,
+        child: Switch(
+          value: true,
+          onChanged: (_) {},
+          thumbIcon: WidgetStateProperty.all(
+            const Icon(Icons.lock_outline_rounded),
+          ),
+        ),
+      ),
+    ),
   ),
   NormalModel(
-    title: '蜂窝网络首选解码格式',
-    leading: const Icon(Icons.movie_creation_outlined),
+    title: 'CDN 设置',
+    leading: const Icon(MdiIcons.cloudPlusOutline),
     getSubtitle: () =>
-        '首选解码格式：${(Pref.preferCodecsCellular.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
-    onTap: _showCellularCodecsDialog,
+        '当前使用：${VideoUtils.effectiveCdnDesc()}，部分 CDN 可能失效，如无法播放请尝试切换',
+    onTap: _showCDNDialog,
   ),
-  if (kDebugMode || Platform.isAndroid)
-    NormalModel(
-      title: '音频输出设备',
-      leading: const Icon(Icons.speaker_outlined),
-      getSubtitle: () => '当前：${Pref.audioOutput}',
-      onTap: _showAudioOutputDialog,
-    ),
+  NormalModel(
+    title: '直播 CDN 设置',
+    leading: const Icon(MdiIcons.cloudPlusOutline),
+    getSubtitle: () => '当前使用：${Pref.liveCdnUrl ?? "默认"}',
+    onTap: _showLiveCDNDialog,
+  ),
+  const SwitchModel(
+    title: 'CDN 测速',
+    leading: Icon(Icons.speed),
+    subtitle: '测速通过模拟加载视频实现，注意流量消耗，结果仅供参考',
+    setKey: SettingBoxKey.cdnSpeedTest,
+    defaultVal: true,
+  ),
   SwitchModel(
-    title: '允许与其他应用同时播放',
-    subtitle:
-        '开启后本应用将不请求音频焦点，与其他应用的音频混合播放。'
-        '${Platform.isIOS ? '\n开启后锁屏/通知栏/控制中心/车载不会显示正在播放的歌曲且不支持线控和Siri切歌（测试功能）' : ''}',
-    leading: const Icon(Icons.compare_arrows_outlined),
-    setKey: SettingBoxKey.mixWithOthers,
+    title: '音频不跟随 CDN 设置',
+    subtitle: '直接采用备用 URL，可解决部分视频无声',
+    leading: const Icon(MdiIcons.musicNotePlus),
+    setKey: SettingBoxKey.disableAudioCDN,
     defaultVal: false,
-    onChanged: (value) {
-      audioSessionHandler?.reconfigure();
-    },
+    onChanged: (value) => VideoUtils.disableAudioCDN = value,
   ),
   if (Platform.isAndroid || Platform.isIOS)
     NormalModel(
@@ -137,32 +150,36 @@ List<SettingsModel> get videoSettings => [
     onTap: _showLiveCellularQaDialog,
   ),
   NormalModel(
-    title: 'CDN 设置',
-    leading: const Icon(MdiIcons.cloudPlusOutline),
+    title: '首选解码格式',
+    leading: const Icon(Icons.movie_creation_outlined),
     getSubtitle: () =>
-        '当前使用：${VideoUtils.effectiveCdnDesc()}，部分 CDN 可能失效，如无法播放请尝试切换',
-    onTap: _showCDNDialog,
+        '首选解码格式：${(Pref.preferCodecs.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
+    onTap: _showCodecsDialog,
   ),
   NormalModel(
-    title: '直播 CDN 设置',
-    leading: const Icon(MdiIcons.cloudPlusOutline),
-    getSubtitle: () => '当前使用：${Pref.liveCdnUrl ?? "默认"}',
-    onTap: _showLiveCDNDialog,
+    title: '蜂窝网络首选解码格式',
+    leading: const Icon(Icons.movie_creation_outlined),
+    getSubtitle: () =>
+        '首选解码格式：${(Pref.preferCodecsCellular.map((i) => i.name).join(","))}，请根据设备支持情况与需求调整',
+    onTap: _showCellularCodecsDialog,
   ),
-  const SwitchModel(
-    title: 'CDN 测速',
-    leading: Icon(Icons.speed),
-    subtitle: '测速通过模拟加载视频实现，注意流量消耗，结果仅供参考',
-    setKey: SettingBoxKey.cdnSpeedTest,
-    defaultVal: true,
-  ),
+  if (kDebugMode || Platform.isAndroid)
+    NormalModel(
+      title: '音频输出设备',
+      leading: const Icon(Icons.speaker_outlined),
+      getSubtitle: () => '当前：${Pref.audioOutput}',
+      onTap: _showAudioOutputDialog,
+    ),
   SwitchModel(
-    title: '音频不跟随 CDN 设置',
-    subtitle: '直接采用备用 URL，可解决部分视频无声',
-    leading: const Icon(MdiIcons.musicNotePlus),
-    setKey: SettingBoxKey.disableAudioCDN,
+    title: '允许与其他应用同时播放',
+    subtitle: '开启后本应用将不请求音频焦点，与其他应用的音频混合播放。'
+        '${Platform.isIOS ? '\n开启后锁屏/通知栏/控制中心/车载不会显示正在播放的歌曲且不支持线控和Siri切歌（测试功能）' : ''}',
+    leading: const Icon(Icons.compare_arrows_outlined),
+    setKey: SettingBoxKey.mixWithOthers,
     defaultVal: false,
-    onChanged: (value) => VideoUtils.disableAudioCDN = value,
+    onChanged: (value) {
+      audioSessionHandler?.reconfigure();
+    },
   ),
   NormalModel(
     title: '缓冲大小',
