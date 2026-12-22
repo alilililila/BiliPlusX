@@ -14,8 +14,14 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/common/common_page.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
+import 'package:PiliPlus/pages/fav/view.dart';
+import 'package:PiliPlus/pages/history/view.dart';
+import 'package:PiliPlus/pages/later/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
+import 'package:PiliPlus/pages/main/subpage_nav.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
+import 'package:PiliPlus/pages/my_reply/view.dart';
+import 'package:PiliPlus/pages/subscription/view.dart';
 import 'package:PiliPlus/pages/mine/widgets/fav_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/history_item.dart';
 import 'package:PiliPlus/pages/mine/widgets/later_item.dart';
@@ -173,7 +179,7 @@ class _MediaPageState extends CommonPageState<MinePage>
               padding: padding,
               style: style,
               tooltip: '搜索',
-              onPressed: () => Get.toNamed('/search'),
+              onPressed: _mainController.openSearch,
               icon: const Icon(Icons.search),
             ),
             msgBadge(_mainController),
@@ -184,7 +190,10 @@ class _MediaPageState extends CommonPageState<MinePage>
               padding: padding,
               style: style,
               tooltip: '评论记录',
-              onPressed: () => Get.toNamed('/myReply'),
+              onPressed: () => openMainSubPage(
+                const MyReply(),
+                () => Get.toNamed('/myReply'),
+              ),
               icon: const Icon(Icons.message_outlined),
             ),
           Obx(
@@ -471,8 +480,9 @@ class _MediaPageState extends CommonPageState<MinePage>
         item: element,
         onPop: () => _autoRefresh(controller.favCtr!),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/fav',
+      onPushDetail: () => openMainSubPage(
+        const FavPage(),
+        () => Get.toNamed('/fav'),
       )?.whenComplete(() => _autoRefresh(controller.favCtr!)),
     );
   }
@@ -485,8 +495,9 @@ class _MediaPageState extends CommonPageState<MinePage>
         item: element,
         onPop: () => _autoRefresh(controller.historyCtr!),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/history',
+      onPushDetail: () => openMainSubPage(
+        const HistoryPage(),
+        () => Get.toNamed('/history'),
       )?.whenComplete(() => _autoRefresh(controller.historyCtr!)),
     );
   }
@@ -499,8 +510,9 @@ class _MediaPageState extends CommonPageState<MinePage>
         item: element,
         onPop: () => _autoRefresh(controller.laterCtr!),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/later',
+      onPushDetail: () => openMainSubPage(
+        const LaterPage(),
+        () => Get.toNamed('/later'),
       )?.whenComplete(() => _autoRefresh(controller.laterCtr!)),
     );
   }
@@ -513,8 +525,9 @@ class _MediaPageState extends CommonPageState<MinePage>
         item: element,
         onPop: () => _autoRefresh(controller.subCtr!),
       ),
-      onPushDetail: () => Get.toNamed(
-        '/subscription',
+      onPushDetail: () => openMainSubPage(
+        const SubPage(),
+        () => Get.toNamed('/subscription'),
       )?.whenComplete(() => _autoRefresh(controller.subCtr!)),
     );
   }

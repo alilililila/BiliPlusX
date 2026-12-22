@@ -318,19 +318,28 @@ class MainController extends GetxController
       MainAuxNav.navigator?.popUntil((route) => route.isFirst);
       return;
     }
+    MainAuxNav.closeSubPage();
     MainAuxNav.reset();
     auxPage.value = page;
   }
 
   void closeAuxPage() => auxPage.value = null;
 
+  Future<void>? openSubPage(Widget page) {
+    if (useBottomNav) return null;
+    auxPage.value = null;
+    return MainAuxNav.openSubPage(page);
+  }
+
   void setIndex(int value) {
     feedBack();
 
-    final hadAuxPage = auxPage.value != null;
-    if (hadAuxPage) {
+    final hadOverlay =
+        auxPage.value != null || MainAuxNav.subPage.value != null;
+    if (auxPage.value != null) {
       auxPage.value = null;
     }
+    MainAuxNav.closeSubPage();
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
@@ -346,7 +355,7 @@ class MainController extends GetxController
       } else if (currentNav == NavigationBarType.dynamics) {
         setDynCount();
       }
-    } else if (hadAuxPage) {
+    } else if (hadOverlay) {
       return;
     } else {
       int now = DateTime.now().millisecondsSinceEpoch;

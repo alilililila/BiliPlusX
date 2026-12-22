@@ -520,6 +520,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       /// 播放暂停
       BottomControlType.playOrPause => PlayOrPauseButton(
         plPlayerController: plPlayerController,
+        width: widgetWidth,
+        height: 30,
       ),
 
       /// 上一集
@@ -557,13 +559,16 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 时间进度
-      BottomControlType.time => Obx(
-        () => _VideoTime(
-          position: DurationUtils.formatDuration(
-            plPlayerController.position.value,
-          ),
-          duration: DurationUtils.formatDuration(
-            plPlayerController.duration.value,
+      BottomControlType.time => Padding(
+        padding: const EdgeInsets.only(left: 8),
+        child: Obx(
+          () => _VideoTime(
+            position: DurationUtils.formatDuration(
+              plPlayerController.position.value,
+            ),
+            duration: DurationUtils.formatDuration(
+              plPlayerController.duration.value,
+            ),
           ),
         ),
       ),

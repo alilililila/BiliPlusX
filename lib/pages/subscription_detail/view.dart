@@ -15,7 +15,11 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SubDetailPage extends StatefulWidget {
-  const SubDetailPage({super.key});
+  const SubDetailPage({super.key, this.id, this.heroTag, this.subInfo});
+
+  final int? id;
+  final String? heroTag;
+  final SubItemModel? subInfo;
 
   @override
   State<SubDetailPage> createState() => _SubDetailPageState();
@@ -46,9 +50,14 @@ class _SubDetailPageState extends State<SubDetailPage>
   @override
   void initState() {
     super.initState();
+    final id = widget.id ?? int.parse(Get.parameters['id']!);
     controller = Get.put(
-      SubDetailController(),
-      tag: Utils.makeHeroTag(Get.parameters['id']),
+      SubDetailController(
+        initialId: id,
+        initialHeroTag: widget.heroTag,
+        initialSubInfo: widget.subInfo,
+      ),
+      tag: Utils.makeHeroTag(id),
     );
   }
 

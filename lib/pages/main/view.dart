@@ -146,6 +146,10 @@ class _MainAppState extends PopScopeState<MainApp>
       _mainController.closeAuxPage();
       return;
     }
+    if (MainAuxNav.subPage.value != null) {
+      MainAuxNav.closeSubPage();
+      return;
+    }
     if (_mainController.directExitOnBack) {
       _onBack();
     } else {
@@ -332,21 +336,38 @@ class _MainAppState extends PopScopeState<MainApp>
     final tabView = child;
     child = Obx(() {
       final auxPage = _mainController.auxPage.value;
+      final subPage = MainAuxNav.subPage.value;
+      final hasOverlay = auxPage != null || subPage != null;
       return Stack(
         fit: .expand,
         children: [
-          IgnorePointer(ignoring: auxPage != null, child: tabView),
-          if (auxPage != null)
+          IgnorePointer(ignoring: hasOverlay, child: tabView),
+          if (hasOverlay)
             MediaQuery.removePadding(
               context: context,
               removeTop: true,
               child: Navigator(
                 key: MainAuxNav.key,
-                onGenerateRoute: (_) => MaterialPageRoute<void>(
-                  builder: (_) => auxPage == MainAuxPage.search
-                      ? SearchPage(onBack: _mainController.closeAuxPage)
-                      : WhisperPage(onBack: _mainController.closeAuxPage),
-                ),
+                observers: [MainAuxNav.observer],
+                onGenerateInitialRoutes: (_, _) => [
+                  if (subPage != null)
+                    PageRouteBuilder<void>(
+                      settings: const RouteSettings(
+                        name: MainAuxNav.baseRouteName,
+                      ),
+                      opaque: false,
+                      transitionDuration: Duration.zero,
+                      reverseTransitionDuration: Duration.zero,
+                      pageBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
+                  MaterialPageRoute<void>(
+                    builder: (_) => auxPage != null
+                        ? (auxPage == MainAuxPage.search
+                              ? SearchPage(onBack: _mainController.closeAuxPage)
+                              : WhisperPage(onBack: _mainController.closeAuxPage))
+                        : subPage!,
+                  ),
+                ],
               ),
             ),
         ],

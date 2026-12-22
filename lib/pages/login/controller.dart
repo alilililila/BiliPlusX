@@ -11,6 +11,7 @@ import 'package:PiliPlus/models/common/account_type.dart';
 import 'package:PiliPlus/models/login/captcha_config.dart';
 import 'package:PiliPlus/models/login/model.dart';
 import 'package:PiliPlus/pages/login/geetest/geetest_webview_dialog.dart';
+import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -99,7 +100,7 @@ class LoginPageController extends GetxController
               value['data'],
               value['data']['cookie_info']['cookies'],
             );
-            Get.back();
+            closeLoginPage();
           } else if (value['code'] == 86038) {
             t.cancel();
             qrCodeLeftTime.value = 0;
@@ -226,7 +227,7 @@ class LoginPageController extends GetxController
       );
       if (result.data['code'] == 0) {
         try {
-          await LoginAccount(
+          final account = LoginAccount(
             BiliCookieJar.fromJson(
               Map.fromEntries(
                 cookieTextController.text.split(';').map((item) {
@@ -237,10 +238,17 @@ class LoginPageController extends GetxController
             ),
             null,
             null,
-          ).onChange();
-          if (!Accounts.main.isLogin) await switchAccountDialog(Get.context!);
+          );
+          await account.onChange();
+          for (int i = 0; i < AccountType.values.length; i++) {
+            if (i != AccountType.main.index &&
+                Accounts.accountMode[i].mid == account.mid) {
+              Accounts.accountMode[i] = account;
+            }
+          }
+          await Accounts.set(AccountType.main, account);
           SmartDialog.showToast('登录成功');
-          Get.back();
+          closeLoginPage();
         } catch (e) {
           SmartDialog.showToast("登录失败: $e");
         }
@@ -456,7 +464,7 @@ class LoginPageController extends GetxController
                     data['token_info'],
                     data['cookie_info']['cookies'],
                   );
-                  Get.back();
+                  closeLoginPage();
                 },
                 child: const Text("确认"),
               ),
@@ -475,7 +483,7 @@ class LoginPageController extends GetxController
       SmartDialog.showToast('正在保存身份信息');
       TextInput.finishAutofillContext();
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
-      Get.back();
+      closeLoginPage();
     } else {
       // handle login result
       switch (res['code']) {
@@ -536,7 +544,7 @@ class LoginPageController extends GetxController
       SmartDialog.showToast('登录成功');
       final data = res['data'];
       await setAccount(data['token_info'], data['cookie_info']['cookies']);
-      Get.back();
+      closeLoginPage();
     } else {
       SmartDialog.showToast(res['msg']);
     }
@@ -680,15 +688,21 @@ class LoginPageController extends GetxController
     );
     await Future.wait([?account.onChange(), AnonymousAccount().delete()]);
     for (int i = 0; i < AccountType.values.length; i++) {
-      if (Accounts.accountMode[i].mid == account.mid) {
+      if (i != AccountType.main.index &&
+          Accounts.accountMode[i].mid == account.mid) {
         Accounts.accountMode[i] = account;
       }
     }
-    if (Accounts.main.isLogin) {
-      SmartDialog.showToast('登录成功');
+    await Accounts.set(AccountType.main, account);
+    SmartDialog.showToast('登录成功');
+  }
+
+  void closeLoginPage() {
+    final nav = MainAuxNav.navigator;
+    if (nav != null && nav.canPop()) {
+      nav.pop();
     } else {
-      SmartDialog.showToast('登录成功, 请先设置账号模式');
-      await switchAccountDialog(Get.context!);
+      Get.back();
     }
   }
 
