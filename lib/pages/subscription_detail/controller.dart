@@ -10,16 +10,6 @@ import 'package:get/get.dart';
 class SubDetailController
     extends CommonListController<SubDetailData, SubDetailItemModel>
     with PageOrderMixin {
-  SubDetailController({
-    this.initialId,
-    this.initialHeroTag,
-    this.initialSubInfo,
-  });
-
-  final int? initialId;
-  final String? initialHeroTag;
-  final SubItemModel? initialSubInfo;
-
   late int id;
   String? heroTag;
   SubItemModel? subInfo;
@@ -34,10 +24,10 @@ class SubDetailController
   @override
   void onInit() {
     super.onInit();
-    final args = Get.arguments as Map?;
-    id = initialId ?? args?['id'];
-    subInfo = initialSubInfo ?? args?['subInfo'];
-    heroTag = initialHeroTag ?? args?['heroTag'];
+    final args = Get.arguments;
+    id = args['id'];
+    subInfo = args['subInfo'];
+    heroTag = args['heroTag'];
 
     if (count != 0) {
       updatePageOrderOnly(true);

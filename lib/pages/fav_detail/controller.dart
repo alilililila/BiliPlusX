@@ -79,11 +79,6 @@ mixin BaseFavController
 class FavDetailController
     extends MultiSelectController<FavDetailData, FavDetailItemModel>
     with BaseFavController, PageOrderMixin {
-  FavDetailController({this.initialMediaId, this.initialHeroTag});
-
-  final int? initialMediaId;
-  final String? initialHeroTag;
-
   @override
   late int mediaId;
   late String heroTag;
@@ -117,8 +112,8 @@ class FavDetailController
   void onInit() {
     super.onInit();
 
-    mediaId = initialMediaId ?? int.parse(Get.parameters['mediaId']!);
-    heroTag = initialHeroTag ?? Get.parameters['heroTag']!;
+    mediaId = int.parse(Get.parameters['mediaId']!);
+    heroTag = Get.parameters['heroTag']!;
 
     queryData();
   }

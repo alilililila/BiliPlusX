@@ -8,8 +8,6 @@ import 'package:PiliPlus/common/widgets/stat/stat.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart'
     show pushVideoH;
 import 'package:PiliPlus/models/search/result.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
-import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/utils/bili_utils.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
@@ -44,11 +42,7 @@ class SearchAllUserItem extends StatelessWidget {
         crossAxisAlignment: .start,
         children: [
           InkWell(
-            onTap: () {
-              if (!MainAuxNav.push(MemberPage(mid: item.mid))) {
-                Get.toNamed('/member?mid=${item.mid}');
-              }
-            },
+            onTap: () => Get.toNamed('/member?mid=${item.mid}'),
             child: Padding(
               padding: const .symmetric(horizontal: 12, vertical: 5),
               child: Row(

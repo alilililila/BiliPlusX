@@ -52,9 +52,7 @@ import 'package:material_design_icons_flutter/material_design_icons_flutter.dart
 import 'package:material_ui/material_ui.dart';
 
 class MemberPage extends StatefulWidget {
-  const MemberPage({super.key, this.mid});
-
-  final int? mid;
+  const MemberPage({super.key});
 
   @override
   State<MemberPage> createState() => _MemberPageState();
@@ -71,7 +69,7 @@ class _MemberPageState extends State<MemberPage> {
   @override
   void initState() {
     super.initState();
-    _mid = widget.mid ?? int.tryParse(Get.parameters['mid'] ?? '') ?? -1;
+    _mid = int.tryParse(Get.parameters['mid']!) ?? -1;
     _heroTag = Utils.makeHeroTag(_mid);
     _userController = Get.put(
       MemberController(mid: _mid),
@@ -209,7 +207,7 @@ class _MemberPageState extends State<MemberPage> {
     SpaceData response,
   ) {
     final width = MediaQuery.widthOf(context);
-    final sidebarWidth = math.min(340.0, math.max(280.0, width * 0.3));
+    final sidebarWidth = math.min(310.0, math.max(250.0, width * 0.28));
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,

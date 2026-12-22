@@ -24,11 +24,11 @@ const double kHeaderHeight = 180.0;
 
 const double kAvatarSize = 80.0;
 const double _kAvatarLeftPadding = 20.0;
-const double _kAvatarTopPadding = 120.0;
+const double _kAvatarTopPadding = 160.0;
 const double _kAvatarEffectiveHeight =
     kAvatarSize - (kHeaderHeight - _kAvatarTopPadding);
 
-const double _kActionsTopPadding = 145.0;
+const double _kActionsTopPadding = 185.0;
 const double _kActionsLeftPadding = 160.0;
 const double _kActionsRightPadding = 15.0;
 

@@ -525,7 +525,7 @@ class _LoginPageState extends State<LoginPage> {
         leading: IconButton(
           tooltip: '关闭',
           icon: const Icon(Icons.close_outlined),
-          onPressed: _loginPageCtr.closeLoginPage,
+          onPressed: Get.back,
         ),
         title: Row(
           children: [

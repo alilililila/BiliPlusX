@@ -15,12 +15,10 @@ class FansPage extends StatefulWidget {
     super.key,
     this.showName = true,
     this.onSelect,
-    this.arguments,
   });
 
   final bool showName;
   final ValueChanged<UserModel>? onSelect;
-  final Map<String, dynamic>? arguments;
 
   @override
   State<FansPage> createState() => _FansPageState();
@@ -48,10 +46,8 @@ class _FansPageState extends FollowTypePageState<FansPage> {
   void initState() {
     super.initState();
     controller = Get.put(
-      FansController(widget.showName, arguments: widget.arguments),
-      tag:
-          (widget.arguments ?? Get.arguments)?['mid']?.toString() ??
-          Utils.generateRandomString(8),
+      FansController(widget.showName),
+      tag: Get.arguments?['mid']?.toString() ?? Utils.generateRandomString(8),
     );
   }
 

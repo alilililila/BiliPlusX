@@ -21,9 +21,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FollowPage extends StatefulWidget {
-  const FollowPage({super.key, this.arguments});
-
-  final Map<String, dynamic>? arguments;
+  const FollowPage({super.key});
 
   @override
   State<FollowPage> createState() => _FollowPageState();
@@ -48,10 +46,7 @@ class _FollowPageState extends State<FollowPage>
   @override
   void initState() {
     super.initState();
-    _followController = Get.put(
-      FollowController(_tag, arguments: widget.arguments),
-      tag: _tag,
-    );
+    _followController = Get.put(FollowController(_tag), tag: _tag);
   }
 
   @override

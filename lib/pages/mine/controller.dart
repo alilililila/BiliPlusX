@@ -17,15 +17,6 @@ import 'package:PiliPlus/models_new/later/list.dart';
 import 'package:PiliPlus/models_new/sub/sub/data.dart';
 import 'package:PiliPlus/models_new/sub/sub/list.dart';
 import 'package:PiliPlus/pages/common/common_list_controller.dart';
-import 'package:PiliPlus/pages/download/download/view.dart';
-import 'package:PiliPlus/pages/fan/view.dart';
-import 'package:PiliPlus/pages/follow/view.dart';
-import 'package:PiliPlus/pages/history/view.dart';
-import 'package:PiliPlus/pages/later/view.dart';
-import 'package:PiliPlus/pages/login/view.dart';
-import 'package:PiliPlus/pages/main/subpage_nav.dart';
-import 'package:PiliPlus/pages/member_dynamics/view.dart';
-import 'package:PiliPlus/pages/subscription/view.dart';
 import 'package:PiliPlus/services/account_service.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
@@ -60,20 +51,14 @@ class MineController extends GetxController with AccountMixin {
     (
       icon: CustomIcons.folderDownloadOutline,
       title: '离线缓存',
-      onTap: () => openMainSubPage(
-        const DownloadPage(),
-        () => Get.toNamed('/download'),
-      ),
+      onTap: () => Get.toNamed('/download'),
     ),
     (
       icon: CustomIcons.history,
       title: '观看记录',
       onTap: () {
         if (isLogin) {
-          openMainSubPage(
-            const HistoryPage(),
-            () => Get.toNamed('/history'),
-          );
+          Get.toNamed('/history');
         }
       },
     ),
@@ -82,10 +67,7 @@ class MineController extends GetxController with AccountMixin {
       title: '我的订阅',
       onTap: () {
         if (isLogin) {
-          openMainSubPage(
-            const SubPage(),
-            () => Get.toNamed('/subscription'),
-          );
+          Get.toNamed('/subscription');
         }
       },
     ),
@@ -94,10 +76,7 @@ class MineController extends GetxController with AccountMixin {
       title: '稍后再看',
       onTap: () {
         if (isLogin) {
-          openMainSubPage(
-            const LaterPage(),
-            () => Get.toNamed('/later'),
-          );
+          Get.toNamed('/later');
         }
       },
     ),
@@ -306,27 +285,14 @@ class MineController extends GetxController with AccountMixin {
 
   void push(String name) {
     late final mid = userInfo.value.mid;
-    if (!isLogin || mid == null) return;
-    final Widget? page = switch (name) {
-      'memberDynamics' => MemberDynamicsPage(mid: mid),
-      'follow' => FollowPage(arguments: {'mid': mid}),
-      'fan' => FansPage(arguments: {'mid': mid}),
-      _ => null,
-    };
-    Future<dynamic>? fallback() => Get.toNamed('/$name?mid=$mid');
-    if (page != null) {
-      openMainSubPage(page, fallback);
-    } else {
-      fallback();
+    if (isLogin && mid != null) {
+      Get.toNamed('/$name?mid=$mid');
     }
   }
 
   void onLogin([bool longPress = false]) {
     if (!accountService.isLogin.value || longPress) {
-      openMainSubPage(
-        const LoginPage(),
-        () => Get.toNamed('/loginPage'),
-      );
+      Get.toNamed('/loginPage');
     } else {
       Get.toNamed('/member?mid=${userInfo.value.mid}');
     }

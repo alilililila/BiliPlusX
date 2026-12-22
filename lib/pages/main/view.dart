@@ -8,7 +8,6 @@ import 'package:PiliPlus/common/widgets/main_layout.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/main/widgets/tablet_rail_nav.dart';
 import 'package:PiliPlus/pages/search/view.dart';
@@ -137,17 +136,8 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
-    final auxNav = MainAuxNav.navigator;
-    if (auxNav != null && auxNav.canPop()) {
-      auxNav.pop();
-      return;
-    }
     if (_mainController.auxPage.value != null) {
       _mainController.closeAuxPage();
-      return;
-    }
-    if (MainAuxNav.subPage.value != null) {
-      MainAuxNav.closeSubPage();
       return;
     }
     if (_mainController.directExitOnBack) {
@@ -336,40 +326,14 @@ class _MainAppState extends PopScopeState<MainApp>
     final tabView = child;
     child = Obx(() {
       final auxPage = _mainController.auxPage.value;
-      final subPage = MainAuxNav.subPage.value;
-      final hasOverlay = auxPage != null || subPage != null;
       return Stack(
         fit: .expand,
         children: [
-          IgnorePointer(ignoring: hasOverlay, child: tabView),
-          if (hasOverlay)
-            MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: Navigator(
-                key: MainAuxNav.key,
-                observers: [MainAuxNav.observer],
-                onGenerateInitialRoutes: (_, _) => [
-                  if (subPage != null)
-                    PageRouteBuilder<void>(
-                      settings: const RouteSettings(
-                        name: MainAuxNav.baseRouteName,
-                      ),
-                      opaque: false,
-                      transitionDuration: Duration.zero,
-                      reverseTransitionDuration: Duration.zero,
-                      pageBuilder: (_, _, _) => const SizedBox.shrink(),
-                    ),
-                  MaterialPageRoute<void>(
-                    builder: (_) => auxPage != null
-                        ? (auxPage == MainAuxPage.search
-                              ? SearchPage(onBack: _mainController.closeAuxPage)
-                              : WhisperPage(onBack: _mainController.closeAuxPage))
-                        : subPage!,
-                  ),
-                ],
-              ),
-            ),
+          IgnorePointer(ignoring: auxPage != null, child: tabView),
+          if (auxPage == MainAuxPage.search)
+            SearchPage(onBack: _mainController.closeAuxPage)
+          else if (auxPage == MainAuxPage.whisper)
+            WhisperPage(onBack: _mainController.closeAuxPage),
         ],
       );
     });

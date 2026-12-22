@@ -11,10 +11,6 @@ import 'package:PiliPlus/grpc/bilibili/app/im/v1.pb.dart'
 import 'package:PiliPlus/grpc/im.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/msg.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
-import 'package:PiliPlus/pages/member/view.dart';
-import 'package:PiliPlus/pages/msg_feed_top/sys_msg/view.dart';
-import 'package:PiliPlus/pages/whisper_detail/view.dart';
 import 'package:PiliPlus/pages/whisper_secondary/view.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
@@ -191,17 +187,17 @@ class WhisperSessionItem extends StatelessWidget {
           }
         }
         if (item.id.privateId.hasTalkerUid()) {
-          final Map<String, dynamic> args = {
-            'talkerId': item.id.privateId.talkerUid.toInt(),
-            'name': item.sessionInfo.sessionName,
-            'face': avatar,
-            if (item.sessionInfo.avatar.hasMid())
-              'mid': item.sessionInfo.avatar.mid.toInt(),
-            'isLive': item.sessionInfo.isLive,
-          };
-          if (!MainAuxNav.push(WhisperDetailPage(arguments: args))) {
-            Get.toNamed('/whisperDetail', arguments: args);
-          }
+          Get.toNamed(
+            '/whisperDetail',
+            arguments: {
+              'talkerId': item.id.privateId.talkerUid.toInt(),
+              'name': item.sessionInfo.sessionName,
+              'face': avatar,
+              if (item.sessionInfo.avatar.hasMid())
+                'mid': item.sessionInfo.avatar.mid.toInt(),
+              'isLive': item.sessionInfo.isLive,
+            },
+          );
           return;
         }
 
@@ -219,13 +215,12 @@ class WhisperSessionItem extends StatelessWidget {
             _ => null,
           };
           if (sessionPageType != null) {
-            final page = WhisperSecPage(
-              name: item.sessionInfo.sessionName,
-              sessionPageType: sessionPageType,
+            Get.to(
+              WhisperSecPage(
+                name: item.sessionInfo.sessionName,
+                sessionPageType: sessionPageType,
+              ),
             );
-            if (!MainAuxNav.push(page)) {
-              Get.to(page);
-            }
           } else {
             SmartDialog.showToast(item.id.foldId.type.name);
           }
@@ -235,9 +230,7 @@ class WhisperSessionItem extends StatelessWidget {
         if (item.id.hasSystemId()) {
           switch (item.id.systemId.type) {
             case .SESSION_TYPE_SYSTEM:
-              if (!MainAuxNav.push(const SysMsgPage())) {
-                Get.toNamed('/sysMsg');
-              }
+              Get.toNamed('/sysMsg');
             case .SESSION_TYPE_AI_FOLD:
             case .SESSION_TYPE_CUSTOMER_ACCOUNT:
             case .SESSION_TYPE_CUSTOMER_FOLD:
@@ -269,12 +262,8 @@ class WhisperSessionItem extends StatelessWidget {
 
           return GestureDetector(
             onTap: item.sessionInfo.avatar.hasMid()
-                ? () {
-                    final mid = item.sessionInfo.avatar.mid.toInt();
-                    if (!MainAuxNav.push(MemberPage(mid: mid))) {
-                      Get.toNamed('/member?mid=$mid');
-                    }
-                  }
+                ? () =>
+                      Get.toNamed('/member?mid=${item.sessionInfo.avatar.mid}')
                 : null,
             child: PendantAvatar(
               avatar,

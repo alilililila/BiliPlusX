@@ -13,9 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 class FollowController extends GetxController with GetTickerProviderStateMixin {
   final String tag;
-  FollowController(this.tag, {this.arguments});
-
-  final Map<String, dynamic>? arguments;
+  FollowController(this.tag);
 
   late final int mid;
   late final RxnString name;
@@ -41,7 +39,7 @@ class FollowController extends GetxController with GetTickerProviderStateMixin {
   @override
   void onInit() {
     super.onInit();
-    final Map? args = arguments ?? Get.arguments;
+    final Map? args = Get.arguments;
     final ownerMid = Accounts.main.mid;
     final int? mid = args?['mid'];
     this.mid = mid ?? ownerMid;

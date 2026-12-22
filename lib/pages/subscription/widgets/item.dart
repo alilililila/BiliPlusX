@@ -3,8 +3,6 @@ import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/models_new/sub/sub/list.dart';
-import 'package:PiliPlus/pages/fav_detail/view.dart';
-import 'package:PiliPlus/pages/main/subpage_nav.dart';
 import 'package:PiliPlus/pages/subscription_detail/view.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -139,24 +137,18 @@ Future<void>? onPushSub(String label, String heroTag, SubItemModel item) {
     return null;
   }
   if (item.type == 11) {
-    return openMainSubPage(
-      FavDetailPage(mediaId: item.id!.toString(), heroTag: heroTag),
-      () => Get.toNamed(
-        '/favDetail',
-        parameters: {
-          'mediaId': item.id!.toString(),
-          'heroTag': heroTag,
-        },
-      ),
+    return Get.toNamed(
+      '/favDetail',
+      parameters: {
+        'mediaId': item.id!.toString(),
+        'heroTag': heroTag,
+      },
     );
   } else {
-    return openMainSubPage(
-      SubDetailPage(id: item.id!, heroTag: heroTag, subInfo: item),
-      () => SubDetailPage.toSubDetailPage(
-        item.id!,
-        heroTag: heroTag,
-        subInfo: item,
-      ),
+    return SubDetailPage.toSubDetailPage(
+      item.id!,
+      heroTag: heroTag,
+      subInfo: item,
     );
   }
 }

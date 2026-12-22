@@ -16,8 +16,6 @@ import 'package:PiliPlus/http/msg.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/pages/common/publish/common_rich_text_pub_page.dart';
 import 'package:PiliPlus/pages/emote/view.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
-import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/pages/whisper_detail/controller.dart';
 import 'package:PiliPlus/pages/whisper_detail/widget/chat_item.dart';
 import 'package:PiliPlus/pages/whisper_link_setting/view.dart';
@@ -40,10 +38,7 @@ class WhisperDetailPage extends CommonRichTextPubPage {
   const WhisperDetailPage({
     super.key,
     super.autofocus = false,
-    this.arguments,
   });
-
-  final Map<String, dynamic>? arguments;
 
   @override
   State<WhisperDetailPage> createState() => _WhisperDetailPageState();
@@ -51,28 +46,10 @@ class WhisperDetailPage extends CommonRichTextPubPage {
 
 class _WhisperDetailPageState
     extends CommonRichTextPubPageState<WhisperDetailPage> {
-  late final WhisperDetailController _whisperDetailController;
-
-  @override
-  void initState() {
-    super.initState();
-    final args = widget.arguments;
-    final talkerId =
-        args?['talkerId'] ?? int.tryParse(Get.parameters['talkerId'] ?? '');
-    _whisperDetailController = Get.put(
-      WhisperDetailController(arguments: args),
-      tag: Utils.makeHeroTag(talkerId),
-    );
-  }
-
-  @override
-  void dispose() {
-    final tag = Utils.makeHeroTag(_whisperDetailController.talkerId);
-    if (Get.isRegistered<WhisperDetailController>(tag: tag)) {
-      Get.delete<WhisperDetailController>(tag: tag);
-    }
-    super.dispose();
-  }
+  final _whisperDetailController = Get.put(
+    WhisperDetailController(),
+    tag: Utils.makeHeroTag(Get.parameters['talkerId']),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -89,10 +66,7 @@ class _WhisperDetailPageState
           onTap: () {
             if (_whisperDetailController.mid != null) {
               feedBack();
-              final mid = _whisperDetailController.mid!;
-              if (!MainAuxNav.push(MemberPage(mid: mid))) {
-                Get.toNamed('/member?mid=$mid');
-              }
+              Get.toNamed('/member?mid=${_whisperDetailController.mid}');
             }
           },
           child: Row(
@@ -133,14 +107,11 @@ class _WhisperDetailPageState
         actions: [
           IconButton(
             tooltip: '设置',
-            onPressed: () {
-              final page = WhisperLinkSettingPage(
+            onPressed: () => Get.to(
+              WhisperLinkSettingPage(
                 talkerUid: _whisperDetailController.talkerId,
-              );
-              if (!MainAuxNav.push(page)) {
-                Get.to(page);
-              }
-            },
+              ),
+            ),
             icon: Icon(
               size: 22,
               Icons.settings,

@@ -9,7 +9,6 @@ import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/msg/msg_unread_type.dart';
 import 'package:PiliPlus/models/common/nav_bar_config.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
 import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/home/controller.dart';
 import 'package:PiliPlus/pages/login/controller.dart';
@@ -312,34 +311,20 @@ class MainController extends GetxController
   void _openAuxPage(MainAuxPage page) {
     if (useBottomNav) {
       Get.toNamed(page == MainAuxPage.search ? '/search' : '/whisper');
-      return;
+    } else {
+      auxPage.value = page;
     }
-    if (auxPage.value == page) {
-      MainAuxNav.navigator?.popUntil((route) => route.isFirst);
-      return;
-    }
-    MainAuxNav.closeSubPage();
-    MainAuxNav.reset();
-    auxPage.value = page;
   }
 
   void closeAuxPage() => auxPage.value = null;
 
-  Future<void>? openSubPage(Widget page) {
-    if (useBottomNav) return null;
-    auxPage.value = null;
-    return MainAuxNav.openSubPage(page);
-  }
-
   void setIndex(int value) {
     feedBack();
 
-    final hadOverlay =
-        auxPage.value != null || MainAuxNav.subPage.value != null;
-    if (auxPage.value != null) {
+    final hadAuxPage = auxPage.value != null;
+    if (hadAuxPage) {
       auxPage.value = null;
     }
-    MainAuxNav.closeSubPage();
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
@@ -355,7 +340,7 @@ class MainController extends GetxController
       } else if (currentNav == NavigationBarType.dynamics) {
         setDynCount();
       }
-    } else if (hadOverlay) {
+    } else if (hadAuxPage) {
       return;
     } else {
       int now = DateTime.now().millisecondsSinceEpoch;

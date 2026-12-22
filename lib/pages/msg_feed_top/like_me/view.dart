@@ -13,8 +13,6 @@ import 'package:PiliPlus/grpc/bilibili/app/im/v1.pbenum.dart'
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
 import 'package:PiliPlus/models_new/msg/msg_like/item.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
-import 'package:PiliPlus/pages/member/view.dart';
 import 'package:PiliPlus/pages/msg_feed_top/like_me/controller.dart';
 import 'package:PiliPlus/pages/whisper_settings/view.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
@@ -170,12 +168,7 @@ class _LikeMePageState extends State<LikeMePage> {
     Widget avatar;
     if (item.users!.length == 1) {
       avatar = GestureDetector(
-        onTap: () {
-          final mid = firstUser.mid;
-          if (mid == null || !MainAuxNav.push(MemberPage(mid: mid))) {
-            Get.toNamed('/member?mid=$mid');
-          }
-        },
+        onTap: () => Get.toNamed('/member?mid=${firstUser.mid}'),
         child: NetworkImgLayer(
           width: 45,
           height: 45,

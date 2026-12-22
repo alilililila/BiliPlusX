@@ -17,10 +17,6 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WhisperDetailController extends CommonListController<RspSessionMsg, Msg> {
-  WhisperDetailController({this.arguments});
-
-  final Map<String, dynamic>? arguments;
-
   late final account = Accounts.main;
 
   late final int talkerId;
@@ -37,7 +33,7 @@ class WhisperDetailController extends CommonListController<RspSessionMsg, Msg> {
   @override
   void onInit() {
     super.onInit();
-    final args = arguments ?? Get.arguments;
+    final args = Get.arguments;
     talkerId = args['talkerId'];
     name = args['name'];
     face = args['face'];

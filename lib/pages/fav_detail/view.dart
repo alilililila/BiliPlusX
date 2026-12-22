@@ -25,10 +25,7 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FavDetailPage extends StatefulWidget {
-  const FavDetailPage({super.key, this.mediaId, this.heroTag});
-
-  final String? mediaId;
-  final String? heroTag;
+  const FavDetailPage({super.key});
 
   @override
   State<FavDetailPage> createState() => _FavDetailPageState();
@@ -45,13 +42,9 @@ class _FavDetailPageState extends State<FavDetailPage>
   @override
   void initState() {
     super.initState();
-    mediaId = widget.mediaId ?? Get.parameters['mediaId']!;
-    final heroTag = widget.heroTag ?? Get.parameters['heroTag']!;
+    mediaId = Get.parameters['mediaId']!;
     controller = Get.put(
-      FavDetailController(
-        initialMediaId: int.parse(mediaId),
-        initialHeroTag: heroTag,
-      ),
+      FavDetailController(),
       tag: Utils.makeHeroTag(mediaId),
     );
   }

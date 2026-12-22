@@ -8,8 +8,6 @@ import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/sliver/trending_header.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/search/search_trending/list.dart';
-import 'package:PiliPlus/pages/main/aux_nav.dart';
-import 'package:PiliPlus/pages/search_result/view.dart';
 import 'package:PiliPlus/pages/search_trending/controller.dart';
 import 'package:PiliPlus/utils/color_utils.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -147,14 +145,10 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
               final item = response[index];
               return ListTile(
                 dense: true,
-                onTap: () {
-                if (!MainAuxNav.push(SearchResultPage(keyword: item.keyword))) {
-                  Get.toNamed(
-                    '/searchResult',
-                    parameters: {'keyword': item.keyword},
-                  );
-                }
-              },
+                onTap: () => Get.toNamed(
+                  '/searchResult',
+                  parameters: {'keyword': item.keyword},
+                ),
                 leading: index < _controller.topCount
                     ? const Icon(
                         size: 17,
