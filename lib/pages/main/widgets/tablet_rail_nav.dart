@@ -406,6 +406,7 @@ class _RailIconPainter extends CustomPainter {
           ..drawPath(bell, paint)
           ..drawPath(clapper, paint);
       case _RailIconKind.search:
+        paint.strokeWidth = 1.8 * s;
         final circleCenter = Offset(cx - 0.9 * s, cy - 0.9 * s);
         final r = 5.9 * s;
         canvas.drawCircle(circleCenter, r, paint);

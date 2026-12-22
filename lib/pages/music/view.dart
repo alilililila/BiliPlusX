@@ -7,7 +7,6 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
-import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
@@ -61,12 +60,10 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
         appBar: _buildAppBar(),
         body: Padding(
           padding: EdgeInsets.only(left: padding.left, right: padding.right),
-          child: isPortrait
-              ? refreshIndicator(
-                  onRefresh: controller.onRefresh,
-                  child: _buildBody(),
-                )
-              : _buildBody(),
+          child: refreshIndicator(
+            onRefresh: controller.onRefresh,
+            child: _buildBody(),
+          ),
         ),
       ),
     );
@@ -103,95 +100,30 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
         },
       ),
     ),
-    actions: isPortrait
-        ? null
-        : [
-            ratioWidget(maxWidth),
-            const SizedBox(width: 16),
-          ],
   );
 
   Widget _buildBody() => Obx(() {
     switch (controller.infoState.value) {
       case Success(:final response):
-        double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-        final Widget child;
-        if (isPortrait) {
-          child = Padding(
-            padding: EdgeInsets.symmetric(horizontal: padding),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxWithOffsetAdapter(
-                  offset: 45,
-                  onVisibilityChanged: controller.showTitle.call,
-                  child: _buildCard(response, maxWidth),
-                ),
-                SliverToBoxAdapter(
-                  child: _buildChart(response, maxWidth),
-                ),
-                buildReplyHeader(),
-                Obx(() => replyList(controller.loadingState.value)),
-              ],
-            ),
-          );
-        } else {
-          padding = padding / 4;
-          final flex = controller.ratio[0].toInt();
-          final flex1 = controller.ratio[1].toInt();
-          final leftWidth =
-              (maxWidth - this.padding.horizontal) * (flex / (flex + flex1)) -
-              padding;
-          child = Row(
-            children: [
-              Expanded(
-                flex: flex,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        left: padding,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildCard(response, leftWidth),
-                      ),
-                    ),
-                    SliverPadding(
-                      padding: EdgeInsets.only(
-                        left: padding,
-                        bottom: this.padding.bottom + 100,
-                      ),
-                      sliver: SliverToBoxAdapter(
-                        child: _buildChart(response, leftWidth),
-                      ),
-                    ),
-                  ],
-                ),
+        final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
+        final child = Padding(
+          padding: EdgeInsets.symmetric(horizontal: padding),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxWithOffsetAdapter(
+                offset: 45,
+                onVisibilityChanged: controller.showTitle.call,
+                child: _buildCard(response, maxWidth),
               ),
-              Expanded(
-                flex: flex1,
-                child: Padding(
-                  padding: EdgeInsets.only(right: padding),
-                  child: MiniScaffold(
-                    body: refreshIndicator(
-                      onRefresh: controller.onRefresh,
-                      child: CustomScrollView(
-                        physics: const AlwaysScrollableScrollPhysics(),
-                        slivers: [
-                          buildReplyHeader(),
-                          Obx(
-                            () => replyList(controller.loadingState.value),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
+              SliverToBoxAdapter(
+                child: _buildChart(response, maxWidth),
               ),
+              buildReplyHeader(),
+              Obx(() => replyList(controller.loadingState.value)),
             ],
-          );
-        }
+          ),
+        );
         return ScaffoldLayout(
           body: child,
           fab: _buildBottom(response),

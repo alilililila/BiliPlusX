@@ -2,10 +2,8 @@ import 'dart:math';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
-import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarScrollPhysics;
@@ -115,95 +113,37 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   }
 
   Widget _buildPage() {
-    double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-    if (isPortrait) {
-      return Padding(
-        padding: .symmetric(horizontal: padding),
-        child: SelectionArea(
-          child: CustomScrollView(
-            primary: true,
-            key: _centerKey,
-            center: _centerKey,
-            physics: const AlwaysScrollableScrollPhysics(),
-            slivers: [
-              _buildContent(
-                maxWidth - this.padding.horizontal - 2 * padding - 24,
-              ),
-              SelectionContainer.disabled(
-                child: SliverToBoxAdapter(
-                  child: Divider(
-                    thickness: 8,
-                    color: theme.dividerColor.withValues(alpha: 0.05),
-                  ),
-                ),
-              ),
-              SelectionContainer.disabled(
-                key: _centerKey,
-                child: buildReplyHeader(),
-              ),
-              SelectionContainer.disabled(
-                child: Obx(() => replyList(controller.loadingState.value)),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-
-    _centerKey = null;
-    padding = padding / 4;
-    final flex = controller.ratio[0].toInt();
-    final flex1 = controller.ratio[1].toInt();
-    return Row(
-      crossAxisAlignment: .start,
-      children: [
-        Expanded(
-          flex: flex,
-          child: SelectionArea(
-            child: CustomScrollView(
-              primary: true,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: .only(
-                    left: padding,
-                    bottom: this.padding.bottom + 100,
-                  ),
-                  sliver: _buildContent(
-                    (maxWidth - this.padding.horizontal) *
-                            flex /
-                            (flex + flex1) -
-                        padding -
-                        32,
-                  ),
-                ),
-              ],
+    final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
+    return Padding(
+      padding: .symmetric(horizontal: padding),
+      child: SelectionArea(
+        child: CustomScrollView(
+          primary: true,
+          key: _centerKey,
+          center: _centerKey,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            _buildContent(
+              maxWidth - this.padding.horizontal - 2 * padding - 24,
             ),
-          ),
-        ),
-        VerticalDivider(
-          thickness: 8,
-          color: theme.dividerColor.withValues(alpha: 0.05),
-        ),
-        Expanded(
-          flex: flex1,
-          child: Padding(
-            padding: .only(right: padding),
-            child: MiniScaffold(
-              body: refreshIndicator(
-                onRefresh: controller.onRefresh,
-                child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    buildReplyHeader(),
-                    Obx(() => replyList(controller.loadingState.value)),
-                  ],
+            SelectionContainer.disabled(
+              child: SliverToBoxAdapter(
+                child: Divider(
+                  thickness: 8,
+                  color: theme.dividerColor.withValues(alpha: 0.05),
                 ),
               ),
             ),
-          ),
+            SelectionContainer.disabled(
+              key: _centerKey,
+              child: buildReplyHeader(),
+            ),
+            SelectionContainer.disabled(
+              child: Obx(() => replyList(controller.loadingState.value)),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 
@@ -362,7 +302,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     }),
     actions: [
       const SizedBox(width: 4),
-      if (!isPortrait) ratioWidget(maxWidth),
       IconButton(
         tooltip: '浏览器打开',
         onPressed: () => PageUtils.inAppWebview(controller.url),
@@ -608,6 +547,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
     final length = pics.length;
     final first = pics.first;
     double height;
+    final maxHeight = MediaQuery.sizeOf(context).height;
     if (first.height != null && first.width != null) {
       final ratio = first.height! / first.width!;
       height = min(maxWidth * ratio, maxHeight * 0.55);
@@ -743,7 +683,6 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
   }
 
   void _jumpToComment() {
-    if (!isPortrait) return;
     if (_centerKey == null) {
       _centerKey = UniqueKey();
       setState(() {});

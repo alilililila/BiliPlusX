@@ -70,7 +70,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart'
-    show HitTestBehavior, RenderProxyBox, SemanticsConfiguration;
+    show HitTestBehavior, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
@@ -562,14 +562,34 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       BottomControlType.time => Padding(
         padding: const EdgeInsets.only(left: 8),
         child: Obx(
-          () => _VideoTime(
-            position: DurationUtils.formatDuration(
+          () {
+            final position = DurationUtils.formatDuration(
               plPlayerController.position.value,
-            ),
-            duration: DurationUtils.formatDuration(
+            );
+            final duration = DurationUtils.formatDuration(
               plPlayerController.duration.value,
-            ),
-          ),
+            );
+            return Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: position,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  TextSpan(
+                    text: '/$duration',
+                    style: const TextStyle(color: Color(0xFFD0D0D0)),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: PlatformUtils.isDesktop ? 13 : 11,
+                height: 1.4,
+                fontFeatures: const [ui.FontFeature.tabularFigures()],
+              ),
+            );
+          },
         ),
       ),
 

@@ -8,7 +8,6 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/flutter/text_field/controller.dart';
 import 'package:PiliPlus/common/widgets/pair.dart';
 import 'package:PiliPlus/common/widgets/refresh_indicator.dart';
-import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
@@ -282,9 +281,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
         },
       ),
     ),
-    actions: isPortrait
-        ? null
-        : [ratioWidget(maxWidth), const SizedBox(width: 16)],
   );
 
   Widget _buildTabBar() {
@@ -339,23 +335,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
-  Widget _buildTabBody([bool isPortrait = true]) {
-    Widget reply = CustomScrollView(
-      primary: true,
-      key: const PageStorageKey(DynType.reply),
-      physics: ReloadScrollPhysics(
-        controller: controller,
-        parent: isPortrait ? platformAlwaysClampingPhysics : null,
-      ),
-      slivers: [
-        buildReplyHeader(isPortrait),
-        Obx(() => replyList(controller.loadingState.value)),
-      ],
-    );
-    if (!isPortrait) {
-      reply = refreshIndicator(onRefresh: controller.onRefresh, child: reply);
-    }
-
+  Widget _buildTabBody() {
     final child = TabBarView(
       controller: tabController,
       hitTestBehavior: .translucent,
@@ -366,13 +346,22 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
           .map(
             (e) => switch (e) {
               .repost => DynRepostPage(
-                isPortrait: isPortrait,
                 id: controller.dynItem.idStr,
                 controller: _repostController,
               ),
-              .reply => reply,
+              .reply => CustomScrollView(
+                primary: true,
+                key: const PageStorageKey(DynType.reply),
+                physics: ReloadScrollPhysics(
+                  controller: controller,
+                  parent: platformAlwaysClampingPhysics,
+                ),
+                slivers: [
+                  buildReplyHeader(),
+                  Obx(() => replyList(controller.loadingState.value)),
+                ],
+              ),
               .like => DynLikePage(
-                isPortrait: isPortrait,
                 id: controller.dynItem.idStr,
                 controller: _likeController,
               ),
@@ -380,21 +369,18 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
           )
           .toList(),
     );
-    if (isPortrait) {
-      return Stack(
-        clipBehavior: .none,
-        children: [
-          child,
-          Positioned(
-            left: 0,
-            right: 0,
-            top: displacement,
-            child: RefreshIndicator_(isRefreshing: _isRefreshing),
-          ),
-        ],
-      );
-    }
-    return child;
+    return Stack(
+      clipBehavior: .none,
+      children: [
+        child,
+        Positioned(
+          left: 0,
+          right: 0,
+          top: displacement,
+          child: RefreshIndicator_(isRefreshing: _isRefreshing),
+        ),
+      ],
+    );
   }
 
   Widget _buildDynPanel() {
@@ -407,7 +393,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
           return DynamicPanel(
             item: controller.dynItem,
             isDetail: true,
-            isDetailPortraitW: isPortrait,
             onSetPubSetting: controller.onSetPubSetting,
             onEdit: _onEdit,
             onSetReplySubject: controller.onSetReplySubject,
@@ -435,55 +420,9 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
   }
 
-  Widget _buildHorizontal(double padding) {
-    padding = padding / 4;
-    final flex = controller.ratio[0].toInt();
-    final flex1 = controller.ratio[1].toInt();
-    final child = Row(
-      children: [
-        Expanded(
-          flex: flex,
-          child: CustomScrollView(
-            primary: true,
-            slivers: [
-              SliverPadding(
-                padding: .only(
-                  left: padding,
-                  bottom: this.padding.bottom + 100,
-                ),
-                sliver: _buildDynPanel(),
-              ),
-            ],
-          ),
-        ),
-        Expanded(
-          flex: flex1,
-          child: Padding(
-            padding: EdgeInsets.only(right: padding),
-            child: MiniScaffold(
-              body: Column(
-                children: [
-                  _buildTabBar(),
-                  Expanded(child: _buildTabBody(false)),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-    return child;
-  }
-
   Widget _buildBody() {
-    double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
-    Widget child;
-    if (isPortrait) {
-      child = _buildPortrait(padding);
-    } else {
-      child = _buildHorizontal(padding);
-    }
-    return fabAnimWrapper(child: child);
+    final double padding = max(maxWidth / 2 - Grid.smallCardWidth, 0);
+    return fabAnimWrapper(child: _buildPortrait(padding));
   }
 
   Widget _buildBottom() {
@@ -635,7 +574,7 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   }
 
   @override
-  Widget buildReplyHeader([bool isPortrait = true]) {
+  Widget buildReplyHeader() {
     final secondary = theme.colorScheme.secondary;
     final child = Padding(
       padding: const .fromLTRB(12, 2.5, 6, 2.5),
@@ -667,7 +606,6 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
   }
 
   void _jumpToComment([_]) {
-    if (!isPortrait) return;
     try {
       final position = PrimaryScrollController.of(context).position;
       position.jumpTo(position.maxScrollExtent);

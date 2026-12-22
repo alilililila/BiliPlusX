@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
@@ -16,12 +15,10 @@ class DynLikePage extends StatelessWidget {
   const DynLikePage({
     super.key,
     required this.id,
-    this.isPortrait = true,
     required this.controller,
   });
 
   final Object id;
-  final bool isPortrait;
   final DynLikeController controller;
 
   @override
@@ -55,9 +52,7 @@ class DynLikePage extends StatelessWidget {
     final child = CustomScrollView(
       primary: true,
       key: const PageStorageKey(DynType.like),
-      physics: isPortrait
-          ? platformAlwaysClampingPhysics
-          : const AlwaysScrollableScrollPhysics(),
+      physics: platformAlwaysClampingPhysics,
       slivers: [
         SliverPadding(
           padding: .only(
@@ -67,7 +62,6 @@ class DynLikePage extends StatelessWidget {
         ),
       ],
     );
-    if (isPortrait) return child;
-    return refreshIndicator(onRefresh: controller.onRefresh, child: child);
+    return child;
   }
 }

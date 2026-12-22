@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
@@ -15,12 +14,10 @@ class DynRepostPage extends StatelessWidget {
   const DynRepostPage({
     super.key,
     required this.id,
-    this.isPortrait = true,
     required this.controller,
   });
 
   final Object id;
-  final bool isPortrait;
   final DynRepostController controller;
 
   @override
@@ -54,9 +51,7 @@ class DynRepostPage extends StatelessWidget {
     final child = CustomScrollView(
       primary: true,
       key: const PageStorageKey(DynType.repost),
-      physics: isPortrait
-          ? platformAlwaysClampingPhysics
-          : const AlwaysScrollableScrollPhysics(),
+      physics: platformAlwaysClampingPhysics,
       slivers: [
         SliverPadding(
           padding: .only(
@@ -66,7 +61,6 @@ class DynRepostPage extends StatelessWidget {
         ),
       ],
     );
-    if (isPortrait) return child;
-    return refreshIndicator(onRefresh: controller.onRefresh, child: child);
+    return child;
   }
 }

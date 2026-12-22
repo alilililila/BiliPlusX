@@ -1,5 +1,4 @@
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
@@ -16,12 +15,9 @@ import 'package:PiliPlus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:PiliPlus/pages/common/reply/vote/reply_vote_item.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
-import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/size_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
-import 'package:PiliPlus/utils/storage.dart';
-import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:easy_debounce/easy_throttle.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,8 +110,6 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   CommonDynController get controller;
   bool get isArticle => false;
 
-  bool get horizontalPreview => !isPortrait && controller.horizontalPreview;
-
   dynamic get arguments;
 
   late ThemeData theme;
@@ -123,7 +117,6 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
   ColorScheme get colorScheme => theme.colorScheme;
   late bool isPortrait;
   late double maxWidth;
-  late double maxHeight;
 
   @override
   void didChangeDependencies() {
@@ -131,7 +124,6 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
     final size = MediaQuery.sizeOf(context);
     theme = Theme.of(context);
     maxWidth = size.width;
-    maxHeight = size.height;
     isPortrait = size.isPortrait;
   }
 
@@ -316,44 +308,6 @@ mixin CommonDynPageMixin<T extends StatefulWidget>
       arguments: arguments,
     );
   }
-
-  Widget ratioWidget(double maxWidth) => IconButton(
-    tooltip: '页面比例调节',
-    onPressed: () => showDialog(
-      context: context,
-      builder: (context) => Align(
-        alignment: Alignment.topRight,
-        child: Container(
-          margin: const EdgeInsets.only(top: 56, right: 16),
-          width: maxWidth / 4,
-          height: 32,
-          child: Builder(
-            builder: (context) => Slider(
-              min: 1,
-              max: 100,
-              value: controller.ratio.first,
-              onChanged: (value) {
-                if (value >= 10 && value <= 90) {
-                  value = value.toPrecision(2);
-                  controller.ratio
-                    ..[0] = value
-                    ..[1] = 100 - value;
-
-                  (context as Element).markNeedsBuild();
-                  setState(() {});
-                }
-              },
-              onChangeEnd: (_) => GStorage.setting.put(
-                SettingBoxKey.dynamicDetailRatio,
-                controller.ratio,
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-    icon: const Icon(CustomIcons.splitscreen_rotate_90, size: 19),
-  );
 
   FloatingActionButtonLocation get floatingActionButtonLocation =>
       controller.showDynActionBar

@@ -19,7 +19,6 @@ class DynamicPanel extends StatelessWidget {
   final void Function(bool isTop, Object dynId)? onSetTop;
   final VoidCallback? onBlock;
   final VoidCallback? onUnfold;
-  final bool isDetailPortraitW;
   final Future<LoadingState> Function(bool isPrivate, Object dynId)?
   onSetPubSetting;
   final VoidCallback? onEdit;
@@ -34,7 +33,6 @@ class DynamicPanel extends StatelessWidget {
     this.onSetTop,
     this.onBlock,
     this.onUnfold,
-    this.isDetailPortraitW = true,
     this.onSetPubSetting,
     this.onEdit,
     this.onSetReplySubject,
@@ -121,7 +119,7 @@ class DynamicPanel extends StatelessWidget {
         ),
       ),
     );
-    if (isSave || (isDetail && !isDetailPortraitW)) {
+    if (isSave) {
       return child;
     }
     return DecoratedBox(
