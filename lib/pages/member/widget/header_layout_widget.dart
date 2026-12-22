@@ -20,7 +20,7 @@ import 'dart:math' as math;
 import 'package:PiliPlus/common/widgets/slotted_layout_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
-const double kHeaderHeight = 160.0;
+const double kHeaderHeight = 180.0;
 
 const double kAvatarSize = 80.0;
 const double _kAvatarLeftPadding = 20.0;
