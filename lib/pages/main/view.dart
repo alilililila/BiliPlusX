@@ -10,6 +10,8 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/pages/home/view.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/main/widgets/tablet_rail_nav.dart';
+import 'package:PiliPlus/pages/search/view.dart';
+import 'package:PiliPlus/pages/whisper/view.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/desktop/tray_controller.dart';
@@ -134,6 +136,10 @@ class _MainAppState extends PopScopeState<MainApp>
 
   @override
   void onPopInvokedWithResult(bool didPop, Object? result) {
+    if (_mainController.auxPage.value != null) {
+      _mainController.closeAuxPage();
+      return;
+    }
     if (_mainController.directExitOnBack) {
       _onBack();
     } else {
@@ -238,20 +244,25 @@ class _MainAppState extends PopScopeState<MainApp>
   Widget _sideBar() {
     return Obx(() {
       final dynCount = _mainController.dynCount.value;
+      final auxPage = _mainController.auxPage.value;
+      final showLabel = !_mainController.hideSideBarLabel;
       return TabletRailNav(
         items: _mainController.navigationBars,
-        selectedIndex: _mainController.selectedIndex.value,
+        selectedIndex: auxPage == null
+            ? _mainController.selectedIndex.value
+            : -1,
         onSelected: _mainController.setIndex,
         colorScheme: _colorScheme,
-        showLabels: !_mainController.hideSideBarLabel,
+        showLabels: showLabel,
         dynCount: dynCount,
         showDynBadgeNumber: _mainController.dynamicBadgeMode == .number,
         afterDynamics: TabletRailAction(
           icon: YuiRailSearchIcon(color: _colorScheme.onSurfaceVariant),
           label: '搜索',
-          showLabel: !_mainController.hideSideBarLabel,
+          selected: auxPage == MainAuxPage.search,
+          showLabel: showLabel,
           colorScheme: _colorScheme,
-          onTap: () => Get.toNamed('/search'),
+          onTap: _mainController.openSearch,
         ),
         bottomExtras: Column(
           mainAxisSize: .min,
@@ -264,7 +275,8 @@ class _MainAppState extends PopScopeState<MainApp>
               builder: (icon, onTap) => TabletRailAction(
                 icon: icon,
                 label: '消息',
-                showLabel: !_mainController.hideSideBarLabel,
+                selected: auxPage == MainAuxPage.whisper,
+                showLabel: showLabel,
                 colorScheme: _colorScheme,
                 onTap: onTap,
               ),
@@ -299,6 +311,21 @@ class _MainAppState extends PopScopeState<MainApp>
         children: _mainController.navigationBars.map((i) => i.page).toList(),
       );
     }
+
+    final tabView = child;
+    child = Obx(() {
+      final auxPage = _mainController.auxPage.value;
+      return Stack(
+        fit: .expand,
+        children: [
+          IgnorePointer(ignoring: auxPage != null, child: tabView),
+          if (auxPage == MainAuxPage.search)
+            SearchPage(onBack: _mainController.closeAuxPage)
+          else if (auxPage == MainAuxPage.whisper)
+            WhisperPage(onBack: _mainController.closeAuxPage),
+        ],
+      );
+    });
 
     Widget? sideBar;
     Widget? bottomNav;

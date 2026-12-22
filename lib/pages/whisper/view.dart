@@ -15,7 +15,9 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WhisperPage extends StatefulWidget {
-  const WhisperPage({super.key});
+  const WhisperPage({super.key, this.onBack});
+
+  final VoidCallback? onBack;
 
   @override
   State<WhisperPage> createState() => _WhisperPageState();
@@ -25,11 +27,22 @@ class _WhisperPageState extends State<WhisperPage> {
   final _controller = Get.put(WhisperController());
 
   @override
+  void dispose() {
+    if (Get.isRegistered<WhisperController>()) {
+      Get.delete<WhisperController>();
+    }
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
     return SimpleScaffold(
       appBar: AppBar(
+        leading: widget.onBack == null
+            ? null
+            : BackButton(onPressed: widget.onBack),
         title: const Text('消息'),
         actions: [
           IconButton(

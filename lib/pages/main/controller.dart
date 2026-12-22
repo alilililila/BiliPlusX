@@ -27,10 +27,15 @@ import 'package:easy_debounce/easy_throttle.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
+enum MainAuxPage { search, whisper }
+
 class MainController extends GetxController
     with GetSingleTickerProviderStateMixin, AccountMixin {
   @override
   final AccountService accountService = Get.find<AccountService>();
+
+  // 平板侧栏的搜索/消息页嵌在主区域内显示，避免整页跳转把侧栏盖住
+  final Rxn<MainAuxPage> auxPage = Rxn<MainAuxPage>();
 
   List<NavigationBarType> navigationBars = <NavigationBarType>[];
 
@@ -299,8 +304,27 @@ class MainController extends GetxController
     }
   }
 
+  void openSearch() => _openAuxPage(MainAuxPage.search);
+
+  void openWhisper() => _openAuxPage(MainAuxPage.whisper);
+
+  void _openAuxPage(MainAuxPage page) {
+    if (useBottomNav) {
+      Get.toNamed(page == MainAuxPage.search ? '/search' : '/whisper');
+    } else {
+      auxPage.value = page;
+    }
+  }
+
+  void closeAuxPage() => auxPage.value = null;
+
   void setIndex(int value) {
     feedBack();
+
+    final hadAuxPage = auxPage.value != null;
+    if (hadAuxPage) {
+      auxPage.value = null;
+    }
 
     final currentNav = navigationBars[value];
     if (value != selectedIndex.value) {
@@ -316,6 +340,8 @@ class MainController extends GetxController
       } else if (currentNav == NavigationBarType.dynamics) {
         setDynCount();
       }
+    } else if (hadAuxPage) {
+      return;
     } else {
       int now = DateTime.now().millisecondsSinceEpoch;
       if (now - _lastSelectTime < 500) {

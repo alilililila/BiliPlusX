@@ -224,9 +224,9 @@ List<SettingsModel> get styleSettings => [
     setKey: SettingBoxKey.dynamicsWaterfallFlow,
     defaultVal: Pref.horizontalScreen,
     onChanged: (value) {
-      final data = GlobalData();
-      data.dynamicsWaterfallFlow = value;
-      data.notifySettingsChanged();
+      GlobalData()
+        ..dynamicsWaterfallFlow = value
+        ..notifySettingsChanged();
     },
   ),
   PopupModel(

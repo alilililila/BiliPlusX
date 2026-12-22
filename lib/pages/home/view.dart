@@ -332,8 +332,8 @@ Widget msgBadge(
         void onTap() {
           mainController
             ..clearUnreadMsg()
-            ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch;
-          Get.toNamed('/whisper');
+            ..lastCheckUnreadAt = DateTime.now().millisecondsSinceEpoch
+            ..openWhisper();
         }
 
         final icon = Badge(

@@ -19,7 +19,9 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key});
+  const SearchPage({super.key, this.onBack});
+
+  final VoidCallback? onBack;
 
   @override
   State<SearchPage> createState() => _SearchPageState();
@@ -36,6 +38,14 @@ class _SearchPageState extends State<SearchPage> {
   void initState() {
     super.initState();
     _searchController = Get.put(SSearchController(_tag), tag: _tag);
+  }
+
+  @override
+  void dispose() {
+    if (Get.isRegistered<SSearchController>(tag: _tag)) {
+      Get.delete<SSearchController>(tag: _tag);
+    }
+    super.dispose();
   }
 
   @override
@@ -85,6 +95,7 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   PreferredSizeWidget get _buildAppBar => AppBar(
+    leading: widget.onBack == null ? null : BackButton(onPressed: widget.onBack),
     shape: Border(
       bottom: BorderSide(
         color: theme.dividerColor.withValues(alpha: 0.08),
