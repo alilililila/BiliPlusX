@@ -2,10 +2,6 @@ import 'dart:io' show Directory, File, Platform;
 
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
-import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart'
-    show RefreshIndicator, displacement, refreshDragExtent;
-import 'package:PiliPlus/common/widgets/gesture/horizontal_drag_gesture_recognizer.dart'
-    show deviceTouchSlop, touchSlopH;
 import 'package:PiliPlus/common/widgets/image_grid/image_grid_view.dart'
     show ImageGridView, ImageModel;
 import 'package:PiliPlus/http/fav.dart';
@@ -43,19 +39,11 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
-import 'package:material_ui/material_ui.dart' hide RefreshIndicator;
+import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 List<SettingsModel> get extraSettings => [
-  if (PlatformUtils.isDesktop)
-    SwitchModel(
-      title: '退出时最小化',
-      leading: const Icon(Icons.exit_to_app),
-      setKey: SettingBoxKey.minimizeOnExit,
-      defaultVal: true,
-      onChanged: (value) => WindowController.instance.minimizeOnExit = value,
-    ),
   if (PlatformUtils.isDesktop || Platform.isAndroid)
     NormalModel(
       title: '缓存路径',
@@ -64,6 +52,19 @@ List<SettingsModel> get extraSettings => [
           : downloadPath,
       leading: const Icon(Icons.storage),
       onTap: _showDownPathDialog,
+    ),
+  NormalModel(
+    title: '最大缓存大小',
+    getSubtitle: () => '当前最大缓存大小: 「${Pref.maxCacheSize.formatSize}」',
+    leading: const Icon(Icons.delete_outlined),
+    onTap: _showCacheDialog,
+  ),
+  if (Platform.isAndroid)
+    getSaveImgPathModel(
+      title: '图片&截图 保存路径',
+      imgPathKey: SettingBoxKey.imageSavePath,
+      screenshotPathKey: SettingBoxKey.saveScreenshotPath,
+      suffix: 'bili',
     ),
   if (Platform.isAndroid)
     SwitchModel(
@@ -95,59 +96,6 @@ List<SettingsModel> get extraSettings => [
         .put(SettingBoxKey.pgcSkipType, value.index)
         .whenComplete(setState),
   ),
-  const SwitchModel(
-    title: '禁用 SSL 证书验证',
-    subtitle: '谨慎开启，禁用容易受到中间人攻击',
-    leading: Icon(Icons.security),
-    needReboot: true,
-    setKey: SettingBoxKey.badCertificateCallback,
-  ),
-  if (Platform.isAndroid)
-    getSaveImgPathModel(
-      title: '图片&截图 保存路径',
-      imgPathKey: SettingBoxKey.imageSavePath,
-      screenshotPathKey: SettingBoxKey.saveScreenshotPath,
-      suffix: 'bili',
-    ),
-  const SwitchModel(
-    title: '使用外部浏览器打开链接',
-    leading: Icon(Icons.open_in_browser),
-    setKey: SettingBoxKey.openInBrowser,
-    defaultVal: false,
-  ),
-  NormalModel(
-    title: '横向滑动阈值',
-    getSubtitle: () => '当前:「${Pref.touchSlopH}」，系统默认值: $deviceTouchSlop',
-    onTap: _showTouchSlopDialog,
-    leading: const Icon(Icons.pan_tool_alt_outlined),
-  ),
-  NormalModel(
-    title: '刷新指示器高度',
-    leading: const Icon(Icons.height),
-    getSubtitle: () =>
-        '当前指示器高度: ${Pref.refreshDisplacement}, 刷新滑动距离: $refreshDragExtent',
-    onTap: _showRefreshDialog,
-  ),
-  SwitchModel(
-    title: '显示热门推荐',
-    subtitle: '热门页面显示每周必看等推荐内容入口',
-    leading: const Icon(Icons.local_fire_department_outlined),
-    setKey: SettingBoxKey.showHotRcmd,
-    defaultVal: false,
-    onChanged: (_) => GlobalData().notifySettingsChanged(),
-  ),
-  const SwitchModel(
-    title: '搜索建议',
-    leading: Icon(Icons.search),
-    setKey: SettingBoxKey.searchSuggestion,
-    defaultVal: true,
-  ),
-  const SwitchModel(
-    title: '记录搜索历史',
-    leading: Icon(Icons.history),
-    setKey: SettingBoxKey.recordSearchHistory,
-    defaultVal: true,
-  ),
   SwitchModel(
     title: '预览 Live Photo',
     subtitle: '开启则以视频形式预览 Live Photo，否则预览静态图片',
@@ -155,29 +103,6 @@ List<SettingsModel> get extraSettings => [
     setKey: SettingBoxKey.enableLivePhoto,
     defaultVal: true,
     onChanged: (value) => ImageModel.enableLivePhoto = value,
-  ),
-  SwitchModel(
-    title: '侧滑关闭二级页面',
-    leading: const Icon(CustomIcons.touch_app_rotate_270),
-    setKey: SettingBoxKey.slideDismissReplyPage,
-    defaultVal: Platform.isIOS,
-    onChanged: (value) => CommonSlideMixin.slideDismissReplyPage = value,
-  ),
-  SwitchModel(
-    title: '展示追番时间表',
-    leading: const Icon(MdiIcons.chartTimelineVariantShimmer),
-    setKey: SettingBoxKey.showPgcTimeline,
-    defaultVal: true,
-    onChanged: (value) {
-      if (value) {
-        for (final tab in [HomeTabType.bangumi, HomeTabType.hk_bangumi]) {
-          if (Get.isRegistered<PgcController>(tag: tab.name)) {
-            Get.find<PgcController>(tag: tab.name).reloadShowPgcTimeline();
-          }
-        }
-      }
-      GlobalData().notifySettingsChanged();
-    },
   ),
   SwitchModel(
     title: '静默下载图片',
@@ -194,15 +119,17 @@ List<SettingsModel> get extraSettings => [
     defaultVal: false,
     onChanged: (value) => ImageGridView.enableImgMenu = value,
   ),
-  SwitchModel(
-    setKey: SettingBoxKey.feedBackEnable,
-    onChanged: (value) {
-      enableFeedback = value;
-      feedBack();
-    },
-    leading: const Icon(Icons.vibration_outlined),
-    title: '震动反馈',
-    subtitle: '请确定手机设置中已开启震动反馈',
+  const SwitchModel(
+    title: '搜索建议',
+    leading: Icon(Icons.search),
+    setKey: SettingBoxKey.searchSuggestion,
+    defaultVal: true,
+  ),
+  const SwitchModel(
+    title: '记录搜索历史',
+    leading: Icon(Icons.history),
+    setKey: SettingBoxKey.recordSearchHistory,
+    defaultVal: true,
   ),
   const SwitchModel(
     title: '大家都在搜',
@@ -319,6 +246,19 @@ List<SettingsModel> get extraSettings => [
     },
   ),
   const SwitchModel(
+    title: '长按展示视频卡片替换为加入稍后再看',
+    subtitle: '开启后不再展示长按弹窗',
+    leading: Icon(Icons.watch_later_outlined),
+    setKey: SettingBoxKey.defaultAddWatchLater,
+    defaultVal: false,
+  ),
+  const SwitchModel(
+    title: '"我的"页默认打开稍后再看',
+    leading: Icon(Icons.watch_later_outlined),
+    setKey: SettingBoxKey.defaultShowWatchLater,
+    defaultVal: false,
+  ),
+  const SwitchModel(
     title: '启用AI总结',
     subtitle: '视频详情页开启AI总结',
     leading: Icon(Icons.engineering_outlined),
@@ -332,18 +272,52 @@ List<SettingsModel> get extraSettings => [
     setKey: SettingBoxKey.disableLikeMsg,
     defaultVal: false,
   ),
-  const SwitchModel(
-    title: '长按展示视频卡片替换为加入稍后再看',
-    subtitle: '开启后不再展示长按弹窗',
-    leading: Icon(Icons.watch_later_outlined),
-    setKey: SettingBoxKey.defaultAddWatchLater,
-    defaultVal: false,
+  SwitchModel(
+    title: '侧滑关闭二级页面',
+    leading: const Icon(CustomIcons.touch_app_rotate_270),
+    setKey: SettingBoxKey.slideDismissReplyPage,
+    defaultVal: Platform.isIOS,
+    onChanged: (value) => CommonSlideMixin.slideDismissReplyPage = value,
+  ),
+  SwitchModel(
+    setKey: SettingBoxKey.feedBackEnable,
+    onChanged: (value) {
+      enableFeedback = value;
+      feedBack();
+    },
+    leading: const Icon(Icons.vibration_outlined),
+    title: '震动反馈',
+    subtitle: '请确定手机设置中已开启震动反馈',
   ),
   const SwitchModel(
-    title: '"我的"页默认打开稍后再看',
-    leading: Icon(Icons.watch_later_outlined),
-    setKey: SettingBoxKey.defaultShowWatchLater,
+    title: '使用外部浏览器打开链接',
+    leading: Icon(Icons.open_in_browser),
+    setKey: SettingBoxKey.openInBrowser,
     defaultVal: false,
+  ),
+  SwitchModel(
+    title: '展示追番时间表',
+    leading: const Icon(MdiIcons.chartTimelineVariantShimmer),
+    setKey: SettingBoxKey.showPgcTimeline,
+    defaultVal: true,
+    onChanged: (value) {
+      if (value) {
+        for (final tab in [HomeTabType.bangumi, HomeTabType.hk_bangumi]) {
+          if (Get.isRegistered<PgcController>(tag: tab.name)) {
+            Get.find<PgcController>(tag: tab.name).reloadShowPgcTimeline();
+          }
+        }
+      }
+      GlobalData().notifySettingsChanged();
+    },
+  ),
+  SwitchModel(
+    title: '显示热门推荐',
+    subtitle: '热门页面显示每周必看等推荐内容入口',
+    leading: const Icon(Icons.local_fire_department_outlined),
+    setKey: SettingBoxKey.showHotRcmd,
+    defaultVal: false,
+    onChanged: (_) => GlobalData().notifySettingsChanged(),
   ),
   const SwitchModel(
     title: '启用HTTP/2',
@@ -375,24 +349,6 @@ List<SettingsModel> get extraSettings => [
       setKey: SettingBoxKey.enableSystemProxy,
       onTap: _showProxyDialog,
     ),
-  ),
-  NormalModel(
-    title: '最大缓存大小',
-    getSubtitle: () => '当前最大缓存大小: 「${Pref.maxCacheSize.formatSize}」',
-    leading: const Icon(Icons.delete_outlined),
-    onTap: _showCacheDialog,
-  ),
-  SwitchModel(
-    title: '检查更新',
-    subtitle: '每次启动时检查是否需要更新',
-    leading: const Icon(Icons.system_update_alt),
-    setKey: SettingBoxKey.autoUpdate,
-    defaultVal: true,
-    onChanged: (val) {
-      if (val) {
-        Update.checkUpdate(false);
-      }
-    },
   ),
   NormalModel(
     title: '设置港澳台代理',
@@ -454,6 +410,33 @@ List<SettingsModel> get extraSettings => [
       );
     },
   ),
+  const SwitchModel(
+    title: '禁用 SSL 证书验证',
+    subtitle: '谨慎开启，禁用容易受到中间人攻击',
+    leading: Icon(Icons.security),
+    needReboot: true,
+    setKey: SettingBoxKey.badCertificateCallback,
+  ),
+  SwitchModel(
+    title: '检查更新',
+    subtitle: '每次启动时检查是否需要更新',
+    leading: const Icon(Icons.system_update_alt),
+    setKey: SettingBoxKey.autoUpdate,
+    defaultVal: true,
+    onChanged: (val) {
+      if (val) {
+        Update.checkUpdate(false);
+      }
+    },
+  ),
+  if (PlatformUtils.isDesktop)
+    SwitchModel(
+      title: '退出时最小化',
+      leading: const Icon(Icons.exit_to_app),
+      setKey: SettingBoxKey.minimizeOnExit,
+      defaultVal: true,
+      onChanged: (value) => WindowController.instance.minimizeOnExit = value,
+    ),
 ];
 
 void _showDownPathDialog(BuildContext context, VoidCallback setState) {
@@ -701,79 +684,6 @@ Future<void> _applyDownloadPath(
   } catch (e) {
     if (kDebugMode) debugPrint('download path error: $e');
     SmartDialog.showToast('设置失败：$e');
-  }
-}
-
-void _showTouchSlopDialog(BuildContext context, VoidCallback setState) {
-  String initialValue = Pref.touchSlopH.toString();
-  showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: const Text('横向滑动阈值'),
-      content: TextFormField(
-        autofocus: true,
-        initialValue: initialValue,
-        keyboardType: const .numberWithOptions(decimal: true),
-        onChanged: (value) => initialValue = value,
-        inputFormatters: FilteringText.decimal,
-      ),
-      actions: [
-        TextButton(
-          onPressed: Get.back,
-          child: Text(
-            '取消',
-            style: TextStyle(color: ColorScheme.of(context).outline),
-          ),
-        ),
-        TextButton(
-          onPressed: () async {
-            try {
-              final val = double.parse(initialValue);
-              Get.back();
-              touchSlopH = val;
-              await GStorage.setting.put(SettingBoxKey.touchSlopH, val);
-              setState();
-            } catch (e) {
-              SmartDialog.showToast(e.toString());
-            }
-          },
-          child: const Text('确定'),
-        ),
-      ],
-    ),
-  );
-}
-
-Future<void> _showRefreshDialog(
-  BuildContext context,
-  VoidCallback setState,
-) async {
-  final res = await showDialog<double>(
-    context: context,
-    builder: (context) => SliderDialog(
-      title: const Text('刷新指示器高度'),
-      min: 10.0,
-      max: 100.0,
-      divisions: 9,
-      value: Pref.refreshDisplacement,
-    ),
-  );
-  if (res != null) {
-    displacement = res;
-    await GStorage.setting.put(SettingBoxKey.refreshDisplacement, res);
-    if (WidgetsBinding.instance.rootElement case final context?) {
-      context.visitChildElements(_visitor);
-    }
-    setState();
-  }
-}
-
-void _visitor(Element context) {
-  if (!context.mounted) return;
-  if (context.widget is RefreshIndicator) {
-    context.markNeedsBuild();
-  } else {
-    context.visitChildren(_visitor);
   }
 }
 

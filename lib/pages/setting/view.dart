@@ -40,60 +40,60 @@ class SettingPage extends StatefulWidget {
 }
 
 class _SettingPageState extends State<SettingPage> {
-  late SettingType _type = .privacySetting;
+  late SettingType _type = .styleSetting;
   final RxBool _noAccount = Accounts.account.isEmpty.obs;
   late bool _isPortrait;
   late ThemeData theme;
 
   static const List<_SettingsModel> _items = [
     _SettingsModel(
-      type: .privacySetting,
-      subtitle: '账号、黑名单',
-      icon: Icon(Icons.privacy_tip_outlined),
-    ),
-    _SettingsModel(
-      type: .recommendSetting,
-      subtitle: '推荐来源（web/app）、刷新保留内容、过滤器',
-      icon: Icon(Icons.explore_outlined),
-    ),
-    _SettingsModel(
-      type: .videoSetting,
-      subtitle: '画质、音质、解码、缓冲、音频输出等',
-      icon: Icon(Icons.video_settings_outlined),
-    ),
-    _SettingsModel(
-      type: .playSetting,
-      subtitle: '双击/长按、全屏、后台播放、弹幕、字幕、底部进度条等',
-      icon: Icon(Icons.touch_app_outlined),
-    ),
-    _SettingsModel(
-      type: .dmSetting,
-      subtitle: '点击弹幕、弹幕行高、彩色弹幕、合并弹幕',
-      icon: Icon(CustomIcons.dm_settings),
-    ),
-    _SettingsModel(
-      type: .replySetting,
-      subtitle: '过滤、屏蔽、记录、默认展示等',
-      icon: Icon(Icons.comment_outlined),
-    ),
-    _SettingsModel(
-      type: .dynSetting,
-      subtitle: '过滤、屏蔽、默认展示等',
-      icon: Icon(CustomIcons.motion_photos_on_outlined),
-    ),
-    _SettingsModel(
       type: .styleSetting,
-      subtitle: '横屏适配（平板）、侧栏、列宽、首页、动态红点、主题、字号、图片、帧率等',
+      subtitle: '布局、侧栏、主题、字体、栏位、图片、帧率',
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
+      type: .playSetting,
+      subtitle: '手势、全屏控件、后台播放、简介、字幕',
+      icon: Icon(Icons.touch_app_outlined),
+    ),
+    _SettingsModel(
+      type: .videoSetting,
+      subtitle: '画质、音质、解码、CDN、缓冲',
+      icon: Icon(Icons.video_settings_outlined),
+    ),
+    _SettingsModel(
+      type: .dmSetting,
+      subtitle: '弹幕开关、行高、会员彩色、合并弹幕',
+      icon: Icon(CustomIcons.dm_settings),
+    ),
+    _SettingsModel(
+      type: .recommendSetting,
+      subtitle: '推荐来源、刷新、关键词与用户过滤',
+      icon: Icon(Icons.explore_outlined),
+    ),
+    _SettingsModel(
+      type: .dynSetting,
+      subtitle: '动态页布局、展示、过滤与屏蔽',
+      icon: Icon(CustomIcons.motion_photos_on_outlined),
+    ),
+    _SettingsModel(
+      type: .replySetting,
+      subtitle: '评论展示、反诈、过滤与保留',
+      icon: Icon(Icons.comment_outlined),
+    ),
+    _SettingsModel(
       type: .extraSetting,
-      subtitle: '震动、搜索、收藏、ai、评论、动态、代理、更新检查等',
+      subtitle: '存储、搜索、快捷操作、网络、更新',
       icon: Icon(Icons.extension_outlined),
     ),
     _SettingsModel(
       type: .webdavSetting,
       icon: Icon(MdiIcons.databaseCogOutline),
+    ),
+    _SettingsModel(
+      type: .privacySetting,
+      subtitle: '账号切换、黑名单、设备标识',
+      icon: Icon(Icons.privacy_tip_outlined),
     ),
     _SettingsModel(
       type: .about,
