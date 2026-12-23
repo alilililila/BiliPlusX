@@ -281,7 +281,7 @@ Widget _replyTranslateButton({
 
 Widget _replyActionBarLayout({
   required List<Widget> leftButtons,
-  Widget? rightButton,
+  required List<Widget> rightButtons,
   required bool noPad,
 }) {
   return Row(
@@ -289,9 +289,9 @@ Widget _replyActionBarLayout({
     children: [
       if (!noPad) const SizedBox(width: 36),
       ...leftButtons,
-      if (rightButton != null) ...[
+      if (rightButtons.isNotEmpty) ...[
         const Spacer(),
-        rightButton,
+        ...rightButtons,
       ],
       const SizedBox(width: 5),
     ],
@@ -722,7 +722,8 @@ class ReplyItemGrpc extends StatelessWidget {
 
     return _replyActionBarLayout(
       noPad: noPad,
-      leftButtons: [
+      leftButtons: [ZanButtonGrpc(replyItem: replyItem)],
+      rightButtons: [
         if (onReply != null)
           _replyTextButton(
             label: '回复',
@@ -754,7 +755,6 @@ class ReplyItemGrpc extends StatelessWidget {
           ),
         ?dialogBtn,
       ],
-      rightButton: ZanButtonGrpc(replyItem: replyItem),
     );
   }
 

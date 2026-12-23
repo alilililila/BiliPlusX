@@ -78,9 +78,8 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
             Expanded(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: Wrap(
+                child: Row(
                   spacing: 8,
-                  runSpacing: 8,
                   children: [
                     for (final e in ArchiveFilterType.values)
                       Obx(() {

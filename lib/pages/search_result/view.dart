@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
@@ -107,7 +108,7 @@ class _SearchResultPageState extends State<SearchResultPage>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.only(top: 4),
+              padding: const EdgeInsets.only(top: 12),
               child: SizedBox(
                 height: 42,
                 child: TabBar(
@@ -129,9 +130,7 @@ class _SearchResultPageState extends State<SearchResultPage>
                   isScrollable: true,
                   dividerColor: Colors.transparent,
                   dividerHeight: 0,
-                  splashBorderRadius: const BorderRadius.all(
-                    Radius.circular(6),
-                  ),
+                  splashBorderRadius: Style.mdRadius,
                   tabAlignment: TabAlignment.start,
                   onTap: (index) {
                     if (!_tabController.indexIsChanging) {
