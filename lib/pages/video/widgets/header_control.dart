@@ -474,7 +474,7 @@ class HeaderControlState extends State<HeaderControl>
                     introController.viewLater();
                   },
                   leading: pinkIconChip(const Icon(Icons.watch_later_outlined)),
-                  title: const Text('添加至「稍后再看」', style: titleStyle),
+                  title: const Text('添加到稍后再看', style: titleStyle),
                 ),
                 if (videoDetailCtr.epId == null)
                   ListTile(
