@@ -41,9 +41,6 @@ extension ColorExtension on Color {
     variant: variant,
     brightness: brightness,
     useExpressiveOnContainerColors: false,
-  ).copyWith(
-    // 浅色中性灰底色直接给淡灰
-    onInverseSurface: brightness.isLight ? const Color(0xFFF7F8FA) : null,
   );
 }
 

@@ -296,6 +296,19 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   late final mainAxisExtent = 16 + MediaQuery.textScalerOf(context).scale(14);
+
+  Widget _keyword(String text, {ValueChanged<String>? onLongPress}) =>
+      SearchText(
+        text: text,
+        onTap: _searchController.onClickKeyword,
+        onLongPress: onLongPress,
+        height: 1,
+        maxLines: 1,
+        fontSize: 14,
+        overflow: .ellipsis,
+        padding: const .fromLTRB(11, 8, 11, 0),
+      );
+
   Widget get _buildHistory {
     return Obx(
       () {
@@ -365,15 +378,9 @@ class _SearchPageState extends State<SearchPage> {
                   addAutomaticKeepAlives: false,
                   addRepaintBoundaries: false,
                   childCount: list.length,
-                  (context, index) => SearchText(
-                    text: list[index],
-                    onTap: _searchController.onClickKeyword,
+                  (context, index) => _keyword(
+                    list[index],
                     onLongPress: _searchController.onLongSelect,
-                    height: 1,
-                    maxLines: 1,
-                    fontSize: 14,
-                    overflow: .ellipsis,
-                    padding: const .fromLTRB(11, 8, 11, 0),
                   ),
                 ),
               ),
@@ -451,26 +458,17 @@ class _SearchPageState extends State<SearchPage> {
                 onClick: _searchController.onClickKeyword,
               )
             : SliverGrid(
-                gridDelegate:
-                    const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       mainAxisSpacing: 8,
                       crossAxisSpacing: 8,
-                      mainAxisExtent: 30,
+                      mainAxisExtent: mainAxisExtent,
                     ),
                 delegate: SliverChildBuilderDelegate(
                   addAutomaticKeepAlives: false,
                   addRepaintBoundaries: false,
                   childCount: response.list!.length,
-                  (context, index) => SearchText(
-                    text: response.list![index].showName,
-                    onTap: _searchController.onClickKeyword,
-                    height: 1,
-                    maxLines: 1,
-                    fontSize: 14,
-                    overflow: .ellipsis,
-                    padding: const .fromLTRB(11, 8, 11, 0),
-                  ),
+                  (context, index) => _keyword(response.list![index].showName),
                 ),
               ),
       Error(:final errMsg) => HttpError(
