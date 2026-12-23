@@ -92,7 +92,7 @@ class _SubDetailPageState extends State<SubDetailPage>
           final state = controller.loadingState.value;
           return SidebarPageLayout(
             sidebar: const SizedBox.shrink(),
-            toolbar: const Row(children: [BackButton()]),
+            toolbar: const SidebarToolbar(title: SizedBox.shrink()),
             child: switch (state) {
               Loading() => const Center(child: CircularProgressIndicator()),
               Error(:final errMsg) => Center(
@@ -111,78 +111,56 @@ class _SubDetailPageState extends State<SubDetailPage>
           color: theme.colorScheme.outline,
         );
         return SidebarPageLayout(
-          sidebar: Padding(
-            padding: const .all(16),
-            child: Column(
+          sidebar: SidebarCoverInfo(
+            cover: info.cover,
+            heroTag: controller.heroTag,
+            aspectRatio: 176 / 110,
+            children: [
+              Text(
+                info.title!,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 4),
+              GestureDetector(
+                onTap: () =>
+                    Get.toNamed('/member?mid=${info.upper!.mid}'),
+                child: Text(
+                  info.upper!.name!,
+                  style: TextStyle(color: theme.colorScheme.primary),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text('共${info.mediaCount}条视频', style: style),
+              const SizedBox(height: 4),
+              Text(
+                '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
+                style: style,
+              ),
+            ],
+          ),
+          toolbar: SidebarToolbar(
+            title: Column(
+              mainAxisAlignment: .center,
               crossAxisAlignment: .start,
               children: [
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    Widget cover = NetworkImgLayer(
-                      width: constraints.maxWidth,
-                      height: constraints.maxWidth * 110 / 176,
-                      src: info.cover,
-                      borderRadius: const .all(.circular(6)),
-                    );
-                    if (controller.heroTag != null) {
-                      cover = Hero(tag: controller.heroTag!, child: cover);
-                    }
-                    return cover;
-                  },
-                ),
-                const SizedBox(height: 12),
                 Text(
                   info.title!,
-                  maxLines: 3,
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                  ),
+                  style: theme.textTheme.titleMedium,
                 ),
-                const SizedBox(height: 4),
-                GestureDetector(
-                  onTap: () =>
-                      Get.toNamed('/member?mid=${info.upper!.mid}'),
-                  child: Text(
-                    info.upper!.name!,
-                    style: TextStyle(color: theme.colorScheme.primary),
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text('共${info.mediaCount}条视频', style: style),
-                const SizedBox(height: 4),
                 Text(
-                  '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
-                  style: style,
+                  '共${info.mediaCount}条视频',
+                  style: theme.textTheme.labelMedium,
                 ),
               ],
             ),
-          ),
-          toolbar: Row(
-            children: [
-              const BackButton(),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: .center,
-                  crossAxisAlignment: .start,
-                  children: [
-                    Text(
-                      info.title!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    Text(
-                      '共${info.mediaCount}条视频',
-                      style: theme.textTheme.labelMedium,
-                    ),
-                  ],
-                ),
-              ),
-              pageOrderBtn,
-              const SizedBox(width: 10),
-            ],
+            actions: [pageOrderBtn, const SizedBox(width: 10)],
           ),
           child: refreshIndicator(
             onRefresh: controller.onRefresh,

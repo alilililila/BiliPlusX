@@ -173,108 +173,95 @@ class _FavDetailPageState extends State<FavDetailPage>
         fontSize: 12.5,
         color: theme.colorScheme.outline,
       );
-      return Padding(
-        padding: const .all(16),
-        child: Column(
-          crossAxisAlignment: .start,
-          children: [
-            LayoutBuilder(
-              builder: (context, constraints) => Hero(
-                tag: controller.heroTag,
-                child: NetworkImgLayer(
-                  width: constraints.maxWidth,
-                  height: constraints.maxWidth * 110 / 176,
-                  src: info.cover,
-                  borderRadius: const .all(.circular(6)),
-                ),
+      return SidebarCoverInfo(
+        cover: info.cover,
+        heroTag: controller.heroTag,
+        aspectRatio: 176 / 110,
+        children: [
+          Text(
+            info.title,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: theme.textTheme.titleMedium!.fontSize,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (info.upper case final upper?) ...[
+            const SizedBox(height: 4),
+            GestureDetector(
+              onTap: () => Get.toNamed('/member?mid=${upper.mid}'),
+              child: Text(
+                upper.name ?? '',
+                style: TextStyle(color: theme.colorScheme.primary),
               ),
             ),
-            const SizedBox(height: 12),
-            Text(
-              info.title,
-              maxLines: 3,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: theme.textTheme.titleMedium!.fontSize,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            if (info.upper case final upper?) ...[
-              const SizedBox(height: 4),
-              GestureDetector(
-                onTap: () => Get.toNamed('/member?mid=${upper.mid}'),
-                child: Text(
-                  upper.name ?? '',
-                  style: TextStyle(color: theme.colorScheme.primary),
-                ),
-              ),
-            ],
-            if (info.intro?.isNotEmpty == true) ...[
-              const SizedBox(height: 8),
-              Text(
-                info.intro!,
-                maxLines: 5,
-                overflow: TextOverflow.ellipsis,
-                style: style,
-              ),
-            ],
+          ],
+          if (info.intro?.isNotEmpty == true) ...[
             const SizedBox(height: 8),
             Text(
-              '共${info.mediaCount}条视频 · '
-              '${BiliUtils.isPublicFavText(info.attr)}',
+              info.intro!,
+              maxLines: 5,
+              overflow: TextOverflow.ellipsis,
               style: style,
             ),
           ],
-        ),
+          const SizedBox(height: 8),
+          Text(
+            '共${info.mediaCount}条视频 · '
+            '${BiliUtils.isPublicFavText(info.attr)}',
+            style: style,
+          ),
+        ],
       );
     },
   );
 
-  Widget _buildWideToolbar(bool enableMultiSelect, ThemeData theme) => Row(
-    children: [
-      if (enableMultiSelect) ...[
-        IconButton(
-          tooltip: '取消',
-          onPressed: controller.handleSelect,
-          icon: const Icon(Icons.close_outlined),
-        ),
-        Obx(
-          () => Text(
-            '已选: ${controller.checkedCount}',
-            style: const TextStyle(fontSize: 15),
-          ),
-        ),
-      ] else
-        const BackButton(),
-      if (enableMultiSelect)
-        const Spacer()
-      else
-        Expanded(
-          child: Obx(
-            () {
-              final info = controller.folderInfo.value;
-              return Column(
-                mainAxisAlignment: .center,
-                crossAxisAlignment: .start,
+  Widget _buildWideToolbar(bool enableMultiSelect, ThemeData theme) =>
+      SidebarToolbar(
+        leading: enableMultiSelect
+            ? Row(
+                mainAxisSize: .min,
                 children: [
-                  Text(
-                    info.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
+                  IconButton(
+                    tooltip: '取消',
+                    onPressed: controller.handleSelect,
+                    icon: const Icon(Icons.close_outlined),
                   ),
-                  Text(
-                    '共${info.mediaCount}条视频',
-                    style: theme.textTheme.labelMedium,
+                  Obx(
+                    () => Text(
+                      '已选: ${controller.checkedCount}',
+                      style: const TextStyle(fontSize: 15),
+                    ),
                   ),
                 ],
-              );
-            },
-          ),
-        ),
-      ...enableMultiSelect ? _selectActions(theme) : _actions(theme),
-    ],
-  );
+              )
+            : null,
+        title: enableMultiSelect
+            ? const SizedBox.shrink()
+            : Obx(
+                () {
+                  final info = controller.folderInfo.value;
+                  return Column(
+                    mainAxisAlignment: .center,
+                    crossAxisAlignment: .start,
+                    children: [
+                      Text(
+                        info.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium,
+                      ),
+                      Text(
+                        '共${info.mediaCount}条视频',
+                        style: theme.textTheme.labelMedium,
+                      ),
+                    ],
+                  );
+                },
+              ),
+        actions: enableMultiSelect ? _selectActions(theme) : _actions(theme),
+      );
 
   Widget _buildHeader(bool enableMultiSelect, ThemeData theme) {
     return SliverAppBar.medium(

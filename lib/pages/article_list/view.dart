@@ -71,21 +71,16 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
 
   Widget _buildWide() => SidebarPageLayout(
     sidebar: Obx(() => _buildSidebar(_controller.list.value)),
-    toolbar: Row(
-      children: [
-        const BackButton(),
-        Expanded(
-          child: Obx(
-            () => Text(
-              _controller.list.value?.name ?? '',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-          ),
+    toolbar: SidebarToolbar(
+      title: Obx(
+        () => Text(
+          _controller.list.value?.name ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleMedium,
         ),
-        ..._buildActions(),
-      ],
+      ),
+      actions: _buildActions(),
     ),
     child: refreshIndicator(
       onRefresh: _controller.onRefresh,
@@ -115,81 +110,68 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
       text: '  |  ',
       style: TextStyle(color: colorScheme.outline.withValues(alpha: 0.7)),
     );
-    return Padding(
-      padding: const .all(16),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          if (item.imageUrl?.isNotEmpty == true) ...[
-            LayoutBuilder(
-              builder: (context, constraints) => NetworkImgLayer(
-                width: constraints.maxWidth,
-                height: constraints.maxWidth * 120 / 91,
-                src: item.imageUrl,
-                borderRadius: const .all(.circular(6)),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            item.name!,
-            maxLines: 3,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+    return SidebarCoverInfo(
+      cover: item.imageUrl,
+      aspectRatio: 91 / 120,
+      children: [
+        Text(
+          item.name!,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
           ),
-          if (_controller.author != null) ...[
-            const SizedBox(height: 10),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () =>
-                  Get.toNamed('/member?mid=${_controller.author!.mid}'),
-              child: Row(
-                spacing: 10,
-                children: [
-                  NetworkImgLayer(
-                    width: 30,
-                    height: 30,
-                    src: _controller.author!.face,
-                    type: ImageType.avatar,
-                  ),
-                  Flexible(child: Text(_controller.author!.name!)),
-                ],
-              ),
-            ),
-          ],
+        ),
+        if (_controller.author != null) ...[
           const SizedBox(height: 10),
-          Text.rich(
-            TextSpan(
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () =>
+                Get.toNamed('/member?mid=${_controller.author!.mid}'),
+            child: Row(
+              spacing: 10,
               children: [
-                TextSpan(
-                  text: '${NumUtils.numFormat(item.articlesCount)}篇专栏',
+                NetworkImgLayer(
+                  width: 30,
+                  height: 30,
+                  src: _controller.author!.face,
+                  type: ImageType.avatar,
                 ),
-                divider,
-                TextSpan(text: '${NumUtils.numFormat(item.words)}个字'),
-                divider,
-                TextSpan(text: '${NumUtils.numFormat(item.read)}次阅读'),
+                Flexible(child: Text(_controller.author!.name!)),
               ],
-              style: style,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text.rich(
-            TextSpan(
-              children: [
-                TextSpan(
-                  text: '${DateFormatUtils.dateFormat(item.updateTime)}更新',
-                ),
-                divider,
-                TextSpan(text: '文集号: ${item.id}'),
-              ],
-              style: style,
             ),
           ),
         ],
-      ),
+        const SizedBox(height: 10),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '${NumUtils.numFormat(item.articlesCount)}篇专栏',
+              ),
+              divider,
+              TextSpan(text: '${NumUtils.numFormat(item.words)}个字'),
+              divider,
+              TextSpan(text: '${NumUtils.numFormat(item.read)}次阅读'),
+            ],
+            style: style,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text.rich(
+          TextSpan(
+            children: [
+              TextSpan(
+                text: '${DateFormatUtils.dateFormat(item.updateTime)}更新',
+              ),
+              divider,
+              TextSpan(text: '文集号: ${item.id}'),
+            ],
+            style: style,
+          ),
+        ),
+      ],
     );
   }
 
