@@ -129,6 +129,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   bool isShowing = true;
 
+  Widget? _overlayToolBar;
+  bool? _overlayHasPlayed;
+  bool? _overlayCompleted;
+
   bool get isFullScreen =>
       videoDetailController.plPlayerController.isFullScreen.value;
 
@@ -491,6 +495,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _overlayToolBar = null;
     if (videoDetailController.removeSafeArea) {
       padding = .zero;
     } else {
@@ -659,7 +664,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget _buildOverlayToolBar(double scrollRatio) {
+  Widget _buildOverlayToolBar() {
     final IconData icon;
     final String playStat;
     if (videoDetailController.playedTime == null) {
@@ -683,78 +688,75 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ),
       ],
     );
-    return Opacity(
-      opacity: videoDetailController.scrollRatio.value,
-      child: Container(
-        color: colorScheme.primary,
-        alignment: .topCenter,
-        child: SizedBox(
-          height: kToolbarHeight,
-          child: Stack(
-            clipBehavior: .none,
-            children: [
-              Align(
-                alignment: .centerLeft,
-                child: Row(
-                  mainAxisSize: .min,
-                  children: [
-                    SizedBox(
+    return Container(
+      color: colorScheme.primary,
+      alignment: .topCenter,
+      child: SizedBox(
+        height: kToolbarHeight,
+        child: Stack(
+          clipBehavior: .none,
+          children: [
+            Align(
+              alignment: .centerLeft,
+              child: Row(
+                mainAxisSize: .min,
+                children: [
+                  SizedBox(
+                    width: 42,
+                    height: 34,
+                    child: IconButton(
+                      tooltip: '返回',
+                      icon: Icon(
+                        FontAwesomeIcons.arrowLeft,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                      onPressed: Get.back,
+                    ),
+                  ),
+                  SizedBox(
+                    width: 42,
+                    height: 34,
+                    child: IconButton(
+                      tooltip: '返回主页',
+                      icon: Icon(
+                        FontAwesomeIcons.house,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                      onPressed:
+                          videoDetailController.plPlayerController.onCloseAll,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Center(child: playBtn),
+            Align(
+              alignment: .centerRight,
+              child: videoDetailController.playedTime == null
+                  ? _moreBtn(Colors.white)
+                  : SizedBox(
                       width: 42,
                       height: 34,
                       child: IconButton(
-                        tooltip: '返回',
+                        tooltip: "更多设置",
+                        style: const ButtonStyle(
+                          padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                        ),
+                        onPressed: () =>
+                            (videoDetailController.headerCtrKey.currentState
+                                    as HeaderControlState?)
+                                ?.showSettingSheet(),
                         icon: Icon(
-                          FontAwesomeIcons.arrowLeft,
-                          size: 15,
+                          Icons.more_vert_outlined,
+                          size: 19,
                           color: Colors.white,
                         ),
-                        onPressed: Get.back,
                       ),
                     ),
-                    SizedBox(
-                      width: 42,
-                      height: 34,
-                      child: IconButton(
-                        tooltip: '返回主页',
-                        icon: Icon(
-                          FontAwesomeIcons.house,
-                          size: 15,
-                          color: Colors.white,
-                        ),
-                        onPressed:
-                            videoDetailController.plPlayerController.onCloseAll,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Center(child: playBtn),
-              Align(
-                alignment: .centerRight,
-                child: videoDetailController.playedTime == null
-                    ? _moreBtn(Colors.white)
-                    : SizedBox(
-                        width: 42,
-                        height: 34,
-                        child: IconButton(
-                          tooltip: "更多设置",
-                          style: const ButtonStyle(
-                            padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                          ),
-                          onPressed: () =>
-                              (videoDetailController.headerCtrKey.currentState
-                                      as HeaderControlState?)
-                                  ?.showSettingSheet(),
-                          icon: Icon(
-                            Icons.more_vert_outlined,
-                            size: 19,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -766,6 +768,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         final scrollRatio = videoDetailController.scrollRatio.value;
         if (scrollRatio == 0) {
           return const SizedBox.shrink();
+        }
+        final hasPlayed = videoDetailController.playedTime != null;
+        final completed = plPlayerController?.isCompleted ?? false;
+        if (_overlayToolBar == null ||
+            _overlayHasPlayed != hasPlayed ||
+            _overlayCompleted != completed) {
+          _overlayHasPlayed = hasPlayed;
+          _overlayCompleted = completed;
+          _overlayToolBar = _buildOverlayToolBar();
         }
         return Positioned.fill(
           bottom: -1,
@@ -795,7 +806,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               }
             },
             behavior: .opaque,
-            child: _buildOverlayToolBar(scrollRatio),
+            child: Opacity(
+              opacity: scrollRatio,
+              child: _overlayToolBar,
+            ),
           ),
         );
       },
