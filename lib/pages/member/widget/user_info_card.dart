@@ -1155,8 +1155,9 @@ Widget _headerTitle(TopTitle title) {
       children: [
         Text(
           title.title ?? '',
-          maxLines: 2,
+          maxLines: 1,
           textAlign: .end,
+          overflow: .ellipsis,
           style: const TextStyle(fontSize: 12, color: Colors.white),
         ),
         if (title.subTitle?.isNotEmpty ?? false)
@@ -1185,7 +1186,7 @@ Widget _headerTitle(TopTitle title) {
 Widget _headerWrapper(Widget child) {
   return IgnorePointer(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 200),
+      constraints: const BoxConstraints(maxWidth: 180),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

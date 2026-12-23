@@ -106,55 +106,46 @@ class _SearchResultPageState extends State<SearchResultPage>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TabBar(
-              overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-              splashFactory: NoSplash.splashFactory,
-              padding: const EdgeInsets.only(top: 4, left: 8, right: 8),
-              controller: _tabController,
-              tabs: activeValues
-                  .map(
-                    (item) => Obx(
-                      () {
-                        int count = _searchResultController.count[item.index];
-                        return Tab(
-                          text:
-                              '${item.label}${count != -1 ? ' ${count > 99 ? '99+' : count}' : ''}',
-                        );
-                      },
-                    ),
-                  )
-                  .toList(),
-              isScrollable: true,
-              indicatorWeight: 0,
-              indicatorPadding: const EdgeInsets.symmetric(
-                horizontal: 3,
-                vertical: 8,
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: SizedBox(
+                height: 42,
+                child: TabBar(
+                  controller: _tabController,
+                  tabs: activeValues
+                      .map(
+                        (item) => Obx(
+                          () {
+                            int count =
+                                _searchResultController.count[item.index];
+                            return Tab(
+                              text:
+                                  '${item.label}${count != -1 ? ' ${count > 99 ? '99+' : count}' : ''}',
+                            );
+                          },
+                        ),
+                      )
+                      .toList(),
+                  isScrollable: true,
+                  dividerColor: Colors.transparent,
+                  dividerHeight: 0,
+                  splashBorderRadius: const BorderRadius.all(
+                    Radius.circular(6),
+                  ),
+                  tabAlignment: TabAlignment.start,
+                  onTap: (index) {
+                    if (!_tabController.indexIsChanging) {
+                      final typeIndex = activeValues[index].index;
+                      if (_searchResultController.toTopIndex.value ==
+                          typeIndex) {
+                        _searchResultController.toTopIndex.refresh();
+                      } else {
+                        _searchResultController.toTopIndex.value = typeIndex;
+                      }
+                    }
+                  },
+                ),
               ),
-              indicator: BoxDecoration(
-                color: theme.colorScheme.secondaryContainer,
-                borderRadius: const BorderRadius.all(Radius.circular(20)),
-              ),
-              indicatorSize: TabBarIndicatorSize.tab,
-              labelColor: theme.colorScheme.onSecondaryContainer,
-              labelStyle:
-                  TabBarTheme.of(
-                    context,
-                  ).labelStyle?.copyWith(fontSize: 13) ??
-                  const TextStyle(fontSize: 13),
-              dividerColor: Colors.transparent,
-              dividerHeight: 0,
-              unselectedLabelColor: theme.colorScheme.outline,
-              tabAlignment: TabAlignment.start,
-              onTap: (index) {
-                if (!_tabController.indexIsChanging) {
-                  final typeIndex = activeValues[index].index;
-                  if (_searchResultController.toTopIndex.value == typeIndex) {
-                    _searchResultController.toTopIndex.refresh();
-                  } else {
-                    _searchResultController.toTopIndex.value = typeIndex;
-                  }
-                }
-              },
             ),
             Expanded(
               child: tabBarView(
