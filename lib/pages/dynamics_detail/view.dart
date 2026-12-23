@@ -616,7 +616,12 @@ class _DynamicDetailPageState extends CommonDynPageMultiState<DynamicDetailPage>
     );
     return SliverFloatingHeaderWidget(
       backgroundColor: theme.colorScheme.surface,
-      child: child,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: Grid.smallCardWidth * 2),
+          child: child,
+        ),
+      ),
     );
   }
 

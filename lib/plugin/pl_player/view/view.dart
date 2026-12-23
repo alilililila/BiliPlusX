@@ -1685,7 +1685,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       duration: const Duration(milliseconds: 150),
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
+                          horizontal: 14,
                           vertical: 6,
                         ),
                         decoration: const BoxDecoration(
@@ -1694,7 +1694,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         ),
                         // 定高内容行：各状态胶囊等高，位置不随内容跳变
                         child: SizedBox(
-                          height: 22,
+                          height: 24,
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             spacing: 6,
@@ -1705,7 +1705,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                                 text,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                  fontSize: 13,
+                                  fontSize: 14.5,
                                 ),
                               ),
                             ],

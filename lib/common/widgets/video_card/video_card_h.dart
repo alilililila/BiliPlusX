@@ -22,11 +22,13 @@ class VideoCardH extends StatelessWidget {
     this.onTap,
     this.onViewLater,
     this.onRemove,
+    this.smallFont = false,
   });
   final HorizontalVideoModel videoItem;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
+  final bool smallFont;
 
   void onLongPress() => imageSaveDialog(
     bvid: videoItem.bvid,
@@ -142,6 +144,9 @@ class VideoCardH extends StatelessWidget {
   Widget content(ThemeData theme) {
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
+    final titleFontSize = smallFont
+        ? theme.textTheme.bodyMedium!.fontSize
+        : (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1;
     return Expanded(
       child: Column(
         crossAxisAlignment: .start,
@@ -157,7 +162,7 @@ class VideoCardH extends StatelessWidget {
                         (e) => TextSpan(
                           text: e.text,
                           style: TextStyle(
-                            fontSize: theme.textTheme.bodyMedium!.fontSize,
+                            fontSize: titleFontSize,
                             height: 1.42,
                             letterSpacing: 0.3,
                             color: e.isEm
@@ -176,7 +181,7 @@ class VideoCardH extends StatelessWidget {
                 videoItem.title,
                 textAlign: .start,
                 style: TextStyle(
-                  fontSize: theme.textTheme.bodyMedium!.fontSize,
+                  fontSize: titleFontSize,
                   height: 1.42,
                   letterSpacing: 0.3,
                 ),
@@ -188,7 +193,7 @@ class VideoCardH extends StatelessWidget {
             "$pubdate${videoItem.owner.name}",
             maxLines: 1,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: smallFont ? 12 : 13,
               height: 1,
               color: theme.colorScheme.outline,
               overflow: .ellipsis,
