@@ -110,7 +110,7 @@ class SearchAllUserItem extends StatelessWidget {
               padding: const .only(top: 5),
               child: SizedBox(
                 height:
-                    itemHeight + MediaQuery.textScalerOf(context).scale(60),
+                    itemHeight + MediaQuery.textScalerOf(context).scale(64),
                 child: ListView.builder(
                   itemCount: list.length,
                   scrollDirection: .horizontal,
@@ -226,7 +226,7 @@ Widget _buildVideoItem(
                 video.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: const TextStyle(height: 1.4, fontSize: 12.5),
+                style: const TextStyle(height: 1.4, fontSize: 13.5),
               ),
             ),
             Text(

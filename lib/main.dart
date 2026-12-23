@@ -307,7 +307,15 @@ class MyApp extends StatelessWidget {
         darkScheme = darkScheme.copyWith(primary: BiliColors.pinkDark);
       }
       // 浅色模式背景用纯白：Seed 方案默认会把背景染成带主色调的浅粉白（surface）
-      lightScheme = lightScheme.copyWith(surface: Colors.white);
+      // 同时把中性灰底色（灰底标签/卡片底）调浅一点，减少整体灰感
+      lightScheme = lightScheme.copyWith(
+        surface: Colors.white,
+        onInverseSurface: Color.lerp(
+          lightScheme.onInverseSurface,
+          Colors.white,
+          0.15,
+        ),
+      );
     }
 
     return (

@@ -30,6 +30,7 @@ import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/string_ext.dart';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
+import 'package:PiliPlus/utils/grid.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -152,15 +153,20 @@ class _AudioPageState extends State<AudioPage> {
           right: 20 + padding.right,
           bottom: 30 + padding.bottom,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _buildInfo(colorScheme)),
-            const SizedBox(height: 25),
-            _buildProgressBar(colorScheme),
-            _buildDuration(colorScheme),
-            _buildControls(),
-          ],
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: Grid.smallCardWidth * 2),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(child: _buildInfo(colorScheme)),
+                const SizedBox(height: 25),
+                _buildProgressBar(colorScheme),
+                _buildDuration(colorScheme),
+                _buildControls(),
+              ],
+            ),
+          ),
         ),
       ),
     );
