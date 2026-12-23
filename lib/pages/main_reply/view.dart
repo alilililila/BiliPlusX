@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
@@ -12,7 +13,6 @@ import 'package:PiliPlus/pages/common/reply/reply_footer_mixin.dart';
 import 'package:PiliPlus/pages/main_reply/controller.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
-import 'package:PiliPlus/utils/extension/widget_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
@@ -70,20 +70,34 @@ class _MainReplyPageState extends State<MainReplyPage>
       body: fabAnimWrapper(
         child: refreshIndicator(
           onRefresh: controller.onRefresh,
-          child: Padding(
-            padding: EdgeInsets.only(
-              left: padding.left,
-              right: padding.right,
-            ),
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                buildReplyHeader(),
-                Obx(() => _buildBody(controller.loadingState.value)),
-              ],
-            ),
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: 625,
+                sliver: SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: padding.left,
+                    right: padding.right,
+                  ),
+                  sliver: buildReplyHeader(),
+                ),
+              ),
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: 625,
+                sliver: SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: padding.left,
+                    right: padding.right,
+                  ),
+                  sliver: Obx(
+                    () => _buildBody(controller.loadingState.value),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ).constraintWidth(),
+        ),
       ),
       fab: SlideTransition(
         position: fabAnimation,
@@ -214,7 +228,7 @@ class _MainReplyPageState extends State<MainReplyPage>
             firstFloor: replyItem,
             upMid: controller.upMid,
           ),
-        ).constraintWidth(),
+        ),
       ),
       routeName: 'dynamicDetail-Copy',
     );

@@ -4,6 +4,7 @@ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/simple_colored_box.dart';
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_pinned_header.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
@@ -14,7 +15,6 @@ import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/controller.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
-import 'package:PiliPlus/utils/extension/widget_ext.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
@@ -86,7 +86,7 @@ class VideoReplyReplyPanel extends CommonSlidePage {
             firstFloor: null,
             id: rpId,
           ),
-        ).constraintWidth(),
+        ),
       ),
     );
   }
@@ -193,21 +193,32 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
           if (!isDialogue) ...[
-            if ((widget.firstFloor ?? controller.firstFloor.value)
-                case final firstFloor?)
-              _header(firstFloor)
+            if (widget.firstFloor case final firstFloor?)
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: 625,
+                sliver: _header(firstFloor),
+              )
             else
               Obx(() {
                 final firstFloor = controller.firstFloor.value;
                 if (firstFloor == null) {
                   return const SliverToBoxAdapter();
                 }
-                return _header(firstFloor);
+                return CenteredSliverConstrainedCrossAxis(
+                  maxExtent: 625,
+                  sliver: _header(firstFloor),
+                );
               }),
-            _sortWidget(theme.colorScheme),
+            CenteredSliverConstrainedCrossAxis(
+              maxExtent: 625,
+              sliver: _sortWidget(theme.colorScheme),
+            ),
           ],
-          Obx(
-            () => _buildBody(controller.loadingState.value),
+          CenteredSliverConstrainedCrossAxis(
+            maxExtent: 625,
+            sliver: Obx(
+              () => _buildBody(controller.loadingState.value),
+            ),
           ),
         ],
       ),

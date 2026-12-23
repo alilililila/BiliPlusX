@@ -1,5 +1,6 @@
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/view_safe_area.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
@@ -10,7 +11,6 @@ import 'package:PiliPlus/pages/match_info/controller.dart';
 import 'package:PiliPlus/pages/match_info/widgets/match_info_item.dart';
 import 'package:PiliPlus/pages/video/reply_reply/view.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
-import 'package:PiliPlus/utils/extension/widget_ext.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,13 +42,24 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                Obx(() => _buildInfo(controller.infoState.value)),
-                buildReplyHeader(),
-                Obx(() => replyList(controller.loadingState.value)),
+                CenteredSliverConstrainedCrossAxis(
+                  maxExtent: 625,
+                  sliver: Obx(() => _buildInfo(controller.infoState.value)),
+                ),
+                CenteredSliverConstrainedCrossAxis(
+                  maxExtent: 625,
+                  sliver: buildReplyHeader(),
+                ),
+                CenteredSliverConstrainedCrossAxis(
+                  maxExtent: 625,
+                  sliver: Obx(
+                    () => replyList(controller.loadingState.value),
+                  ),
+                ),
               ],
             ),
           ),
-        ).constraintWidth(),
+        ),
         fab: SlideTransition(
           position: fabAnimation,
           child: fabButton,
@@ -95,7 +106,7 @@ class _MatchInfoPageState extends CommonDynPageState<MatchInfoPage> {
             replyType: controller.replyType,
             firstFloor: replyItem,
           ),
-        ).constraintWidth(),
+        ),
       ),
     );
   }

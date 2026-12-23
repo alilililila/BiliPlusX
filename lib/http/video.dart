@@ -163,7 +163,6 @@ abstract final class VideoHttp {
       'guidance': 1,
       'https_url_req': 1,
       'idx': freshIdx,
-      'ps': 12,
       'mobi_app': 'android_i',
       'network': 'wifi',
       'platform': 'android',
