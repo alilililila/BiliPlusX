@@ -676,17 +676,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       spacing: 2,
       mainAxisSize: .min,
       children: [
-        Icon(icon, color: colorScheme.primary),
+        Icon(icon, color: Colors.white),
         Text(
           '$playStat播放',
-          style: TextStyle(color: colorScheme.primary),
+          style: const TextStyle(color: Colors.white),
         ),
       ],
     );
     return Opacity(
       opacity: videoDetailController.scrollRatio.value,
       child: Container(
-        color: colorScheme.surface,
+        color: colorScheme.primary,
         alignment: .topCenter,
         child: SizedBox(
           height: kToolbarHeight,
@@ -706,7 +706,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         icon: Icon(
                           FontAwesomeIcons.arrowLeft,
                           size: 15,
-                          color: colorScheme.onSurface,
+                          color: Colors.white,
                         ),
                         onPressed: Get.back,
                       ),
@@ -719,7 +719,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         icon: Icon(
                           FontAwesomeIcons.house,
                           size: 15,
-                          color: colorScheme.onSurface,
+                          color: Colors.white,
                         ),
                         onPressed:
                             videoDetailController.plPlayerController.onCloseAll,
@@ -732,7 +732,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               Align(
                 alignment: .centerRight,
                 child: videoDetailController.playedTime == null
-                    ? _moreBtn(colorScheme.onSurface)
+                    ? _moreBtn(Colors.white)
                     : SizedBox(
                         width: 42,
                         height: 34,
@@ -748,7 +748,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           icon: Icon(
                             Icons.more_vert_outlined,
                             size: 19,
-                            color: colorScheme.onSurface,
+                            color: Colors.white,
                           ),
                         ),
                       ),
