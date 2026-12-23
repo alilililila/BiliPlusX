@@ -423,6 +423,11 @@ class HeaderControlState extends State<HeaderControl>
                             return ActionRowLineItem(
                               iconData: Icons.headphones,
                               onTap: () {
+                                if (!isFileSource) {
+                                  Get.back();
+                                  videoDetailCtr.toAudioPage();
+                                  return;
+                                }
                                 plPlayerController.onlyPlayAudio.value =
                                     !onlyPlayAudio;
                                 final player =

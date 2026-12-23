@@ -137,26 +137,26 @@ class UserInfoCard extends StatelessWidget {
       onTap: onTap,
       onLongPress: PlatformUtils.isMobile ? onShowCount : null,
       onSecondaryTap: PlatformUtils.isDesktop ? onShowCount : null,
-      child: Align(
-        alignment: type.alignment,
-        widthFactor: 1.0,
-        child: Column(
-          mainAxisSize: .min,
-          children: [
-            Text(
-              NumUtils.numFormat(count),
-              style: const TextStyle(fontSize: 14),
+      child: Column(
+        mainAxisSize: .min,
+        children: [
+          Text(
+            NumUtils.numFormat(count),
+            maxLines: 1,
+            softWrap: false,
+            style: const TextStyle(fontSize: 14),
+          ),
+          Text(
+            type.title,
+            maxLines: 1,
+            softWrap: false,
+            style: TextStyle(
+              height: 1.2,
+              fontSize: 12,
+              color: colorScheme.outline,
             ),
-            Text(
-              type.title,
-              style: TextStyle(
-                height: 1.2,
-                fontSize: 12,
-                color: colorScheme.outline,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -458,6 +458,7 @@ class UserInfoCard extends StatelessWidget {
     mainAxisSize: .min,
     children: [
       ProfileStatBar(
+        padding: const .symmetric(vertical: 8),
         child: Row(
           children: UserInfoType.values
               .map(

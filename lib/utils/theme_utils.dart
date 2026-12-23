@@ -49,7 +49,7 @@ abstract final class ThemeUtils {
         titleMedium: textStyle,
         titleSmall: textStyle,
         bodyLarge: textStyle,
-        bodyMedium: textStyle,
+        bodyMedium: textStyle.copyWith(fontSize: 14.5),
         bodySmall: textStyle,
         labelLarge: textStyle,
         labelMedium: textStyle,
@@ -61,7 +61,9 @@ abstract final class ThemeUtils {
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
-      textTheme: textTheme,
+      textTheme:
+          textTheme ??
+          const TextTheme(bodyMedium: TextStyle(fontSize: 14.5)),
       appBarTheme: AppBarTheme(
         elevation: 0,
         titleSpacing: 0,

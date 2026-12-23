@@ -1,6 +1,7 @@
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
+import 'package:PiliPlus/common/widgets/sidebar_page_layout.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models_new/sub/sub/list.dart';
 import 'package:PiliPlus/models_new/sub/sub_detail/data.dart';
@@ -56,29 +57,155 @@ class _SubDetailPageState extends State<SubDetailPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
-    return Material(
-      color: theme.colorScheme.surface,
-      child: refreshIndicator(
-        onRefresh: controller.onRefresh,
-        child: CustomScrollView(
-          controller: controller.scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            _appBar(theme, padding),
-            SliverPadding(
-              padding: EdgeInsets.only(
-                top: 7,
-                left: padding.left,
-                right: padding.right,
-                bottom: padding.bottom + 100,
-              ),
-              sliver: Obx(
-                () => _buildBody(controller.loadingState.value),
-              ),
+    final isWide = MediaQuery.isTabletOf(context);
+    final Widget child = isWide
+        ? _buildWide(theme, padding)
+        : refreshIndicator(
+            onRefresh: controller.onRefresh,
+            child: CustomScrollView(
+              controller: controller.scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                _appBar(theme, padding),
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: 7,
+                    left: padding.left,
+                    right: padding.right,
+                    bottom: padding.bottom + 100,
+                  ),
+                  sliver: Obx(
+                    () => _buildBody(controller.loadingState.value),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
+          );
+    return Material(color: theme.colorScheme.surface, child: child);
+  }
+
+  Widget _buildWide(ThemeData theme, EdgeInsets padding) {
+    return Obx(
+      () {
+        final info = controller.subInfo;
+        if (info == null) {
+          final state = controller.loadingState.value;
+          return SidebarPageLayout(
+            sidebar: const SizedBox.shrink(),
+            toolbar: const Row(children: [BackButton()]),
+            child: switch (state) {
+              Loading() => const Center(child: CircularProgressIndicator()),
+              Error(:final errMsg) => Center(
+                child: HttpError(
+                  errMsg: errMsg,
+                  onReload: controller.onReload,
+                ),
+              ),
+              _ => const SizedBox.shrink(),
+            },
+          );
+        }
+        final style = TextStyle(
+          height: 1.2,
+          fontSize: 12.5,
+          color: theme.colorScheme.outline,
+        );
+        return SidebarPageLayout(
+          sidebar: Padding(
+            padding: const .all(16),
+            child: Column(
+              crossAxisAlignment: .start,
+              children: [
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    Widget cover = NetworkImgLayer(
+                      width: constraints.maxWidth,
+                      height: constraints.maxWidth * 110 / 176,
+                      src: info.cover,
+                      borderRadius: const .all(.circular(6)),
+                    );
+                    if (controller.heroTag != null) {
+                      cover = Hero(tag: controller.heroTag!, child: cover);
+                    }
+                    return cover;
+                  },
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  info.title!,
+                  maxLines: 3,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                GestureDetector(
+                  onTap: () =>
+                      Get.toNamed('/member?mid=${info.upper!.mid}'),
+                  child: Text(
+                    info.upper!.name!,
+                    style: TextStyle(color: theme.colorScheme.primary),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text('共${info.mediaCount}条视频', style: style),
+                const SizedBox(height: 4),
+                Text(
+                  '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
+                  style: style,
+                ),
+              ],
+            ),
+          ),
+          toolbar: Row(
+            children: [
+              const BackButton(),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: .center,
+                  crossAxisAlignment: .start,
+                  children: [
+                    Text(
+                      info.title!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    Text(
+                      '共${info.mediaCount}条视频',
+                      style: theme.textTheme.labelMedium,
+                    ),
+                  ],
+                ),
+              ),
+              pageOrderBtn,
+              const SizedBox(width: 10),
+            ],
+          ),
+          child: refreshIndicator(
+            onRefresh: controller.onRefresh,
+            child: CustomScrollView(
+              controller: controller.scrollController,
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    top: 7,
+                    left: padding.left,
+                    right: padding.right,
+                    bottom: 100,
+                  ),
+                  sliver: Obx(
+                    () => _buildBody(controller.loadingState.value),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 

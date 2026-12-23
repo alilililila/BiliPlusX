@@ -591,6 +591,7 @@ class ReplyItemGrpc extends StatelessWidget {
       style: const TextStyle(
         height: 1.6,
         fontSize: _replyContentFontSize,
+        fontWeight: FontWeight.w500,
       ),
       maxLines: replyLevel == 1 ? replyLengthLimit : null,
       TextSpan(
@@ -818,6 +819,7 @@ class ReplyItemGrpc extends StatelessWidget {
           style: TextStyle(
             height: 1.5,
             fontSize: _replyContentFontSize - 0.5,
+            fontWeight: FontWeight.w500,
             color: colorScheme.onSurface.withValues(alpha: 0.85),
           ),
           overflow: TextOverflow.ellipsis,

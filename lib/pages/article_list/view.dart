@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_reverse.dart';
+import 'package:PiliPlus/common/widgets/sidebar_page_layout.dart';
 import 'package:PiliPlus/http/constants.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/image_type.dart';
@@ -43,29 +44,177 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: colorScheme.surface,
-      child: refreshIndicator(
-        onRefresh: _controller.onRefresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            Obx(() => _buildHeader(_controller.list.value)),
-            SliverPadding(
-              padding: EdgeInsets.only(
-                left: padding.left,
-                right: padding.right,
-                bottom: padding.bottom + 100,
+    final isWide = MediaQuery.isTabletOf(context);
+    final Widget child = isWide
+        ? _buildWide()
+        : refreshIndicator(
+            onRefresh: _controller.onRefresh,
+            child: CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                Obx(() => _buildHeader(_controller.list.value)),
+                SliverPadding(
+                  padding: EdgeInsets.only(
+                    left: padding.left,
+                    right: padding.right,
+                    bottom: padding.bottom + 100,
+                  ),
+                  sliver: Obx(
+                    () => _buildBody(_controller.loadingState.value),
+                  ),
+                ),
+              ],
+            ),
+          );
+    return Material(color: colorScheme.surface, child: child);
+  }
+
+  Widget _buildWide() => SidebarPageLayout(
+    sidebar: Obx(() => _buildSidebar(_controller.list.value)),
+    toolbar: Row(
+      children: [
+        const BackButton(),
+        Expanded(
+          child: Obx(
+            () => Text(
+              _controller.list.value?.name ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+        ),
+        ..._buildActions(),
+      ],
+    ),
+    child: refreshIndicator(
+      onRefresh: _controller.onRefresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.only(
+              top: 7,
+              left: padding.left,
+              right: padding.right,
+              bottom: 100,
+            ),
+            sliver: Obx(
+              () => _buildBody(_controller.loadingState.value),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildSidebar(ArticleListInfo? item) {
+    if (item == null) return const SizedBox.shrink();
+    final style = TextStyle(color: colorScheme.onSurfaceVariant);
+    final divider = TextSpan(
+      text: '  |  ',
+      style: TextStyle(color: colorScheme.outline.withValues(alpha: 0.7)),
+    );
+    return Padding(
+      padding: const .all(16),
+      child: Column(
+        crossAxisAlignment: .start,
+        children: [
+          if (item.imageUrl?.isNotEmpty == true) ...[
+            LayoutBuilder(
+              builder: (context, constraints) => NetworkImgLayer(
+                width: constraints.maxWidth,
+                height: constraints.maxWidth * 120 / 91,
+                src: item.imageUrl,
+                borderRadius: const .all(.circular(6)),
               ),
-              sliver: Obx(
-                () => _buildBody(_controller.loadingState.value),
+            ),
+            const SizedBox(height: 12),
+          ],
+          Text(
+            item.name!,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          if (_controller.author != null) ...[
+            const SizedBox(height: 10),
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () =>
+                  Get.toNamed('/member?mid=${_controller.author!.mid}'),
+              child: Row(
+                spacing: 10,
+                children: [
+                  NetworkImgLayer(
+                    width: 30,
+                    height: 30,
+                    src: _controller.author!.face,
+                    type: ImageType.avatar,
+                  ),
+                  Flexible(child: Text(_controller.author!.name!)),
+                ],
               ),
             ),
           ],
-        ),
+          const SizedBox(height: 10),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${NumUtils.numFormat(item.articlesCount)}篇专栏',
+                ),
+                divider,
+                TextSpan(text: '${NumUtils.numFormat(item.words)}个字'),
+                divider,
+                TextSpan(text: '${NumUtils.numFormat(item.read)}次阅读'),
+              ],
+              style: style,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: '${DateFormatUtils.dateFormat(item.updateTime)}更新',
+                ),
+                divider,
+                TextSpan(text: '文集号: ${item.id}'),
+              ],
+              style: style,
+            ),
+          ),
+        ],
       ),
     );
   }
+
+  List<Widget> _buildActions() => [
+    PopupMenuButton<bool>(
+      icon: _reverse
+          ? const Icon(MdiIcons.sortNumericDescending)
+          : const Icon(MdiIcons.sortNumericAscending),
+      initialValue: _reverse,
+      tooltip: '排序方式',
+      onSelected: (value) => setState(() => _reverse = value),
+      itemBuilder: (context) => const [
+        PopupMenuItem(value: false, child: Text('正序')),
+        PopupMenuItem(value: true, child: Text('倒序')),
+      ],
+    ),
+    IconButton(
+      tooltip: '浏览器打开',
+      onPressed: () => PageUtils.inAppWebview(
+        '${HttpString.baseUrl}/read/mobile-readlist/rl${_controller.id}',
+      ),
+      icon: const Icon(Icons.open_in_browser_outlined, size: 19),
+    ),
+    const SizedBox(width: 10),
+  ];
 
   @override
   Widget get gridSkeleton => SliverPadding(
@@ -197,28 +346,7 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
           ),
         ),
       ),
-      actions: [
-        PopupMenuButton<bool>(
-          icon: _reverse
-              ? const Icon(MdiIcons.sortNumericDescending)
-              : const Icon(MdiIcons.sortNumericAscending),
-          initialValue: _reverse,
-          tooltip: '排序方式',
-          onSelected: (value) => setState(() => _reverse = value),
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: false, child: Text('正序')),
-            PopupMenuItem(value: true, child: Text('倒序')),
-          ],
-        ),
-        IconButton(
-          tooltip: '浏览器打开',
-          onPressed: () => PageUtils.inAppWebview(
-            '${HttpString.baseUrl}/read/mobile-readlist/rl${_controller.id}',
-          ),
-          icon: const Icon(Icons.open_in_browser_outlined, size: 19),
-        ),
-        const SizedBox(width: 10),
-      ],
+      actions: _buildActions(),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/sidebar_page_layout.dart';
 import 'package:PiliPlus/http/fav.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/common/fav_order_type.dart';
@@ -54,6 +55,7 @@ class _FavDetailPageState extends State<FavDetailPage>
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isWide = MediaQuery.isTabletOf(context);
     padding = MediaQuery.viewPaddingOf(context);
     return Obx(
       () {
@@ -101,35 +103,178 @@ class _FavDetailPageState extends State<FavDetailPage>
                     : const SizedBox.shrink(),
               ),
             ),
-            body: refreshIndicator(
-              onRefresh: controller.onRefresh,
-              child: CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                controller: controller.scrollController,
-                slivers: [
-                  _buildHeader(enableMultiSelect, theme),
-                  SliverPadding(
-                    padding: EdgeInsets.only(
-                      left: padding.left,
-                      right: padding.right,
-                      bottom: padding.bottom + 100,
-                    ),
-                    sliver: Obx(
-                      () => _buildBody(
-                        enableMultiSelect,
-                        theme,
-                        controller.loadingState.value,
-                      ),
+            body: isWide
+                ? _buildWide(enableMultiSelect, theme)
+                : refreshIndicator(
+                    onRefresh: controller.onRefresh,
+                    child: CustomScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      controller: controller.scrollController,
+                      slivers: [
+                        _buildHeader(enableMultiSelect, theme),
+                        SliverPadding(
+                          padding: EdgeInsets.only(
+                            left: padding.left,
+                            right: padding.right,
+                            bottom: padding.bottom + 100,
+                          ),
+                          sliver: Obx(
+                            () => _buildBody(
+                              enableMultiSelect,
+                              theme,
+                              controller.loadingState.value,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         );
       },
     );
   }
+
+  Widget _buildWide(bool enableMultiSelect, ThemeData theme) =>
+      SidebarPageLayout(
+        sidebar: _buildWideSidebar(theme),
+        toolbar: _buildWideToolbar(enableMultiSelect, theme),
+        child: refreshIndicator(
+          onRefresh: controller.onRefresh,
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            controller: controller.scrollController,
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.only(
+                  top: 7,
+                  left: padding.left,
+                  right: padding.right,
+                  bottom: 100,
+                ),
+                sliver: Obx(
+                  () => _buildBody(
+                    enableMultiSelect,
+                    theme,
+                    controller.loadingState.value,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+  Widget _buildWideSidebar(ThemeData theme) => Obx(
+    () {
+      final info = controller.folderInfo.value;
+      final style = TextStyle(
+        height: 1.2,
+        fontSize: 12.5,
+        color: theme.colorScheme.outline,
+      );
+      return Padding(
+        padding: const .all(16),
+        child: Column(
+          crossAxisAlignment: .start,
+          children: [
+            LayoutBuilder(
+              builder: (context, constraints) => Hero(
+                tag: controller.heroTag,
+                child: NetworkImgLayer(
+                  width: constraints.maxWidth,
+                  height: constraints.maxWidth * 110 / 176,
+                  src: info.cover,
+                  borderRadius: const .all(.circular(6)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              info.title,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: theme.textTheme.titleMedium!.fontSize,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            if (info.upper case final upper?) ...[
+              const SizedBox(height: 4),
+              GestureDetector(
+                onTap: () => Get.toNamed('/member?mid=${upper.mid}'),
+                child: Text(
+                  upper.name ?? '',
+                  style: TextStyle(color: theme.colorScheme.primary),
+                ),
+              ),
+            ],
+            if (info.intro?.isNotEmpty == true) ...[
+              const SizedBox(height: 8),
+              Text(
+                info.intro!,
+                maxLines: 5,
+                overflow: TextOverflow.ellipsis,
+                style: style,
+              ),
+            ],
+            const SizedBox(height: 8),
+            Text(
+              '共${info.mediaCount}条视频 · '
+              '${BiliUtils.isPublicFavText(info.attr)}',
+              style: style,
+            ),
+          ],
+        ),
+      );
+    },
+  );
+
+  Widget _buildWideToolbar(bool enableMultiSelect, ThemeData theme) => Row(
+    children: [
+      if (enableMultiSelect) ...[
+        IconButton(
+          tooltip: '取消',
+          onPressed: controller.handleSelect,
+          icon: const Icon(Icons.close_outlined),
+        ),
+        Obx(
+          () => Text(
+            '已选: ${controller.checkedCount}',
+            style: const TextStyle(fontSize: 15),
+          ),
+        ),
+      ] else
+        const BackButton(),
+      if (enableMultiSelect)
+        const Spacer()
+      else
+        Expanded(
+          child: Obx(
+            () {
+              final info = controller.folderInfo.value;
+              return Column(
+                mainAxisAlignment: .center,
+                crossAxisAlignment: .start,
+                children: [
+                  Text(
+                    info.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    '共${info.mediaCount}条视频',
+                    style: theme.textTheme.labelMedium,
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
+      ...enableMultiSelect ? _selectActions(theme) : _actions(theme),
+    ],
+  );
 
   Widget _buildHeader(bool enableMultiSelect, ThemeData theme) {
     return SliverAppBar.medium(
