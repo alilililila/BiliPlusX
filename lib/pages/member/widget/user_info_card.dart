@@ -1154,9 +1154,9 @@ Widget _headerTitle(TopTitle title) {
       crossAxisAlignment: .end,
       children: [
         Text(
-          title.title!,
-          maxLines: 1,
-          overflow: .ellipsis,
+          title.title ?? '',
+          maxLines: 2,
+          textAlign: .end,
           style: const TextStyle(fontSize: 12, color: Colors.white),
         ),
         if (title.subTitle?.isNotEmpty ?? false)
@@ -1185,7 +1185,7 @@ Widget _headerTitle(TopTitle title) {
 Widget _headerWrapper(Widget child) {
   return IgnorePointer(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 125),
+      constraints: const BoxConstraints(maxWidth: 200),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
