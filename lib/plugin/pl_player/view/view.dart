@@ -1638,7 +1638,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         SpeedLockHint.swipeUpToLock => (
                           const Icon(
                             Icons.keyboard_double_arrow_up_rounded,
-                            size: 20,
+                            size: 23,
                             color: Colors.white,
                           ),
                           '上滑锁定倍速播放',
@@ -1646,7 +1646,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         SpeedLockHint.releaseToLock => (
                           const Icon(
                             Icons.lock_rounded,
-                            size: 20,
+                            size: 23,
                             color: Colors.white,
                           ),
                           '松手锁定$speedText',
@@ -1658,7 +1658,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         SpeedLockHint.swipeDownToUnlock => (
                           const Icon(
                             Icons.keyboard_double_arrow_down_rounded,
-                            size: 20,
+                            size: 23,
                             color: Colors.white,
                           ),
                           '下滑退出$speedText',
@@ -1666,7 +1666,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         SpeedLockHint.releaseToUnlock => (
                           const Icon(
                             Icons.lock_open_rounded,
-                            size: 20,
+                            size: 23,
                             color: Colors.white,
                           ),
                           '松手退出$speedText',
@@ -1807,7 +1807,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                               ? Icons.volume_down
                               : Icons.volume_up,
                           color: Colors.white,
-                          size: 22.0,
+                          size: 24.0,
                         ),
                         const SizedBox(width: 2.0),
                         Text(
@@ -1853,7 +1853,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                             ? Icons.brightness_medium
                             : Icons.brightness_high,
                         color: Colors.white,
-                        size: 20.0,
+                        size: 23.0,
                       ),
                       const SizedBox(width: 2.0),
                       Text(
