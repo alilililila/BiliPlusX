@@ -157,8 +157,7 @@ class VideoCardH extends StatelessWidget {
                         (e) => TextSpan(
                           text: e.text,
                           style: TextStyle(
-                            fontSize:
-                                (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1,
+                            fontSize: theme.textTheme.bodyMedium!.fontSize,
                             height: 1.42,
                             letterSpacing: 0.3,
                             color: e.isEm
@@ -177,7 +176,7 @@ class VideoCardH extends StatelessWidget {
                 videoItem.title,
                 textAlign: .start,
                 style: TextStyle(
-                  fontSize: (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1,
+                  fontSize: theme.textTheme.bodyMedium!.fontSize,
                   height: 1.42,
                   letterSpacing: 0.3,
                 ),
@@ -189,7 +188,7 @@ class VideoCardH extends StatelessWidget {
             "$pubdate${videoItem.owner.name}",
             maxLines: 1,
             style: TextStyle(
-              fontSize: 13,
+              fontSize: 12,
               height: 1,
               color: theme.colorScheme.outline,
               overflow: .ellipsis,
