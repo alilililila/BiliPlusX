@@ -61,7 +61,6 @@ import 'package:PiliPlus/services/shutdown_timer_service.dart'
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/max_screen_size.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
@@ -539,34 +538,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         return SimpleScaffold(
           appBar: removeAppBar(isFullScreen)
               ? null
-              : Obx(
-                  () {
-                    final scrollRatio = videoDetailController.scrollRatio.value;
-                    final brightness = colorScheme.brightness;
-                    final Brightness statusBarBrightness;
-                    final Brightness statusBarIconBrightness;
-                    final backgroundColor = isPortrait && scrollRatio > 0
-                        ? Color.lerp(
-                            Colors.black,
-                            colorScheme.surface,
-                            scrollRatio,
-                          )!
-                        : Colors.black;
-                    if (isPortrait && scrollRatio >= 0.5) {
-                      statusBarBrightness = brightness;
-                      statusBarIconBrightness = brightness.reverse;
-                    } else {
-                      statusBarBrightness = .dark;
-                      statusBarIconBrightness = .light;
-                    }
-                    return SimpleAppBar(
-                      height: padding.top,
-                      backgroundColor: backgroundColor,
-                      brightness: brightness,
-                      statusBarBrightness: statusBarBrightness,
-                      statusBarIconBrightness: statusBarIconBrightness,
-                    );
-                  },
+              : SimpleAppBar(
+                  height: padding.top,
+                  brightness: colorScheme.brightness,
                 ),
           body: ExtendedNestedScrollView(
             onlyOneScrollInBody: true,
@@ -706,7 +680,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                     height: 34,
                     child: IconButton(
                       tooltip: '返回',
-                      icon: Icon(
+                      icon: const Icon(
                         FontAwesomeIcons.arrowLeft,
                         size: 15,
                         color: Colors.white,
@@ -719,7 +693,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                     height: 34,
                     child: IconButton(
                       tooltip: '返回主页',
-                      icon: Icon(
+                      icon: const Icon(
                         FontAwesomeIcons.house,
                         size: 15,
                         color: Colors.white,
@@ -748,7 +722,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                             (videoDetailController.headerCtrKey.currentState
                                     as HeaderControlState?)
                                 ?.showSettingSheet(),
-                        icon: Icon(
+                        icon: const Icon(
                           Icons.more_vert_outlined,
                           size: 19,
                           color: Colors.white,

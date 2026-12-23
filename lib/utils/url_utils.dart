@@ -1,6 +1,7 @@
 import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/search.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
+import 'package:PiliPlus/utils/accounts/account_manager/account_mgr.dart';
 import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:dio/dio.dart';
@@ -17,7 +18,10 @@ abstract final class UrlUtils {
         options: Options(
           followRedirects: false,
           validateStatus: (status) => 200 <= status! && status < 400,
-          extra: {'account': AnonymousAccount()},
+          extra: {
+            'account': AnonymousAccount(),
+            AccountManager.suppressErrorToastKey: true,
+          },
         ),
       );
       redirectUrl = response.headers['location']?.firstOrNull;
