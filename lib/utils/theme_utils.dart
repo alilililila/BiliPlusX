@@ -35,24 +35,27 @@ abstract final class ThemeUtils {
     final fontWeight = Pref.appFontWeight;
     final fontFamily = FontUtils.fontFamily;
 
-    final textStyle = TextStyle(fontWeight: fontWeight);
-    final textTheme = TextTheme(
-      displayLarge: textStyle,
-      displayMedium: textStyle,
-      displaySmall: textStyle,
-      headlineLarge: textStyle,
-      headlineMedium: textStyle,
-      headlineSmall: textStyle,
-      titleLarge: textStyle,
-      titleMedium: textStyle,
-      titleSmall: textStyle,
-      bodyLarge: textStyle,
-      bodyMedium: textStyle,
-      bodySmall: textStyle,
-      labelLarge: textStyle,
-      labelMedium: textStyle,
-      labelSmall: textStyle,
-    );
+    TextTheme? textTheme;
+    if (fontWeight != .normal) {
+      final textStyle = TextStyle(fontWeight: fontWeight);
+      textTheme = TextTheme(
+        displayLarge: textStyle,
+        displayMedium: textStyle,
+        displaySmall: textStyle,
+        headlineLarge: textStyle,
+        headlineMedium: textStyle,
+        headlineSmall: textStyle,
+        titleLarge: textStyle,
+        titleMedium: textStyle,
+        titleSmall: textStyle,
+        bodyLarge: textStyle,
+        bodyMedium: textStyle,
+        bodySmall: textStyle,
+        labelLarge: textStyle,
+        labelMedium: textStyle,
+        labelSmall: textStyle,
+      );
+    }
 
     final theme = ThemeData(
       useMaterial3: true,

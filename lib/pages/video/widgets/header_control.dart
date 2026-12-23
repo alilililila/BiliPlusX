@@ -604,26 +604,6 @@ class HeaderControlState extends State<HeaderControl>
                     leading: pinkIconChip(const Icon(Icons.download_outlined)),
                     title: const Text('保存字幕', style: titleStyle),
                   ),
-                if (!isFileSource) ...[
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.editPlayUrl();
-                    },
-                    leading: pinkIconChip(const Icon(Icons.link)),
-                    title: const Text('播放地址', style: titleStyle),
-                  ),
-                  ListTile(
-                    dense: true,
-                    onTap: () {
-                      Get.back();
-                      videoDetailCtr.queryVideoUrl(fromReset: true);
-                    },
-                    leading: pinkIconChip(const Icon(Icons.refresh_outlined)),
-                    title: const Text('重载视频', style: titleStyle),
-                  ),
-                ],
                 PopupListTile<SuperResolutionType>(
                   dense: true,
                   leading: const Icon(Icons.stay_current_landscape_outlined),
@@ -750,12 +730,32 @@ class HeaderControlState extends State<HeaderControl>
                         ),
                       ),
                     ),
+                if (!isFileSource)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.editPlayUrl();
+                    },
+                    leading: pinkIconChip(const Icon(Icons.link)),
+                    title: const Text('播放地址', style: titleStyle),
+                  ),
                 if (plPlayerController.videoPlayerController case final player?)
                   ListTile(
                     dense: true,
                     title: const Text('播放信息', style: titleStyle),
                     leading: pinkIconChip(const Icon(Icons.info_outline)),
                     onTap: () => showPlayerInfo(context, player: player),
+                  ),
+                if (!isFileSource)
+                  ListTile(
+                    dense: true,
+                    onTap: () {
+                      Get.back();
+                      videoDetailCtr.queryVideoUrl(fromReset: true);
+                    },
+                    leading: pinkIconChip(const Icon(Icons.refresh_outlined)),
+                    title: const Text('重载视频', style: titleStyle),
                   ),
                 ListTile(
                   dense: true,

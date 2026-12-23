@@ -644,7 +644,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (videoDetailController.playedTime == null) {
       icon = Icons.play_arrow_rounded;
       playStat = '立即';
-    } else if (plPlayerController!.isCompleted) {
+    } else if (plPlayerController?.videoPlayerController != null &&
+        plPlayerController!.isCompleted) {
       icon = CustomIcons.replay_rounded;
       playStat = '重新';
     } else {
@@ -744,7 +745,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           return const SizedBox.shrink();
         }
         final hasPlayed = videoDetailController.playedTime != null;
-        final completed = plPlayerController?.isCompleted ?? false;
+        final completed =
+            hasPlayed &&
+            plPlayerController?.videoPlayerController != null &&
+            plPlayerController!.isCompleted;
         if (_overlayToolBar == null ||
             _overlayHasPlayed != hasPlayed ||
             _overlayCompleted != completed) {
