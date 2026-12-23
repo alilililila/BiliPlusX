@@ -1376,7 +1376,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.enableImgMenu, defaultValue: false);
 
   static bool get showDynDispute =>
-      _setting.get(SettingBoxKey.showDynDispute, defaultValue: false);
+      _setting.get(SettingBoxKey.showDynDispute, defaultValue: true);
 
   static double get touchSlopH => _setting.get(
     SettingBoxKey.touchSlopH,

@@ -58,12 +58,12 @@ class _SettingPageState extends State<SettingPage> {
     ),
     _SettingsModel(
       type: .videoSetting,
-      subtitle: '画质、音质、解码、缓冲、音频输出等',
+      subtitle: '画质、音质、解码、缓冲、音频输出',
       icon: Icon(Icons.video_settings_outlined),
     ),
     _SettingsModel(
       type: .playSetting,
-      subtitle: '双击/长按、全屏、后台播放、弹幕、字幕、底部进度条等',
+      subtitle: '双击/长按、全屏、后台播放、弹幕、字幕、底部进度条',
       icon: Icon(Icons.touch_app_outlined),
     ),
     _SettingsModel(
@@ -73,22 +73,22 @@ class _SettingPageState extends State<SettingPage> {
     ),
     _SettingsModel(
       type: .replySetting,
-      subtitle: '过滤、屏蔽、记录、默认展示等',
+      subtitle: '过滤、屏蔽、记录、默认展示',
       icon: Icon(Icons.comment_outlined),
     ),
     _SettingsModel(
       type: .dynSetting,
-      subtitle: '布局、展示、过滤、屏蔽等',
+      subtitle: '布局、展示、过滤、屏蔽',
       icon: Icon(CustomIcons.motion_photos_on_outlined),
     ),
     _SettingsModel(
       type: .styleSetting,
-      subtitle: '横屏适配（平板）、侧栏、列宽、首页、未读标记、主题、字号、图片、帧率等',
+      subtitle: '横屏适配、侧栏、列宽、首页、未读标记、主题、字号、图片、帧率',
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
       type: .extraSetting,
-      subtitle: '存储、搜索、收藏、AI、消息、网络、代理、更新检查等',
+      subtitle: '存储、搜索、收藏、AI、消息、网络、代理、更新检查',
       icon: Icon(Icons.extension_outlined),
     ),
     _SettingsModel(

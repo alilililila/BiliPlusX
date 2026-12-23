@@ -41,7 +41,7 @@ List<SettingsModel> get dynSettings => [
     title: '显示动态警告/争议信息',
     leading: const Icon(Icons.warning_amber_rounded),
     setKey: SettingBoxKey.showDynDispute,
-    defaultVal: false,
+    defaultVal: true,
     onChanged: (val) => ItemModulesModel.showDynDispute = val,
   ),
   const SwitchModel(
