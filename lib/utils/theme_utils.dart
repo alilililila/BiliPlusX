@@ -47,7 +47,7 @@ abstract final class ThemeUtils {
       titleMedium: textStyle,
       titleSmall: textStyle,
       bodyLarge: textStyle,
-      bodyMedium: textStyle.copyWith(fontSize: 14.5),
+      bodyMedium: textStyle,
       bodySmall: textStyle,
       labelLarge: textStyle,
       labelMedium: textStyle,

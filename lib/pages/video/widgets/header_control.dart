@@ -457,14 +457,12 @@ class HeaderControlState extends State<HeaderControl>
                     ],
                   ),
                 ),
-                const SizedBox(height: 8),
                 Divider(
-                  height: 1,
+                  height: 20,
                   indent: 12,
                   endIndent: 12,
                   color: theme.colorScheme.outline.withValues(alpha: 0.1),
                 ),
-                const SizedBox(height: 6),
                 ListTile(
                   dense: true,
                   onTap: () {
@@ -491,7 +489,9 @@ class HeaderControlState extends State<HeaderControl>
                       Get.back();
                       videoDetailCtr.onDownload(this.context);
                     },
-                    leading: pinkIconChip(const Icon(MdiIcons.folderDownloadOutline)),
+                    leading: pinkIconChip(
+                      const Icon(MdiIcons.folderDownloadOutline),
+                    ),
                     title: const Text('离线缓存', style: titleStyle),
                   ),
                 if (widget.videoDetailCtr.cover.value.isNotEmpty)
@@ -515,7 +515,9 @@ class HeaderControlState extends State<HeaderControl>
                       isFullScreen: isFullScreen,
                     );
                   },
-                  leading: pinkIconChip(const Icon(Icons.hourglass_top_outlined)),
+                  leading: pinkIconChip(
+                    const Icon(Icons.hourglass_top_outlined),
+                  ),
                   title: const Text('定时关闭', style: titleStyle),
                   subtitle: shutdownTimerService.isActive
                       ? ShutdownPanel(
@@ -591,7 +593,9 @@ class HeaderControlState extends State<HeaderControl>
                   ListTile(
                     dense: true,
                     title: const Text('CDN 设置', style: titleStyle),
-                    leading: pinkIconChip(const Icon(MdiIcons.cloudPlusOutline)),
+                    leading: pinkIconChip(
+                      const Icon(MdiIcons.cloudPlusOutline),
+                    ),
                     subtitle: Text(
                       '当前：${VideoUtils.effectiveCdnDesc()}，无法播放请切换',
                       style: subTitleStyle,
@@ -620,7 +624,9 @@ class HeaderControlState extends State<HeaderControl>
                       Get.back();
                       showSetVideoQa();
                     },
-                    leading: pinkIconChip(const Icon(Icons.play_circle_outline)),
+                    leading: pinkIconChip(
+                      const Icon(Icons.play_circle_outline),
+                    ),
                     title: const Text('选择画质', style: titleStyle),
                     subtitle: Text(
                       '当前画质 ${videoDetailCtr.currentVideoQa.value?.desc}',
