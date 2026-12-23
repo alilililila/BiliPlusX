@@ -56,7 +56,7 @@ jobs:
         run: lib/scripts/patch.ps1 Linux
         continue-on-error: true
 
-        - name: Build Linux
+      - name: Build Linux
         run: flutter build linux --release --dart-define-from-file=pili_release.json --no-pub
 
       - name: Package deb
