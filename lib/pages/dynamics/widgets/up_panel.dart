@@ -180,9 +180,9 @@ class _UpPanelState extends State<UpPanel> {
     Widget avatar;
     if (isAll) {
       avatar = DecoratedBox(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: .circle,
-          color: Color(0xFF5CB67B),
+          color: theme.colorScheme.primary,
         ),
         child: Image.asset(
           width: 38,
