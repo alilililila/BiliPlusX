@@ -457,6 +457,14 @@ class HeaderControlState extends State<HeaderControl>
                     ],
                   ),
                 ),
+                const SizedBox(height: 8),
+                Divider(
+                  height: 1,
+                  indent: 12,
+                  endIndent: 12,
+                  color: theme.colorScheme.outline.withValues(alpha: 0.1),
+                ),
+                const SizedBox(height: 6),
                 ListTile(
                   dense: true,
                   onTap: () {

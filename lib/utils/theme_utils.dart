@@ -56,6 +56,12 @@ abstract final class ThemeUtils {
         labelSmall: textStyle,
       );
     }
+    textTheme = (textTheme ?? const TextTheme()).copyWith(
+      bodyMedium: TextStyle(
+        fontWeight: fontWeight,
+        fontSize: 14.5,
+      ),
+    );
 
     final theme = ThemeData(
       useMaterial3: true,
