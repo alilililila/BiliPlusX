@@ -18,7 +18,7 @@ class SidebarPageLayout extends StatelessWidget {
 
   static double sidebarWidthOf(BuildContext context) {
     final width = MediaQuery.widthOf(context);
-    return math.min(310.0, math.max(250.0, width * 0.28));
+    return math.min(280.0, math.max(230.0, width * 0.25));
   }
 
   @override

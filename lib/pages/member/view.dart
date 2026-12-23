@@ -10,6 +10,7 @@ import 'package:PiliPlus/common/widgets/loading_widget/loading_widget.dart';
 import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
     show NoOverscrollIndicator;
 import 'package:PiliPlus/common/widgets/scroll_physics.dart' show tabBarView;
+import 'package:PiliPlus/common/widgets/sidebar_page_layout.dart';
 import 'package:PiliPlus/http/live.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/http/user.dart';
@@ -206,8 +207,7 @@ class _MemberPageState extends State<MemberPage> {
     EdgeInsets padding,
     SpaceData response,
   ) {
-    final width = MediaQuery.widthOf(context);
-    final sidebarWidth = math.min(310.0, math.max(250.0, width * 0.28));
+    final sidebarWidth = SidebarPageLayout.sidebarWidthOf(context);
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,

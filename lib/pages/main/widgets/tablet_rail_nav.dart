@@ -23,7 +23,7 @@ class TabletRailNav extends StatelessWidget {
     this.bottomExtras,
   });
 
-  static const double railWidth = 78;
+  static const double railWidth = 72;
 
   final List<NavigationBarType> items;
   final int selectedIndex;
