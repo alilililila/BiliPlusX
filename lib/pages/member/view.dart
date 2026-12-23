@@ -207,7 +207,7 @@ class _MemberPageState extends State<MemberPage> {
     EdgeInsets padding,
     SpaceData response,
   ) {
-    final sidebarWidth = SidebarPageLayout.sidebarWidthOf(context);
+    const sidebarWidth = SidebarPageLayout.sidebarWidth;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
         statusBarColor: Colors.transparent,

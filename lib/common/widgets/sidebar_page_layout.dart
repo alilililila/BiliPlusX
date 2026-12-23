@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,10 +14,7 @@ class SidebarPageLayout extends StatelessWidget {
   final Widget toolbar;
   final Widget child;
 
-  static double sidebarWidthOf(BuildContext context) {
-    final width = MediaQuery.widthOf(context);
-    return math.min(280.0, math.max(230.0, width * 0.25));
-  }
+  static const double sidebarWidth = 288;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +24,7 @@ class SidebarPageLayout extends StatelessWidget {
       crossAxisAlignment: .stretch,
       children: [
         SizedBox(
-          width: sidebarWidthOf(context),
+          width: sidebarWidth,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: theme.brightness == Brightness.light
