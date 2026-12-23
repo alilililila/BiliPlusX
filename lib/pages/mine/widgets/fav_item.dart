@@ -48,6 +48,7 @@ class FavFolderItem extends StatelessWidget {
             ),
             child: Hero(
               tag: heroTag,
+              flightShuttleBuilder: heroImgShuttle,
               child: NetworkImgLayer(
                 src: item.cover,
                 width: 176,

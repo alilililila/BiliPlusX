@@ -7,6 +7,15 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:cached_network_image_ce/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Hero 飞行时复用来源侧已解码的图片，避免飞行途中闪占位图
+Widget heroImgShuttle(
+  BuildContext context,
+  Animation<double> animation,
+  HeroFlightDirection direction,
+  BuildContext fromContext,
+  BuildContext toContext,
+) => (fromContext.widget as Hero).child;
+
 class NetworkImgLayer extends StatelessWidget {
   const NetworkImgLayer({
     super.key,

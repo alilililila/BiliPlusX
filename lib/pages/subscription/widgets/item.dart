@@ -47,6 +47,7 @@ class SubItem extends StatelessWidget {
                       children: [
                         Hero(
                           tag: heroTag,
+                          flightShuttleBuilder: heroImgShuttle,
                           child: NetworkImgLayer(
                             src: item.cover,
                             width: maxWidth,
