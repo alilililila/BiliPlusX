@@ -72,7 +72,7 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
     return SliverFloatingHeaderWidget(
       backgroundColor: colorScheme.surface,
       child: Padding(
-        padding: const .fromLTRB(12, 0, 12, 4),
+        padding: const .fromLTRB(12, 8, 12, 4),
         child: Row(
           children: [
             Expanded(
@@ -85,15 +85,15 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
                       Obx(() {
                         final selected = controller.selectedType.value == e;
                         return SearchText(
-                          fontSize: 13,
+                          fontSize: 14,
                           text: e.desc,
                           borderRadius: Style.pillRadius,
                           bgColor: selected
                               ? colorScheme.secondaryContainer
-                              : colorScheme.onInverseSurface,
+                              : Colors.transparent,
                           textColor: selected
                               ? colorScheme.onSecondaryContainer
-                              : colorScheme.onSurfaceVariant,
+                              : colorScheme.outline,
                           onTap: (_) => controller
                             ..order = e == .totalrank ? '' : e.name
                             ..selectedType.value = e

@@ -1571,7 +1571,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     const TextStyle textStyle = TextStyle(
       color: Colors.white,
-      fontSize: 14.5,
+      fontSize: 14,
     );
     final isLive = plPlayerController.isLive;
     // 锁定按钮显示在右侧：与截图按钮同组垂直居中
