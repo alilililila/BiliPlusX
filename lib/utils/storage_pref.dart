@@ -568,9 +568,15 @@ abstract final class Pref {
         defaultValue: FlexSchemeVariant.rainbow.index,
       )];
 
+  static double get defaultDanmakuFontScale =>
+      PlatformUtils.isMobile ? 1.2 : 1.65;
+
+  static double get defaultDanmakuFontScaleFS =>
+      PlatformUtils.isMobile ? 1.25 : 2.0;
+
   static double get danmakuFontScaleFS => _setting.get(
     SettingBoxKey.danmakuFontScaleFS,
-    defaultValue: PlatformUtils.isMobile ? 1.05 : 1.7,
+    defaultValue: defaultDanmakuFontScaleFS,
   );
 
   static bool get danmakuMassiveMode =>
@@ -1063,7 +1069,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.autoPiP, defaultValue: false);
 
   static bool get enableSponsorBlock =>
-      _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: false);
+      _setting.get(SettingBoxKey.enableSponsorBlock, defaultValue: true);
 
   static bool get enableHA =>
       _setting.get(SettingBoxKey.enableHA, defaultValue: true);
@@ -1083,7 +1089,7 @@ abstract final class Pref {
 
   static double get danmakuFontScale => _setting.get(
     SettingBoxKey.danmakuFontScale,
-    defaultValue: PlatformUtils.isMobile ? 1.0 : 1.4,
+    defaultValue: defaultDanmakuFontScale,
   );
 
   static double get danmakuDuration =>

@@ -254,6 +254,7 @@ abstract final class SettingBoxKey {
       danmakuOpacity = 'danmakuOpacity',
       danmakuFontScale = 'danmakuFontScale',
       danmakuFontScaleFS = 'danmakuFontScaleFS',
+      danmakuFontScaleMigrated = 'danmakuFontScaleMigrated',
       danmakuDuration = 'danmakuDuration',
       danmakuStaticDuration = 'danmakuStaticDuration',
       danmakuMassiveMode = 'danmakuMassiveMode',

@@ -78,17 +78,17 @@ class _SettingPageState extends State<SettingPage> {
     ),
     _SettingsModel(
       type: .dynSetting,
-      subtitle: '过滤、屏蔽、默认展示等',
+      subtitle: '布局、展示、过滤、屏蔽等',
       icon: Icon(CustomIcons.motion_photos_on_outlined),
     ),
     _SettingsModel(
       type: .styleSetting,
-      subtitle: '横屏适配（平板）、侧栏、列宽、首页、动态红点、主题、字号、图片、帧率等',
+      subtitle: '横屏适配（平板）、侧栏、列宽、首页、未读标记、主题、字号、图片、帧率等',
       icon: Icon(Icons.style_outlined),
     ),
     _SettingsModel(
       type: .extraSetting,
-      subtitle: '震动、搜索、收藏、ai、评论、动态、代理、更新检查等',
+      subtitle: '存储、搜索、收藏、AI、消息、网络、代理、更新检查等',
       icon: Icon(Icons.extension_outlined),
     ),
     _SettingsModel(

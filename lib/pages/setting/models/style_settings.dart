@@ -406,11 +406,11 @@ List<SettingsModel> get styleSettings => [
       arguments: {
         'key': SettingBoxKey.navBarSort,
         'defaultBars': NavigationBarType.values,
-        'title': 'Navbar',
+        'title': '底部导航栏',
       },
     ),
     title: '底部导航栏编辑',
-    subtitle: '删除或调换Navbar',
+    subtitle: '删除或调换底部导航栏',
     leading: const Icon(Icons.toc_outlined),
   ),
   NormalModel(
@@ -430,7 +430,7 @@ List<SettingsModel> get styleSettings => [
   ),
   SwitchModel(
     title: '返回时直接退出',
-    subtitle: '开启后在主页任意tab按返回键都直接退出，关闭则先回到Navbar的第一个tab',
+    subtitle: '开启后在主页任意tab按返回键都直接退出，关闭则先回到底部导航栏的第一个tab',
     leading: const Icon(Icons.exit_to_app_outlined),
     setKey: SettingBoxKey.directExitOnBack,
     defaultVal: false,

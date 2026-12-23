@@ -6,6 +6,8 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 
 abstract final class DanmakuOptions {
+  static const double _baseFontSize = 17.0;
+
   static final Set<int> blockTypes = Pref.danmakuBlockType;
   static bool blockColorful = blockTypes.contains(6);
 
@@ -40,7 +42,8 @@ abstract final class DanmakuOptions {
     double speed = 1.0,
   }) {
     return DanmakuOption(
-      fontSize: 20 * (notFullscreen ? danmakuFontScale : danmakuFontScaleFS),
+      fontSize:
+          _baseFontSize * (notFullscreen ? danmakuFontScale : danmakuFontScaleFS),
       fontWeight: danmakuFontWeight,
       fontFamily: _fontFamily,
       area: danmakuShowArea,

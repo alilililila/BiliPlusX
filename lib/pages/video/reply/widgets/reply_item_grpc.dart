@@ -817,7 +817,7 @@ class ReplyItemGrpc extends StatelessWidget {
         child: TextEllipsis.rich(
           style: TextStyle(
             height: 1.5,
-            fontSize: _replyContentFontSize - 0.5,
+            fontSize: _replyContentFontSize,
             color: colorScheme.onSurface.withValues(alpha: 0.85),
           ),
           overflow: TextOverflow.ellipsis,

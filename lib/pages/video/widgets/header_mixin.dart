@@ -4,6 +4,7 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/danmaku_options.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
@@ -67,6 +68,8 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
     showBottomSheet(
       (context, setState) {
         final theme = Theme.of(context);
+        final defaultFontScale = Pref.defaultDanmakuFontScale;
+        final defaultFontScaleFS = Pref.defaultDanmakuFontScaleFS;
 
         void setOptions() => danmakuController?.updateOption(
           DanmakuOptions.get(
@@ -360,7 +363,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         Text(
                           '字体大小 ${(DanmakuOptions.danmakuFontScale * 100).toStringAsFixed(1)}%',
                         ),
-                        resetBtn(theme, '100.0%', () => updateFontSize(1.0)),
+                        resetBtn(
+                          theme,
+                          '${(defaultFontScale * 100).toStringAsFixed(1)}%',
+                          () => updateFontSize(defaultFontScale),
+                        ),
                       ],
                     ),
                     Padding(
@@ -381,7 +388,11 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         Text(
                           '全屏字体大小 ${(DanmakuOptions.danmakuFontScaleFS * 100).toStringAsFixed(1)}%',
                         ),
-                        resetBtn(theme, '120.0%', () => updateFontSizeFS(1.2)),
+                        resetBtn(
+                          theme,
+                          '${(defaultFontScaleFS * 100).toStringAsFixed(1)}%',
+                          () => updateFontSizeFS(defaultFontScaleFS),
+                        ),
                       ],
                     ),
                     Padding(

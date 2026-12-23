@@ -9,7 +9,9 @@ import 'package:PiliPlus/utils/accounts/account_adapter.dart';
 import 'package:PiliPlus/utils/accounts/account_type_adapter.dart';
 import 'package:PiliPlus/utils/accounts/cookie_jar_adapter.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/set_int_adapter.dart';
+import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:hive_ce/hive.dart';
@@ -72,6 +74,25 @@ abstract final class GStorage {
         },
       ).then((res) => watchProgress = res),
     ]);
+
+    // 旧版默认弹幕字号迁移（基础字号 20→17）
+    if (setting.get(SettingBoxKey.danmakuFontScaleMigrated) != true) {
+      if (setting.get(SettingBoxKey.danmakuFontScale) ==
+          (PlatformUtils.isMobile ? 1.0 : 1.4)) {
+        setting.put(
+          SettingBoxKey.danmakuFontScale,
+          Pref.defaultDanmakuFontScale,
+        );
+      }
+      if (setting.get(SettingBoxKey.danmakuFontScaleFS) ==
+          (PlatformUtils.isMobile ? 1.05 : 1.7)) {
+        setting.put(
+          SettingBoxKey.danmakuFontScaleFS,
+          Pref.defaultDanmakuFontScaleFS,
+        );
+      }
+      setting.put(SettingBoxKey.danmakuFontScaleMigrated, true);
+    }
 
     if (Pref.saveReply) {
       reply = await Hive.openBox<Uint8List>(
