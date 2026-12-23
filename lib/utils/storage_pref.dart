@@ -968,7 +968,7 @@ abstract final class Pref {
 
   static bool get dynamicsWaterfallFlow => _setting.get(
     SettingBoxKey.dynamicsWaterfallFlow,
-    defaultValue: false,
+    defaultValue: true,
   );
 
   static bool get hideTopBar => _setting.get(

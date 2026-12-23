@@ -72,7 +72,7 @@ List<SettingsModel> get dynSettings => [
     subtitle: '关闭会显示为单列',
     leading: const Icon(Icons.view_array_outlined),
     setKey: SettingBoxKey.dynamicsWaterfallFlow,
-    defaultVal: false,
+    defaultVal: true,
     onChanged: (value) {
       GlobalData()
         ..dynamicsWaterfallFlow = value

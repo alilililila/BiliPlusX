@@ -445,10 +445,30 @@ class _SearchPageState extends State<SearchPage> {
   ) {
     return switch (loadingState) {
       Success(:final response) when (response.list?.isNotEmpty ?? false) =>
-        SliverHotKeyword(
-          hotSearchList: response.list!,
-          onClick: _searchController.onClickKeyword,
-        ),
+        isTrending
+            ? SliverHotKeyword(
+                hotSearchList: response.list!,
+                onClick: _searchController.onClickKeyword,
+              )
+            : SliverFixedWrap(
+                mainAxisExtent: mainAxisExtent,
+                spacing: 8,
+                runSpacing: 8,
+                delegate: SliverChildBuilderDelegate(
+                  addAutomaticKeepAlives: false,
+                  addRepaintBoundaries: false,
+                  childCount: response.list!.length,
+                  (context, index) => SearchText(
+                    text: response.list![index].showName,
+                    onTap: _searchController.onClickKeyword,
+                    height: 1,
+                    maxLines: 1,
+                    fontSize: 14,
+                    overflow: .ellipsis,
+                    padding: const .fromLTRB(11, 8, 11, 0),
+                  ),
+                ),
+              ),
       Error(:final errMsg) => HttpError(
         safeArea: false,
         errMsg: errMsg,

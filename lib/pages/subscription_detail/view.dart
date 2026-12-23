@@ -57,9 +57,9 @@ class _SubDetailPageState extends State<SubDetailPage>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final padding = MediaQuery.viewPaddingOf(context);
-    final isWide = MediaQuery.isTabletOf(context);
-    final Widget child = isWide
-        ? _buildWide(theme, padding)
+    final info = controller.subInfo;
+    final Widget child = MediaQuery.isTabletOf(context) && info != null
+        ? _buildWide(theme, padding, info)
         : refreshIndicator(
             onRefresh: controller.onRefresh,
             child: CustomScrollView(
@@ -84,106 +84,86 @@ class _SubDetailPageState extends State<SubDetailPage>
     return Material(color: theme.colorScheme.surface, child: child);
   }
 
-  Widget _buildWide(ThemeData theme, EdgeInsets padding) {
-    return Obx(
-      () {
-        final info = controller.subInfo;
-        if (info == null) {
-          final state = controller.loadingState.value;
-          return SidebarPageLayout(
-            sidebar: const SizedBox.shrink(),
-            toolbar: const SidebarToolbar(title: SizedBox.shrink()),
-            child: switch (state) {
-              Loading() => const Center(child: CircularProgressIndicator()),
-              Error(:final errMsg) => Center(
-                child: HttpError(
-                  errMsg: errMsg,
-                  onReload: controller.onReload,
-                ),
-              ),
-              _ => const SizedBox.shrink(),
-            },
-          );
-        }
-        final style = TextStyle(
-          height: 1.2,
-          fontSize: 12.5,
-          color: theme.colorScheme.outline,
-        );
-        return SidebarPageLayout(
-          sidebar: SidebarCoverInfo(
-            cover: info.cover,
-            heroTag: controller.heroTag,
-            aspectRatio: 176 / 110,
-            children: [
-              Text(
-                info.title!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              GestureDetector(
-                onTap: () =>
-                    Get.toNamed('/member?mid=${info.upper!.mid}'),
-                child: Text(
-                  info.upper!.name!,
-                  style: TextStyle(color: theme.colorScheme.primary),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text('共${info.mediaCount}条视频', style: style),
-              const SizedBox(height: 4),
-              Text(
-                '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
-                style: style,
-              ),
-            ],
-          ),
-          toolbar: SidebarToolbar(
-            title: Column(
-              mainAxisAlignment: .center,
-              crossAxisAlignment: .start,
-              children: [
-                Text(
-                  info.title!,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.titleMedium,
-                ),
-                Text(
-                  '共${info.mediaCount}条视频',
-                  style: theme.textTheme.labelMedium,
-                ),
-              ],
-            ),
-            actions: [pageOrderBtn, const SizedBox(width: 10)],
-          ),
-          child: refreshIndicator(
-            onRefresh: controller.onRefresh,
-            child: CustomScrollView(
-              controller: controller.scrollController,
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.only(
-                    top: 7,
-                    left: padding.left,
-                    right: padding.right,
-                    bottom: 100,
-                  ),
-                  sliver: Obx(
-                    () => _buildBody(controller.loadingState.value),
-                  ),
-                ),
-              ],
+  Widget _buildWide(ThemeData theme, EdgeInsets padding, SubItemModel info) {
+    final style = TextStyle(
+      height: 1.2,
+      fontSize: 12.5,
+      color: theme.colorScheme.outline,
+    );
+    final upper = info.upper;
+    return SidebarPageLayout(
+      sidebar: SidebarCoverInfo(
+        cover: info.cover,
+        heroTag: controller.heroTag,
+        aspectRatio: 176 / 110,
+        children: [
+          Text(
+            info.title ?? '',
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.bold,
             ),
           ),
-        );
-      },
+          if (upper != null) ...[
+            const SizedBox(height: 4),
+            GestureDetector(
+              onTap: () => Get.toNamed('/member?mid=${upper.mid}'),
+              child: Text(
+                upper.name ?? '',
+                style: TextStyle(color: theme.colorScheme.primary),
+              ),
+            ),
+          ],
+          const SizedBox(height: 8),
+          Text('共${info.mediaCount}条视频', style: style),
+          const SizedBox(height: 4),
+          Text(
+            '${NumUtils.numFormat(info.viewCount ?? info.cntInfo?.play)}次播放',
+            style: style,
+          ),
+        ],
+      ),
+      toolbar: SidebarToolbar(
+        title: Column(
+          mainAxisAlignment: .center,
+          crossAxisAlignment: .start,
+          children: [
+            Text(
+              info.title ?? '',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleMedium,
+            ),
+            Text(
+              '共${info.mediaCount}条视频',
+              style: theme.textTheme.labelMedium,
+            ),
+          ],
+        ),
+        actions: [pageOrderBtn, const SizedBox(width: 10)],
+      ),
+      child: refreshIndicator(
+        onRefresh: controller.onRefresh,
+        child: CustomScrollView(
+          controller: controller.scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.only(
+                top: 7,
+                left: padding.left,
+                right: padding.right,
+                bottom: 100,
+              ),
+              sliver: Obx(
+                () => _buildBody(controller.loadingState.value),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -251,7 +231,7 @@ class _SubDetailPageState extends State<SubDetailPage>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            info.title!,
+            info.title ?? '',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleMedium,
@@ -288,7 +268,7 @@ class _SubDetailPageState extends State<SubDetailPage>
                   children: [
                     Expanded(
                       child: Text(
-                        info.title!,
+                        info.title ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -297,14 +277,15 @@ class _SubDetailPageState extends State<SubDetailPage>
                         ),
                       ),
                     ),
-                    GestureDetector(
-                      onTap: () =>
-                          Get.toNamed('/member?mid=${info.upper!.mid}'),
-                      child: Text(
-                        info.upper!.name!,
-                        style: TextStyle(color: theme.colorScheme.primary),
+                    if (info.upper case final upper?)
+                      GestureDetector(
+                        onTap: () =>
+                            Get.toNamed('/member?mid=${upper.mid}'),
+                        child: Text(
+                          upper.name ?? '',
+                          style: TextStyle(color: theme.colorScheme.primary),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: 4),
                     Text('共${info.mediaCount}条视频', style: style),
                     const SizedBox(height: 4),
