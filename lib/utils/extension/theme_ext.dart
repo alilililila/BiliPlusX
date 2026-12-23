@@ -36,18 +36,15 @@ extension ColorExtension on Color {
   ColorScheme asColorSchemeSeed([
     FlexSchemeVariant variant = .material,
     Brightness brightness = .light,
-  ]) {
-    final scheme = SeedColorScheme.fromSeeds(
-      primaryKey: this,
-      variant: variant,
-      brightness: brightness,
-      useExpressiveOnContainerColors: false,
-    );
-    // 浅色下中性灰底色统一取淡灰，避免 Seed 生成的灰偏深
-    return brightness.isLight
-        ? scheme.copyWith(onInverseSurface: const Color(0xFFF5F6F8))
-        : scheme;
-  }
+  ]) => SeedColorScheme.fromSeeds(
+    primaryKey: this,
+    variant: variant,
+    brightness: brightness,
+    useExpressiveOnContainerColors: false,
+  ).copyWith(
+    // 浅色中性灰底色直接给淡灰
+    onInverseSurface: brightness.isLight ? const Color(0xFFF7F8FA) : null,
+  );
 }
 
 extension BrightnessExt on Brightness {
