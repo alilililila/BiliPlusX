@@ -77,7 +77,7 @@ List<SettingsModel> get extraSettings => [
   SplitModel(
     normalModel: const NormalModel.split(
       title: '空降助手',
-      subtitle: '默认开启，点击配置',
+      subtitle: '点击配置',
       leading: Icon(CustomIcons.shield_play_arrow),
     ),
     switchModel: SwitchModel.split(

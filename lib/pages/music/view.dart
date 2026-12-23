@@ -7,6 +7,7 @@ import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
+import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
@@ -61,10 +62,12 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
         appBar: _buildAppBar(),
         body: Padding(
           padding: EdgeInsets.only(left: padding.left, right: padding.right),
-          child: refreshIndicator(
-            onRefresh: controller.onRefresh,
-            child: _buildBody(),
-          ),
+          child: isPortrait
+              ? refreshIndicator(
+                  onRefresh: controller.onRefresh,
+                  child: _buildBody(),
+                )
+              : _buildBody(),
         ),
       ),
     );
@@ -111,30 +114,91 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
           maxWidth - padding.horizontal,
           maxExtent,
         );
-        final child = CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            CenteredSliverConstrainedCrossAxis(
-              maxExtent: maxExtent,
-              sliver: SliverToBoxWithOffsetAdapter(
-                offset: 45,
-                onVisibilityChanged: controller.showTitle.call,
-                child: _buildCard(response, contentWidth),
+        final Widget child;
+        if (isPortrait) {
+          child = CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: maxExtent,
+                sliver: SliverToBoxWithOffsetAdapter(
+                  offset: 45,
+                  onVisibilityChanged: controller.showTitle.call,
+                  child: _buildCard(response, contentWidth),
+                ),
               ),
-            ),
-            CenteredSliverConstrainedCrossAxis(
-              maxExtent: maxExtent,
-              sliver: SliverToBoxAdapter(
-                child: _buildChart(response, contentWidth),
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: maxExtent,
+                sliver: SliverToBoxAdapter(
+                  child: _buildChart(response, contentWidth),
+                ),
               ),
-            ),
-            buildReplyHeader(),
-            CenteredSliverConstrainedCrossAxis(
-              maxExtent: maxExtent,
-              sliver: Obx(() => replyList(controller.loadingState.value)),
-            ),
-          ],
-        );
+              buildReplyHeader(),
+              CenteredSliverConstrainedCrossAxis(
+                maxExtent: maxExtent,
+                sliver: Obx(() => replyList(controller.loadingState.value)),
+              ),
+            ],
+          );
+        } else {
+          const leftFlex = 3;
+          const rightFlex = 2;
+          final sidePadding = max(
+            maxWidth / 2 - Grid.smallCardWidth,
+            0.0,
+          ) / 4;
+          final leftWidth =
+              (maxWidth - padding.horizontal) *
+                  (leftFlex / (leftFlex + rightFlex)) -
+              sidePadding;
+          child = Row(
+            children: [
+              Expanded(
+                flex: leftFlex,
+                child: CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(
+                      padding: EdgeInsets.only(left: sidePadding),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildCard(response, leftWidth),
+                      ),
+                    ),
+                    SliverPadding(
+                      padding: EdgeInsets.only(
+                        left: sidePadding,
+                        bottom: padding.bottom + 100,
+                      ),
+                      sliver: SliverToBoxAdapter(
+                        child: _buildChart(response, leftWidth),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                flex: rightFlex,
+                child: Padding(
+                  padding: EdgeInsets.only(right: sidePadding),
+                  child: MiniScaffold(
+                    body: refreshIndicator(
+                      onRefresh: controller.onRefresh,
+                      child: CustomScrollView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        slivers: [
+                          buildReplyHeader(),
+                          Obx(
+                            () => replyList(controller.loadingState.value),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        }
         return ScaffoldLayout(
           body: child,
           fab: _buildBottom(response),
