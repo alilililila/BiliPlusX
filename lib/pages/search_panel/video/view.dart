@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_floating_header.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart';
 import 'package:PiliPlus/models/common/search/video_search_type.dart';
@@ -78,22 +79,28 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
                 child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
                     for (final e in ArchiveFilterType.values)
-                      Obx(
-                        () => SearchText(
+                      Obx(() {
+                        final selected = controller.selectedType.value == e;
+                        return SearchText(
                           fontSize: 13,
                           text: e.desc,
-                          bgColor: Colors.transparent,
-                          textColor: controller.selectedType.value == e
-                              ? colorScheme.primary
-                              : colorScheme.outline,
+                          borderRadius: Style.pillRadius,
+                          bgColor: selected
+                              ? colorScheme.secondaryContainer
+                              : colorScheme.onInverseSurface,
+                          textColor: selected
+                              ? colorScheme.onSecondaryContainer
+                              : colorScheme.onSurfaceVariant,
                           onTap: (_) => controller
                             ..order = e == .totalrank ? '' : e.name
                             ..selectedType.value = e
                             ..onSortSearch(getBack: false),
-                        ),
-                      ),
+                        );
+                      }),
                   ],
                 ),
               ),

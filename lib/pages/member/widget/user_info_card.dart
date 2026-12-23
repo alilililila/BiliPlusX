@@ -1186,7 +1186,7 @@ Widget _headerTitle(TopTitle title) {
 Widget _headerWrapper(Widget child) {
   return IgnorePointer(
     child: ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 180),
+      constraints: const BoxConstraints(maxWidth: 170),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
