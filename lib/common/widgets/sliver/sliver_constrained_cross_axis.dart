@@ -68,6 +68,12 @@ class CenteredRenderSliverConstrainedCrossAxis
   }
 
   @override
+  bool hitTestSelf({
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) => true;
+
+  @override
   void applyPaintTransform(RenderSliver child, Matrix4 transform) {
     if (_offset.dx != 0) {
       transform.translateByDouble(_offset.dx, 0.0, 0.0, 1.0);

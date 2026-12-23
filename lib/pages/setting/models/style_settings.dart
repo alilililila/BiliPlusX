@@ -15,7 +15,6 @@ import 'package:PiliPlus/common/widgets/stateful_builder.dart';
 import 'package:PiliPlus/models/common/bar_hide_type.dart';
 import 'package:PiliPlus/models/common/danmaku/danmaku_font_sync_mode.dart';
 import 'package:PiliPlus/models/common/dynamic/dynamic_badge_mode.dart';
-import 'package:PiliPlus/models/common/dynamic/up_panel_position.dart';
 import 'package:PiliPlus/models/common/home_tab_type.dart';
 import 'package:PiliPlus/models/common/member/tab_type.dart';
 import 'package:PiliPlus/models/common/mine_tab_type.dart';
@@ -24,7 +23,6 @@ import 'package:PiliPlus/models/common/nav_bar_config.dart';
 import 'package:PiliPlus/models/common/search/search_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_color_type.dart';
 import 'package:PiliPlus/models/common/theme/theme_type.dart';
-import 'package:PiliPlus/pages/dynamics/controller.dart';
 import 'package:PiliPlus/pages/main/controller.dart';
 import 'package:PiliPlus/pages/mine/controller.dart';
 import 'package:PiliPlus/pages/setting/models/model.dart';
@@ -216,58 +214,6 @@ List<SettingsModel> get styleSettings => [
     leading: Icon(Icons.dark_mode_outlined),
     setKey: SettingBoxKey.darkVideoPage,
     defaultVal: false,
-  ),
-  SwitchModel(
-    title: '动态页启用瀑布流',
-    subtitle: '关闭会显示为单列',
-    leading: const Icon(Icons.view_array_outlined),
-    setKey: SettingBoxKey.dynamicsWaterfallFlow,
-    defaultVal: Pref.horizontalScreen,
-    onChanged: (value) {
-      GlobalData()
-        ..dynamicsWaterfallFlow = value
-        ..notifySettingsChanged();
-    },
-  ),
-  PopupModel(
-    title: '动态页UP主显示位置',
-    leading: const Icon(Icons.person_outlined),
-    value: () => Pref.upPanelPosition,
-    items: UpPanelPosition.values,
-    onSelected: (value, setState) {
-      GStorage.setting
-          .put(SettingBoxKey.upPanelPosition, value.index)
-          .whenComplete(() {
-            GlobalData().notifySettingsChanged();
-            setState();
-          });
-    },
-  ),
-  const SwitchModel(
-    title: '动态页显示所有已关注UP主',
-    leading: Icon(Icons.people_alt_outlined),
-    setKey: SettingBoxKey.dynamicsShowAllFollowedUp,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  const SwitchModel(
-    title: '分组动态',
-    subtitle: '开启后动态页显示关注分组标签，可按分组筛选动态',
-    leading: Icon(Icons.group_outlined),
-    setKey: SettingBoxKey.dynamicsGroupEnabled,
-    defaultVal: false,
-    needReboot: true,
-  ),
-  SwitchModel(
-    title: '动态页展开正在直播UP列表',
-    leading: const Icon(Icons.live_tv),
-    setKey: SettingBoxKey.expandDynLivePanel,
-    defaultVal: false,
-    onChanged: (value) {
-      if (Get.isRegistered<DynamicsController>()) {
-        Get.find<DynamicsController>().showLiveUp.value = value;
-      }
-    },
   ),
   PopupModel(
     title: '动态未读标记',
@@ -463,7 +409,7 @@ List<SettingsModel> get styleSettings => [
         'title': 'Navbar',
       },
     ),
-    title: 'Navbar编辑',
+    title: '底部导航栏编辑',
     subtitle: '删除或调换Navbar',
     leading: const Icon(Icons.toc_outlined),
   ),

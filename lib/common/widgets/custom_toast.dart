@@ -17,14 +17,14 @@ class CustomToast extends StatelessWidget {
       ),
       padding: const .symmetric(horizontal: 17, vertical: 10),
       decoration: BoxDecoration(
-        color: colorScheme.primary.withValues(alpha: toastOpacity),
+        color: colorScheme.secondaryContainer.withValues(alpha: toastOpacity),
         borderRadius: const .all(.circular(20)),
       ),
       child: Text(
         msg,
         style: TextStyle(
           fontSize: 13,
-          color: colorScheme.onPrimary,
+          color: colorScheme.onSecondaryContainer,
         ),
       ),
     );
