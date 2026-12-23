@@ -70,6 +70,22 @@ abstract final class Accounts {
     }
   }
 
+  static Future<void> setLoginAccount(LoginAccount account) async {
+    final oldAccounts = <Account>{};
+    for (final type in AccountType.values) {
+      oldAccounts.add(accountMode[type.index]..type.remove(type));
+      accountMode[type.index] = account..type.add(type);
+    }
+    oldAccounts.remove(account);
+    await Future.wait([
+      ?account.onChange(),
+      ...oldAccounts.map((e) => e.onChange()).nonNulls,
+    ]);
+    if (!account.activated) await Request.buvidActive(account);
+    MineController.anonymity.value = false;
+    await LoginUtils.onLoginMain();
+  }
+
   static Future<void> set(AccountType key, Account account) async {
     final oldAccount = accountMode[key.index]..type.remove(key);
     accountMode[key.index] = account..type.add(key);

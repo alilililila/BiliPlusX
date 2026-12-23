@@ -14,7 +14,7 @@ class SidebarPageLayout extends StatelessWidget {
   final Widget toolbar;
   final Widget child;
 
-  static const double sidebarWidth = 288;
+  static const double sidebarWidth = 200;
 
   @override
   Widget build(BuildContext context) {

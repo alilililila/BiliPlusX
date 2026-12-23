@@ -238,14 +238,7 @@ class LoginPageController extends GetxController
             null,
             null,
           );
-          await account.onChange();
-          for (int i = 0; i < AccountType.values.length; i++) {
-            if (i != AccountType.main.index &&
-                Accounts.accountMode[i].mid == account.mid) {
-              Accounts.accountMode[i] = account;
-            }
-          }
-          await Accounts.set(AccountType.main, account);
+          await Accounts.setLoginAccount(account);
           SmartDialog.showToast('登录成功');
           Get.back();
         } catch (e) {
@@ -685,14 +678,8 @@ class LoginPageController extends GetxController
       tokenInfo['access_token'],
       tokenInfo['refresh_token'],
     );
-    await Future.wait([?account.onChange(), AnonymousAccount().delete()]);
-    for (int i = 0; i < AccountType.values.length; i++) {
-      if (i != AccountType.main.index &&
-          Accounts.accountMode[i].mid == account.mid) {
-        Accounts.accountMode[i] = account;
-      }
-    }
-    await Accounts.set(AccountType.main, account);
+    await AnonymousAccount().delete();
+    await Accounts.setLoginAccount(account);
     SmartDialog.showToast('登录成功');
   }
 
