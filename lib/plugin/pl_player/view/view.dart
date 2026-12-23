@@ -69,7 +69,8 @@ import 'package:easy_debounce/easy_throttle.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/rendering.dart' show HitTestBehavior, RenderProxyBox;
+import 'package:flutter/rendering.dart'
+    show HitTestBehavior, RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:flutter_volume_controller/flutter_volume_controller.dart';
@@ -283,15 +284,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             FlutterVolumeController.updateShowSystemUI(true);
             plPlayerController.systemVolume.value =
                 (await FlutterVolumeController.getVolume()) ?? 1.0;
-            FlutterVolumeController.addListener(
-              (double value) {
-                if (mounted && !plPlayerController.volumeInterceptEventStream) {
-                  plPlayerController.systemVolume.value = value;
-                }
-              },
-              category: AudioSessionCategory.playback,
-              emitOnStart: false,
-            );
+            FlutterVolumeController.addListener((double value) {
+              if (mounted && !plPlayerController.volumeInterceptEventStream) {
+                plPlayerController.systemVolume.value = value;
+              }
+            }, category: AudioSessionCategory.playback, emitOnStart: false);
           } else {
             FlutterVolumeController.updateShowSystemUI(true);
             _getCurrVolume();
@@ -1556,8 +1553,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           size: 20,
           color: Colors.white,
         ),
-        onLongPress:
-            (Platform.isAndroid || kDebugMode) && !plPlayerController.isLive
+        onLongPress: (Platform.isAndroid || kDebugMode) &&
+                !plPlayerController.isLive
             ? _screenshotWebp
             : null,
         onTap: plPlayerController.takeScreenshot,
@@ -1579,8 +1576,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isLive = plPlayerController.isLive;
     // 锁定按钮显示在右侧：与截图按钮同组垂直居中
     final lockBtnOnRight =
-        plPlayerController.showFsLockBtnRight &&
-        plPlayerController.showFsLockBtn;
+        plPlayerController.showFsLockBtnRight && plPlayerController.showFsLockBtn;
 
     final child = Stack(
       fit: StackFit.passthrough,
@@ -2231,8 +2227,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             plPlayerController.enableHoverShowControls.value;
         return MouseRegion(
           // 动作豁免期间控制条虽隐藏，但保留光标，避免"鼠标移动却毫无反馈"
-          cursor:
-              !plPlayerController.showControls.value &&
+          cursor: !plPlayerController.showControls.value &&
                   !_hoverShowSuppressed.value &&
                   isFullScreen
               ? SystemMouseCursors.none
