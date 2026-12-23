@@ -1571,7 +1571,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     const TextStyle textStyle = TextStyle(
       color: Colors.white,
-      fontSize: 12,
+      fontSize: 14.5,
     );
     final isLive = plPlayerController.isLive;
     // 锁定按钮显示在右侧：与截图按钮同组垂直居中
@@ -1703,10 +1703,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                                 TickerMode(enabled: !hint.isNone, child: icon),
                               Text(
                                 text,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 14.5,
-                                ),
+                                style: textStyle,
                               ),
                             ],
                           ),
@@ -1815,10 +1812,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                         const SizedBox(width: 2.0),
                         Text(
                           '${(volume * 100.0).round()}%',
-                          style: const TextStyle(
-                            fontSize: 13.0,
-                            color: Colors.white,
-                          ),
+                          style: textStyle,
                         ),
                       ],
                     ),
@@ -1864,10 +1858,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                       const SizedBox(width: 2.0),
                       Text(
                         '${(_brightnessValue.value * 100.0).round()}%',
-                        style: const TextStyle(
-                          fontSize: 13.0,
-                          color: Colors.white,
-                        ),
+                        style: textStyle,
                       ),
                     ],
                   ),
