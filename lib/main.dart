@@ -299,8 +299,8 @@ class MyApp extends StatelessWidget {
 
       lightScheme = brandColor.asColorSchemeSeed(variant, .light);
       darkScheme = brandColor.asColorSchemeSeed(variant, .dark);
-      // 粉色主题：主色直接用 YuiBili 主题粉 #E25582，
-      // 否则 Seed 方案会把 #E25582 算成偏暗的另一档色，导致首页选项卡、
+      // 粉色主题：主色直接用 YuiBili 主题粉 #E86D95，
+      // 否则 Seed 方案会把 #E86D95 算成偏暗的另一档色，导致首页选项卡、
       // 评论/回复里的用户名与“回复”等跟随 primary 的文字和播放页不一致
       if (brandColor == BiliColors.pinkLight) {
         lightScheme = lightScheme.copyWith(primary: BiliColors.pinkLight);

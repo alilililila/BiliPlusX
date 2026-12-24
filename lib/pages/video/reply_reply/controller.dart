@@ -15,6 +15,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:fixnum/fixnum.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:get/get.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
@@ -77,26 +78,45 @@ class VideoReplyReplyController extends ReplyController
       handleSubjectControl(data.subjectControl);
     }
 
+    handlePagination(
+      cursor: data.cursor,
+      offset: data.paginationReply.nextOffset,
+    );
+
     // reply2Reply // isDialogue.not
     if (data is DetailListReply) {
       count.value = data.root.count.toInt();
       if (isRefresh && !hasRoot) {
         firstFloor.value ??= data.root;
       }
-      if (id != null) {
-        setIndexById(Int64(id!), data.root.replies);
-        id = null;
-      }
+      _locateReply(data.root.replies);
 
       getFoldCard(data.mixedCards);
     }
 
-    handlePagination(
-      cursor: data.cursor,
-      offset: data.paginationReply.nextOffset,
-    );
-
     return false;
+  }
+
+  int? _pendingLocateId;
+
+  /// 定位点开的子评论：目标可能不在第一页，找不到就继续拉取后续分页
+  void _locateReply(List<ReplyInfo> replies) {
+    if (id != null) {
+      _pendingLocateId = id;
+      id = null;
+    }
+    final target = _pendingLocateId;
+    if (target == null) return;
+    if (setIndexById(Int64(target), replies)) {
+      _pendingLocateId = null;
+    } else if (isEnd) {
+      _pendingLocateId = null;
+      SmartDialog.showToast('未找到该评论，可能已被删除');
+    } else {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (_pendingLocateId != null && !isClosed) onLoadMore();
+      });
+    }
   }
 
   Iterable<ReplyInfo> getParentChain(int index, ReplyInfo? firstFloor) {
@@ -132,20 +152,41 @@ class VideoReplyReplyController extends ReplyController
 
   @pragma('vm:notify-debugger-on-exception')
   void jumpToItem(int index) {
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      colorAnimController.forward(from: 0);
-      try {
-        // ignore: invalid_use_of_visible_for_testing_member
-        final offset = listController.getOffsetToReveal(index, 0.25);
-        if (offset.isFinite) {
+    var retry = 3;
+    void jump() {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        try {
+          // ignore: invalid_use_of_visible_for_testing_member
+          final offset = listController.getOffsetToReveal(index, 0.25);
+          if (!offset.isFinite) return;
           if (nestedController case final nestedController?) {
-            nestedController.nestedPositions.last.localJumpTo(offset);
+            final positions = nestedController.nestedPositions;
+            if (positions.isEmpty) throw StateError('no position');
+            final position = positions.last;
+            position.localJumpTo(
+              offset
+                  .clamp(position.minScrollExtent, position.maxScrollExtent)
+                  .toDouble(),
+            );
+          } else if (scrollController.hasClients) {
+            final position = scrollController.position;
+            position.jumpTo(
+              offset
+                  .clamp(position.minScrollExtent, position.maxScrollExtent)
+                  .toDouble(),
+            );
           } else {
-            scrollController.jumpTo(offset);
+            throw StateError('no position');
           }
+        } catch (_) {
+          // 列表首帧还没完成布局时定位会失败，下一帧重试
+          if (retry-- > 0 && !isClosed) jump();
         }
-      } catch (_) {}
-    });
+      });
+    }
+
+    colorAnimController.forward(from: 0);
+    jump();
   }
 
   @override

@@ -720,9 +720,27 @@ class ReplyItemGrpc extends StatelessWidget {
       );
     }
 
+    // “UP主觉得很赞” 放到左侧踩后面，其余标签仍在右侧
+    final upLikeLabel = replyControl.cardLabels
+        .where((e) => e.textContent.contains('觉得很赞'))
+        .firstOrNull;
+    final otherLabels = replyControl.cardLabels
+        .where((e) => !e.textContent.contains('觉得很赞'))
+        .map((e) => e.textContent);
+
     return _replyActionBarLayout(
       noPad: noPad,
-      leftButtons: [ZanButtonGrpc(replyItem: replyItem)],
+      leftButtons: [
+        ZanButtonGrpc(replyItem: replyItem),
+        if (upLikeLabel != null)
+          Padding(
+            padding: const .only(left: 6),
+            child: Text(
+              upLikeLabel.textContent,
+              style: textStyle.copyWith(color: colorScheme.secondary),
+            ),
+          ),
+      ],
       rightButtons: [
         if (replyControl.translationSwitch ==
             .TRANSLATION_SWITCH_SHOW_TRANSLATION)
@@ -732,11 +750,9 @@ class ReplyItemGrpc extends StatelessWidget {
             replyControl,
             textStyle,
           )
-        else if (replyControl.cardLabels.isNotEmpty)
+        else if (otherLabels.isNotEmpty)
           Text(
-            dialogBtn != null
-                ? replyControl.cardLabels.first.textContent
-                : replyControl.cardLabels.map((e) => e.textContent).join('  '),
+            dialogBtn != null ? otherLabels.first : otherLabels.join('  '),
             style: textStyle.copyWith(color: colorScheme.secondary),
           ),
         ?dialogBtn,
