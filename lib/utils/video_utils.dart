@@ -119,13 +119,15 @@ abstract final class VideoUtils {
           mcdnUpgcxcode = url;
         } else {
           if (customHost != null) {
-            return uri.replace(host: customHost).toString();
+            return uri.replace(host: customHost, port: 443).toString();
           }
           if (defaultCDNService == CDNService.backupUrl ||
               (isAudio && disableAudioCDN)) {
             return url;
           }
-          return uri.replace(host: defaultCDNService.host).toString();
+          return uri
+              .replace(host: defaultCDNService.host, port: 443)
+              .toString();
         }
       }
 
@@ -160,10 +162,13 @@ abstract final class VideoUtils {
     if (mcdnUpgcxcode != null) {
       final uri = Uri.parse(mcdnUpgcxcode);
       if (customHost != null && _isReplaceableMediaHost(uri.host)) {
-        return uri.replace(host: customHost).toString();
+        return uri.replace(host: customHost, port: 443).toString();
       }
       return uri
-          .replace(host: defaultCDNService.host ?? CDNService.ali.host)
+          .replace(
+            host: defaultCDNService.host ?? CDNService.ali.host,
+            port: 443,
+          )
           .toString();
     }
     return mcdnTf == null
