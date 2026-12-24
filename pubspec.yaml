@@ -228,7 +228,7 @@ flutter_launcher_icons:
   image_path_ios: assets/icon/logo_biliplusx.png
   adaptive_icon_background: assets/icon/logo_biliplusx_background.png
   adaptive_icon_foreground: assets/icon/logo_biliplusx_foreground.png
-  adaptive_icon_monochrome: android/app/src/main/res/drawable/ic_launcher_monochrome.xml
+  adaptive_icon_monochrome: assets/icon/logo_biliplusx_monochrome.png
   macos:
     generate: true
     image_path: assets/images/logo/logo.png
