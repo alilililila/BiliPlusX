@@ -54,6 +54,23 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
   @override
   SearchVideoController get controller;
 
+  /// 本次搜索中已点击过的视频，标题置灰区分
+  final Set<String> _clicked = <String>{};
+
+  Widget buildVideoCard(SearchVideoItemModel item, {VoidCallback? onRemove}) {
+    final key = item.bvid ?? '${item.aid}';
+    final dimmed = _clicked.contains(key);
+    return VideoCardH(
+      videoItem: item,
+      dimTitle: dimmed,
+      onTap: () {
+        if (!dimmed) setState(() => _clicked.add(key));
+        pushVideoH(item);
+      },
+      onRemove: onRemove,
+    );
+  }
+
   @override
   String? getTitle(SearchVideoItemModel item) => item.title;
 
@@ -142,8 +159,8 @@ mixin SearchVideoPanelMixin<S extends SearchVideoPanel>
           controller.onLoadMore();
         }
         final item = list[index];
-        return VideoCardH(
-          videoItem: item,
+        return buildVideoCard(
+          item,
           onRemove: () => controller.loadingState
             ..value.dataOrNull?.remove(item)
             ..refresh(),

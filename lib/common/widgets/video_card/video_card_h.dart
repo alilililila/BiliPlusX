@@ -23,12 +23,16 @@ class VideoCardH extends StatelessWidget {
     this.onViewLater,
     this.onRemove,
     this.smallFont = false,
+    this.dimTitle = false,
   });
   final HorizontalVideoModel videoItem;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
   final bool smallFont;
+
+  /// 标题置灰（如搜索结果已点击过）
+  final bool dimTitle;
 
   void onLongPress() => imageSaveDialog(
     bvid: videoItem.bvid,
@@ -167,6 +171,8 @@ class VideoCardH extends StatelessWidget {
                             letterSpacing: 0.3,
                             color: e.isEm
                                 ? theme.colorScheme.primary
+                                : dimTitle
+                                ? theme.colorScheme.outline
                                 : theme.colorScheme.onSurface,
                           ),
                         ),
@@ -184,6 +190,7 @@ class VideoCardH extends StatelessWidget {
                   fontSize: titleFontSize,
                   height: 1.42,
                   letterSpacing: 0.3,
+                  color: dimTitle ? theme.colorScheme.outline : null,
                 ),
                 maxLines: 2,
                 overflow: .ellipsis,

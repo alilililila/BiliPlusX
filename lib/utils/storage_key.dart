@@ -78,6 +78,7 @@ abstract final class SettingBoxKey {
       banWordForRecommend = 'banWordForRecommend',
       applyFilterToRelatedVideos = 'applyFilterToRelatedVideos',
       autoUpdate = 'autoUpdate',
+      skipUpdateVersion = 'skipUpdateVersion',
       maxCacheSize = 'maxCacheSize',
       apiHKUrl = 'apiHKUrl',
       defaultShowComment = 'defaultShowComment',

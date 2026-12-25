@@ -59,6 +59,11 @@ abstract final class Update {
         }
         return;
       }
+      final tag = '${data['tag_name'] ?? data['name']}';
+      // 已跳过该版本的自动提醒
+      if (isAuto && GStorage.setting.get(SettingBoxKey.skipUpdateVersion) == tag) {
+        return;
+      }
       if (!_hasNewVersion(data)) {
         if (!isAuto) {
           SmartDialog.showToast('已是最新版本');
@@ -100,7 +105,7 @@ abstract final class Update {
                 ),
               ),
               actions: [
-                if (isAuto)
+                if (isAuto) ...[
                   TextButton(
                     onPressed: () {
                       SmartDialog.dismiss();
@@ -111,6 +116,20 @@ abstract final class Update {
                       style: TextStyle(color: colorScheme.outline),
                     ),
                   ),
+                  TextButton(
+                    onPressed: () {
+                      SmartDialog.dismiss();
+                      GStorage.setting.put(
+                        SettingBoxKey.skipUpdateVersion,
+                        tag,
+                      );
+                    },
+                    child: Text(
+                      '跳过此版本',
+                      style: TextStyle(color: colorScheme.outline),
+                    ),
+                  ),
+                ],
                 TextButton(
                   onPressed: SmartDialog.dismiss,
                   child: Text(
