@@ -38,6 +38,10 @@ class RcmdController extends CommonListController with RefreshImplMixin {
     };
   }
 
+  /// 推荐流去重用的 key
+  static String? _keyOf(dynamic item) =>
+      item.bvid ?? (item.aid != null ? 'av${item.aid}' : null);
+
   /// App 端推荐接口单次固定约 10 条（不支持 ps），这里一次取 3 页合并，
   /// 减少请求次数和滚到底的等待。已消费 3 页，queryData 里还会 ++，这里补 2。
   Future<LoadingState> _appRcmd(int freshIdx) async {
@@ -51,7 +55,7 @@ class RcmdController extends CommonListController with RefreshImplMixin {
       switch (e) {
         case Success(:final response):
           for (final item in response as List) {
-            final key = item.bvid ?? (item.aid != null ? 'av${item.aid}' : null);
+            final key = _keyOf(item);
             if (key == null || seen.add(key)) merged.add(item);
           }
         default:
@@ -72,11 +76,14 @@ class RcmdController extends CommonListController with RefreshImplMixin {
     if (enableSaveLastData && page == 0) {
       if (loadingState.value case Success(:final response)) {
         if (response != null && response.isNotEmpty) {
-          if (response.length > 200) {
-            dataList.addAll(response.take(50));
-          } else {
-            dataList.addAll(response);
-          }
+          // 追加上次数据时跳过新数据里已有的，避免刷新后重复
+          final seen = {for (final item in dataList) _keyOf(item)};
+          dataList.addAll(
+            (response.length > 200 ? response.take(50) : response).where((item) {
+              final key = _keyOf(item);
+              return key == null || seen.add(key);
+            }),
+          );
         }
       }
     }

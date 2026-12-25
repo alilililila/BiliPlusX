@@ -802,18 +802,17 @@ class HeaderControlState extends State<HeaderControl>
       ('gamma', '伽马（中间调）'),
       ('hue', '色相'),
     ];
-    int readInt(String property) =>
-        (int.tryParse(player.getProperty(property)) ?? 0).clamp(-100, 100);
-    int readDelay() =>
+    // mpv 这些属性读出来是浮点字符串（如 "0.500000"），且连续读 native
+    // property 很贵，所以打开时只读一次存起来，滑动只写不读
+    final values = {
+      for (final (property, _) in parameters)
+        property: (double.tryParse(player.getProperty(property)) ?? 0).round(),
+    };
+    var delay =
         ((double.tryParse(player.getProperty('audio-delay')) ?? 0) * 1000)
             .round();
 
     showBottomSheet((context, setState) {
-      void reset(String property) {
-        player.setProperty(property, '0');
-        setState(() {});
-      }
-
       Widget buildSlider({
         required String label,
         required String suffix,
@@ -821,8 +820,8 @@ class HeaderControlState extends State<HeaderControl>
         required int min,
         required int max,
         required int divisions,
-        required String property,
-        required String Function(double) convert,
+        required ValueChanged<int> onChanged,
+        required VoidCallback onReset,
       }) {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -831,20 +830,17 @@ class HeaderControlState extends State<HeaderControl>
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text('$label ${value > 0 ? '+' : ''}$value$suffix'),
-                TextButton(
-                  onPressed: () => reset(property),
-                  child: const Text('重置'),
-                ),
+                TextButton(onPressed: onReset, child: const Text('重置')),
               ],
             ),
             Slider(
               min: min.toDouble(),
               max: max.toDouble(),
               divisions: divisions,
-              value: value.toDouble(),
+              value: value.clamp(min, max).toDouble(),
               label: '$value$suffix',
-              onChanged: (value) {
-                player.setProperty(property, convert(value));
+              onChanged: (v) {
+                onChanged(v.round());
                 setState(() {});
               },
             ),
@@ -870,9 +866,12 @@ class HeaderControlState extends State<HeaderControl>
                   TextButton(
                     onPressed: () {
                       for (final (property, _) in parameters) {
+                        values[property] = 0;
                         player.setProperty(property, '0');
                       }
-                      reset('audio-delay');
+                      delay = 0;
+                      player.setProperty('audio-delay', '0');
+                      setState(() {});
                     },
                     child: const Text('全部重置'),
                   ),
@@ -882,22 +881,36 @@ class HeaderControlState extends State<HeaderControl>
                 buildSlider(
                   label: label,
                   suffix: '',
-                  value: readInt(property),
+                  value: values[property]!,
                   min: -100,
                   max: 100,
                   divisions: 200,
-                  property: property,
-                  convert: (value) => value.round().toString(),
+                  onChanged: (value) {
+                    values[property] = value;
+                    player.setProperty(property, value.toString());
+                  },
+                  onReset: () {
+                    values[property] = 0;
+                    player.setProperty(property, '0');
+                    setState(() {});
+                  },
                 ),
               buildSlider(
                 label: '音频延迟',
                 suffix: ' ms',
-                value: readDelay(),
+                value: delay,
                 min: -1000,
                 max: 1000,
                 divisions: 200,
-                property: 'audio-delay',
-                convert: (value) => (value / 1000).toString(),
+                onChanged: (value) {
+                  delay = value;
+                  player.setProperty('audio-delay', (value / 1000).toString());
+                },
+                onReset: () {
+                  delay = 0;
+                  player.setProperty('audio-delay', '0');
+                  setState(() {});
+                },
               ),
             ],
           ),
