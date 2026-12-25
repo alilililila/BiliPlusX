@@ -31,17 +31,18 @@
 
 ## 本分支改动
 
-相对上游做了一些 UI 定制与精简：
+相对上游做了一些 UI 定制与功能精简：
 
-- 主题设计：改为YuiBili 风格粉色主题与扁平图标。
+- 主题设计：使用风格主题与扁平图标。
 - 平板布局：平板播放器沉浸、大屏 UP 主页左右布局。
 - 播放与界面：修复起播卡顿/闪烁与加载提示，调整简介、评论、卡片、搜索和弹幕样式与交互。
-- 精简优化：清理冗余模型/依赖/线程化评论。
+- 功能增强：引入其他下游项目的功能，如新的推荐流，调整视频显示参数等。
+- 精简优化：清理冗余模型/依赖/线程化评论，部分设置改动不再需要重启软件。
 
 
 ## 下载
 
-可以从 [Releases](https://github.com/bggRGjQaUbCoE/PiliPlus/releases) 下载，或克隆仓库拉取代码后在本地编译。
+可以从 [Releases](https://github.com/alilililila/BiliPlusX/releases) 下载，或克隆仓库拉取代码后在本地编译。
 
 
 ## 声明
@@ -55,8 +56,9 @@
 
 ## 致谢
 
-- [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
 - [YuiBili](https://github.com/xiaoyuili/YuiBili)
+- [PiliNara](https://github.com/Starfallan/PiliNara)
+- [bilibili-API-collect](https://github.com/SocialSisterYi/bilibili-API-collect)
 - [flutter_meedu_videoplayer](https://github.com/zezo357/flutter_meedu_videoplayer)
 - [media-kit](https://github.com/media-kit/media-kit)
 - [dio](https://pub.dev/packages/dio)
