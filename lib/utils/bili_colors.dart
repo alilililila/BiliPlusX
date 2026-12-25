@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart' show Color;
 
 abstract final class BiliColors {
-  static const pinkLight = Color(0xFFE86D95);
+  static const pinkLight = Color(0xFFE25582);
   static const pinkDark = Color(0xFFF27D9E);
 
   static const blueLight = Color(0xFF008AC5);

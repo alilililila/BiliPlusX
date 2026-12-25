@@ -15,6 +15,7 @@ import 'package:PiliPlus/pages/common/slide/common_slide_page.dart';
 import 'package:PiliPlus/pages/video/reply/widgets/reply_item_grpc.dart';
 import 'package:PiliPlus/pages/video/reply_reply/controller.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
+import 'package:PiliPlus/utils/extension/widget_ext.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
@@ -214,12 +215,7 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               sliver: _sortWidget(theme.colorScheme),
             ),
           ],
-          CenteredSliverConstrainedCrossAxis(
-            maxExtent: 625,
-            sliver: Obx(
-              () => _buildBody(controller.loadingState.value),
-            ),
-          ),
+          Obx(() => _buildBody(controller.loadingState.value)),
         ],
       ),
     );
@@ -299,7 +295,11 @@ class _VideoReplyReplyPanelState extends State<VideoReplyReplyPanel>
               return buildFooter();
             }
 
-            final child = _replyItem(context, response[index], index);
+            final child = _replyItem(
+              context,
+              response[index],
+              index,
+            ).constraintWidth();
             if (jumpIndex == index) {
               return controller.colorAnimWrapper(theme.colorScheme, child);
             }
