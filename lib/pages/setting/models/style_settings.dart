@@ -170,7 +170,6 @@ List<SettingsModel> get styleSettings => [
   ),
   const SwitchModel(
     title: '简介标题加粗',
-    subtitle: '控制视频简介中的标题字重',
     leading: Icon(Icons.format_bold),
     setKey: SettingBoxKey.boldIntroTitle,
     defaultVal: true,

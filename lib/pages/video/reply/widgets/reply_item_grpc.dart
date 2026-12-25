@@ -724,6 +724,8 @@ class ReplyItemGrpc extends StatelessWidget {
       noPad: noPad,
       leftButtons: [
         ZanButtonGrpc(replyItem: replyItem),
+        // “查看对话”/“跳转回复”
+        ?dialogBtn,
         // “UP主觉得很赞”等标签跟在踩后面
         if (replyControl.cardLabels.isNotEmpty)
           Text(
@@ -742,7 +744,6 @@ class ReplyItemGrpc extends StatelessWidget {
             replyControl,
             textStyle,
           ),
-        ?dialogBtn,
         if (onReply != null)
           _replyTextButton(
             label: '回复',

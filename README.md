@@ -9,7 +9,7 @@
 
 ![GitHub repo size](https://img.shields.io/github/repo-size/alilililila/BiliPlusX) 
 ![GitHub Repo stars](https://img.shields.io/github/stars/alilililila/BiliPlusX) 
-![GitHub all releases](https://img.shields.io/github/downloads/cnctem/alilililila/BiliPlusX) 
+![GitHub all releases](https://img.shields.io/github/downloads/alilililila/BiliPlusX/total) 
 </div>
     <p>使用Flutter开发的BiliBili第三方客户端</p>
     
