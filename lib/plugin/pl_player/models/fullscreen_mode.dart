@@ -14,6 +14,8 @@ enum FullScreenMode {
   ratio('屏幕长宽比<$kScreenRatio或为竖屏视频时竖屏，否则横屏'),
   // 强制重力转屏（仅安卓）
   gravity('忽略系统方向锁定，强制按重力转屏（仅安卓）'),
+  // 由按钮决定：全屏按钮强制竖屏，另加一个强制横屏按钮
+  button('由按钮决定'),
   ;
 
   final String desc;

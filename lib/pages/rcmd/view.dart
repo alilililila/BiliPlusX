@@ -93,8 +93,8 @@ class _RcmdPageState extends State<RcmdPage>
             ? SliverGrid.builder(
                 gridDelegate: gridDelegate,
                 itemBuilder: (context, index) {
-                  // 还剩 6 条就预取下一批，滚到底不白
-                  if (index >= response.length - 6) {
+                  // 还剩 4 条就预取下一批，滚到底不白
+                  if (index >= response.length - 4) {
                     controller.onLoadMore();
                   }
                   final lastRefreshAt = controller.lastRefreshAt;

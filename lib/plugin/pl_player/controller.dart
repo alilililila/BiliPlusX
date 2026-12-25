@@ -1777,7 +1777,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     required bool isVertical,
     DeviceOrientation? orientation,
   }) {
-    if (orientation == null && (mode == .none || mode == .gravity)) {
+    // 按钮指定竖屏
+    if (orientation == .portraitUp) {
+      return portraitUpMode();
+    }
+    // none/gravity 以及「由按钮决定」在没有指定方向时都不主动转屏
+    if (orientation == null &&
+        (mode == .none || mode == .gravity || mode == .button)) {
       return null;
     }
     if (orientation == null &&

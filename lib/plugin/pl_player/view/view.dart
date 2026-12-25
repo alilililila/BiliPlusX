@@ -514,6 +514,31 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
+    // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
+    Widget fsButton({
+      required IconData icon,
+      required String tooltip,
+      DeviceOrientation? orientation,
+    }) => ComBtn(
+      width: widgetWidth,
+      height: 30,
+      tooltip: isFullScreen ? '退出全屏' : tooltip,
+      icon: Icon(
+        isFullScreen ? Icons.fullscreen_exit : icon,
+        size: 24,
+        color: Colors.white,
+      ),
+      onTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        orientation: isFullScreen ? null : orientation,
+      ),
+      onSecondaryTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        inAppFullScreen: true,
+        orientation: isFullScreen ? null : orientation,
+      ),
+    );
+
     Widget progressWidget(
       BottomControlType bottomControl,
     ) => switch (bottomControl) {
@@ -1005,20 +1030,25 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen => ComBtn(
-        width: widgetWidth,
-        height: 30,
-        tooltip: isFullScreen ? '退出全屏' : '全屏',
-        icon: isFullScreen
-            ? const Icon(Icons.fullscreen_exit, size: 24, color: Colors.white)
-            : const Icon(Icons.fullscreen, size: 24, color: Colors.white),
-        onTap: () =>
-            plPlayerController.triggerFullScreen(status: !isFullScreen),
-        onSecondaryTap: () => plPlayerController.triggerFullScreen(
-          status: !isFullScreen,
-          inAppFullScreen: true,
-        ),
-      ),
+      BottomControlType.fullscreen => plPlayerController.mode == .button
+          ? Row(
+              mainAxisSize: .min,
+              children: [
+                // 强制竖屏（原来的全屏按钮）
+                fsButton(
+                  icon: Icons.fullscreen,
+                  tooltip: '强制竖屏',
+                  orientation: .portraitUp,
+                ),
+                // 强制横屏
+                fsButton(
+                  icon: Icons.close_fullscreen,
+                  tooltip: '强制横屏',
+                  orientation: .landscapeLeft,
+                ),
+              ],
+            )
+          : fsButton(icon: Icons.fullscreen, tooltip: '全屏'),
     };
 
     final isNotFileSource = !plPlayerController.isFileSource;
