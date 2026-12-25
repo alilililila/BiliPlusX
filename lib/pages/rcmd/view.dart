@@ -117,7 +117,7 @@ class _RcmdPageState extends State<RcmdPage>
   Widget get _buildSkeleton => SliverGrid(
     gridDelegate: gridDelegate,
     delegate: const SliverSingleChildDelegate(
-      count: 10,
+      count: 20,
       child: VideoCardVSkeleton(),
     ),
   );

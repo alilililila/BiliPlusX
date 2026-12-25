@@ -46,10 +46,14 @@ class RcmdController extends CommonListController with RefreshImplMixin {
         VideoHttp.rcmdVideoListApp(freshIdx: freshIdx + i),
     ]);
     final merged = <dynamic>[];
+    final seen = <String>{};
     for (final e in res) {
       switch (e) {
         case Success(:final response):
-          merged.addAll(response as List);
+          for (final item in response as List) {
+            final key = item.bvid ?? (item.aid != null ? 'av${item.aid}' : null);
+            if (key == null || seen.add(key)) merged.add(item);
+          }
         default:
           return e;
       }

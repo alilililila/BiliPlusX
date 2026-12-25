@@ -734,6 +734,17 @@ class HeaderControlState extends State<HeaderControl>
                         ),
                       ),
                     ),
+                if (plPlayerController.videoPlayerController case final player?)
+                  if (!plPlayerController.onlyPlayAudio.value)
+                    ListTile(
+                      dense: true,
+                      onTap: () {
+                        Get.back();
+                        showVideoPictureParameters(player);
+                      },
+                      leading: pinkIconChip(const Icon(Icons.tune)),
+                      title: const Text('视频参数', style: titleStyle),
+                    ),
                 if (!isFileSource)
                   ListTile(
                     dense: true,
@@ -780,6 +791,119 @@ class HeaderControlState extends State<HeaderControl>
         );
       },
     );
+  }
+
+  /// 视频参数：mpv 画面参数与音频延迟，仅当前播放生效
+  void showVideoPictureParameters(NativePlayer player) {
+    const parameters = [
+      ('brightness', '亮度'),
+      ('contrast', '对比度'),
+      ('saturation', '饱和度'),
+      ('gamma', '伽马（中间调）'),
+      ('hue', '色相'),
+    ];
+    int readInt(String property) =>
+        (int.tryParse(player.getProperty(property)) ?? 0).clamp(-100, 100);
+    int readDelay() =>
+        ((double.tryParse(player.getProperty('audio-delay')) ?? 0) * 1000)
+            .round();
+
+    showBottomSheet((context, setState) {
+      void reset(String property) {
+        player.setProperty(property, '0');
+        setState(() {});
+      }
+
+      Widget buildSlider({
+        required String label,
+        required String suffix,
+        required int value,
+        required int min,
+        required int max,
+        required int divisions,
+        required String property,
+        required String Function(double) convert,
+      }) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('$label ${value > 0 ? '+' : ''}$value$suffix'),
+                TextButton(
+                  onPressed: () => reset(property),
+                  child: const Text('重置'),
+                ),
+              ],
+            ),
+            Slider(
+              min: min.toDouble(),
+              max: max.toDouble(),
+              divisions: divisions,
+              value: value.toDouble(),
+              label: '$value$suffix',
+              onChanged: (value) {
+                player.setProperty(property, convert(value));
+                setState(() {});
+              },
+            ),
+          ],
+        );
+      }
+
+      final theme = Theme.of(context);
+      return Padding(
+        padding: const EdgeInsets.all(12),
+        child: Material(
+          clipBehavior: Clip.hardEdge,
+          color: theme.colorScheme.surface,
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
+          child: ListView(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            children: [
+              Row(
+                children: [
+                  const Expanded(
+                    child: Text('视频参数', style: TextStyle(fontSize: 15)),
+                  ),
+                  TextButton(
+                    onPressed: () {
+                      for (final (property, _) in parameters) {
+                        player.setProperty(property, '0');
+                      }
+                      reset('audio-delay');
+                    },
+                    child: const Text('全部重置'),
+                  ),
+                ],
+              ),
+              for (final (property, label) in parameters)
+                buildSlider(
+                  label: label,
+                  suffix: '',
+                  value: readInt(property),
+                  min: -100,
+                  max: 100,
+                  divisions: 200,
+                  property: property,
+                  convert: (value) => value.round().toString(),
+                ),
+              buildSlider(
+                label: '音频延迟',
+                suffix: ' ms',
+                value: readDelay(),
+                min: -1000,
+                max: 1000,
+                divisions: 200,
+                property: 'audio-delay',
+                convert: (value) => (value / 1000).toString(),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   static void showPlayerInfo(
