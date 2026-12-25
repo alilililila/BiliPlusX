@@ -947,10 +947,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       player,
       configuration: VideoControllerConfiguration(
         enableHardwareAcceleration: hwdec != null,
-        // 与上游一致：在 on_load 钩子里就绑定 Surface 并设 vo=gpu，让 gpu 输出
-        // 在 mpv 起播前完成初始化；否则 vo=null 先出声，随后再切 vo=gpu 会
-        // 造成开头声音卡一下、画面随后才出现
-        androidAttachSurfaceAfterVideoParameters: false,
         hwdec: hwdec,
       ),
     );

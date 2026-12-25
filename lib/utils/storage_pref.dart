@@ -669,6 +669,9 @@ abstract final class Pref {
   static bool get autoUpdate =>
       _setting.get(SettingBoxKey.autoUpdate, defaultValue: true);
 
+  static bool get predictiveBack =>
+      _setting.get(SettingBoxKey.predictiveBack, defaultValue: false);
+
   static bool get horizontalPreview =>
       _setting.get(SettingBoxKey.horizontalPreview, defaultValue: false);
 

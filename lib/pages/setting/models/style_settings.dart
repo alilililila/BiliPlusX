@@ -154,6 +154,16 @@ List<SettingsModel> get styleSettings => [
   ),
 
   SwitchModel(
+    title: '预测性返回动画',
+    subtitle: 'Android 13+ 返回手势跟随手指预览上一页，默认关闭',
+    leading: const Icon(Icons.swipe_right_alt_outlined),
+    setKey: SettingBoxKey.predictiveBack,
+    defaultVal: false,
+    // 重建主题即可生效
+    onChanged: (_) => Get.changeThemeMode(ThemeUtils.themeMode = Pref.themeMode),
+  ),
+
+  SwitchModel(
     title: 'MD3样式底栏',
     subtitle: 'Material You设计规范底栏，关闭可变窄',
     leading: const Icon(Icons.design_services_outlined),
