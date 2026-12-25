@@ -161,11 +161,9 @@ abstract final class ThemeUtils {
           shadowColor: WidgetStatePropertyAll(Colors.transparent),
         ),
       ),
-      pageTransitionsTheme: PageTransitionsTheme(
+      pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: Pref.predictiveBack
-              ? const PredictiveBackPageTransitionsBuilder()
-              : const ZoomPageTransitionsBuilder(),
+          TargetPlatform.android: ZoomPageTransitionsBuilder(),
         },
       ),
     );

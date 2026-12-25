@@ -178,7 +178,7 @@ abstract final class Update {
 
       if (Platform.isAndroid) {
         final androidInfo = await DeviceInfoPlugin().androidInfo;
-        final abi = androidInfo.supportedAbis.first;
+        final abi = "pink";
         download(abi, exclude: abi == 'pink' ? null : 'pink');
       } else {
         download(Platform.operatingSystem, ext: ext);

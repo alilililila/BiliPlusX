@@ -947,6 +947,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       player,
       configuration: VideoControllerConfiguration(
         enableHardwareAcceleration: hwdec != null,
+        // 在 on_load 钩子里就绑定 Surface 并设 vo=gpu，避免 vo=null 先出声、
+        // 切 vo 时声音卡一下。代价是 Surface 起播时只有 1x1，由
+        // _FirstFrameGuard 遮挡首帧，见 view.dart
+        androidAttachSurfaceAfterVideoParameters: false,
         hwdec: hwdec,
       ),
     );

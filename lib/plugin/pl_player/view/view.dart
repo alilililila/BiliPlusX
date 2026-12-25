@@ -2289,10 +2289,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   child: FittedBox(
                     fit: videoFit.boxFit,
                     alignment: widget.alignment,
-                    child: SimpleVideo(
+                    child: _FirstFrameGuard(
                       controller: plPlayerController.videoController!,
-                      fill: widget.fill,
-                      aspectRatio: videoFit.aspectRatio,
+                      child: SimpleVideo(
+                        controller: plPlayerController.videoController!,
+                        fill: widget.fill,
+                        aspectRatio: videoFit.aspectRatio,
+                      ),
                     ),
                   ),
                 );
@@ -2654,4 +2657,69 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
     );
   }
+}
+
+/// 起播首帧防闪：Surface 在视频参数就绪前就已绑定（1x1），参数到位后要重新
+/// 分配缓冲，重新分配前后的一两帧可能是未初始化内容，被拉伸后闪一下异常颜色。
+/// 这里仅在 rect 首次变为有效尺寸后遮挡约 100ms；之后旋转、全屏、分栏等
+/// 引起的尺寸变化都不再遮挡。
+class _FirstFrameGuard extends StatefulWidget {
+  const _FirstFrameGuard({required this.controller, required this.child});
+
+  final VideoController controller;
+  final Widget child;
+
+  @override
+  State<_FirstFrameGuard> createState() => _FirstFrameGuardState();
+}
+
+class _FirstFrameGuardState extends State<_FirstFrameGuard> {
+  bool _ready = false;
+
+  bool get _valid {
+    final rect = widget.controller.rect.value;
+    return rect != null && rect.width > 1 && rect.height > 1;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _attach();
+  }
+
+  @override
+  void didUpdateWidget(_FirstFrameGuard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.rect.removeListener(_onRect);
+      _ready = false;
+      _attach();
+    }
+  }
+
+  void _attach() {
+    if (_valid) {
+      _ready = true;
+      return;
+    }
+    widget.controller.rect.addListener(_onRect);
+  }
+
+  void _onRect() {
+    if (!_valid) return;
+    widget.controller.rect.removeListener(_onRect);
+    Future.delayed(const Duration(milliseconds: 100), () {
+      if (mounted && !_ready) setState(() => _ready = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    widget.controller.rect.removeListener(_onRect);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      Opacity(opacity: _ready ? 1 : 0, child: widget.child);
 }
