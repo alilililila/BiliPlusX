@@ -30,7 +30,25 @@ List<SettingsModel> get recommendSettings => [
     defaultVal: true,
     onChanged: (value) {
       try {
-        Get.find<RcmdController>().enableSaveLastData = value;
+        Get.find<RcmdController>()
+          ..enableSaveLastData = value
+          ..lastRefreshAt = null;
+      } catch (e) {
+        if (kDebugMode) debugPrint('$e');
+      }
+    },
+  ),
+  SwitchModel(
+    title: '显示上次看到位置提示',
+    subtitle: '保留上次推荐时，在上次刷新位置显示提示',
+    leading: const Icon(Icons.tips_and_updates_outlined),
+    setKey: SettingBoxKey.savedRcmdTip,
+    defaultVal: false,
+    onChanged: (value) {
+      try {
+        Get.find<RcmdController>()
+          ..savedRcmdTip = value
+          ..lastRefreshAt = null;
       } catch (e) {
         if (kDebugMode) debugPrint('$e');
       }

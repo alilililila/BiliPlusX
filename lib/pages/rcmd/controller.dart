@@ -11,6 +11,10 @@ import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 class RcmdController extends CommonListController with RefreshImplMixin {
   late bool enableSaveLastData = Pref.enableSaveLastData;
 
+  /// 「上次看到这里」提示的插入位置，为前一批数据的条数
+  int? lastRefreshAt;
+  late bool savedRcmdTip = Pref.savedRcmdTip;
+
   /// 可在设置页切换后立即生效，无需重启
   RcmdSource rcmdSource = Pref.rcmdSource;
 
@@ -76,6 +80,8 @@ class RcmdController extends CommonListController with RefreshImplMixin {
     if (enableSaveLastData && page == 0) {
       if (loadingState.value case Success(:final response)) {
         if (response != null && response.isNotEmpty) {
+          // 提示插在新数据之后，所以要记 addAll 之前的长度
+          if (savedRcmdTip) lastRefreshAt = dataList.length;
           // 追加上次数据时跳过新数据里已有的，避免刷新后重复
           final seen = {for (final item in dataList) _keyOf(item)};
           dataList.addAll(
@@ -93,6 +99,7 @@ class RcmdController extends CommonListController with RefreshImplMixin {
   Future<void> onRefresh() async {
     page = 0;
     isEnd = false;
+    lastRefreshAt = null;
     await queryData();
     SmartDialog.showToast('推荐已刷新');
   }
