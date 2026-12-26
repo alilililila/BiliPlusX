@@ -38,7 +38,6 @@ import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/bottom_control_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/double_tap_type.dart';
-import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/gesture_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/speed_lock_hint.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
@@ -132,8 +131,6 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
   final RxDouble _brightnessValue = 0.0.obs;
   final RxBool _brightnessIndicator = false.obs;
   Timer? _brightnessTimer;
-
-  late FullScreenMode mode;
 
   late final RxBool showRestoreScaleBtn = false.obs;
 
@@ -519,12 +516,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       required IconData icon,
       required String tooltip,
       DeviceOrientation? orientation,
+      IconData? fullScreenIcon,
     }) => ComBtn(
       width: widgetWidth,
       height: 30,
       tooltip: isFullScreen ? '退出全屏' : tooltip,
       icon: Icon(
-        isFullScreen ? Icons.fullscreen_exit : icon,
+        isFullScreen ? (fullScreenIcon ?? Icons.fullscreen_exit) : icon,
         size: 24,
         color: Colors.white,
       ),
@@ -1040,11 +1038,12 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   tooltip: '强制竖屏',
                   orientation: .portraitUp,
                 ),
-                // 强制横屏
+                // 强制横屏：只保留左上和右下两个角，全屏时也保持
                 fsButton(
                   icon: Icons.close_fullscreen,
                   tooltip: '强制横屏',
                   orientation: .landscapeLeft,
+                  fullScreenIcon: Icons.close_fullscreen,
                 ),
               ],
             )
