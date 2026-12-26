@@ -1613,6 +1613,38 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       fontSize: 14,
     );
     final isLive = plPlayerController.isLive;
+
+    // 音量/亮度手势提示：图标 + 进度条
+    Widget gestureLevelIndicator({
+      required IconData icon,
+      required double value,
+    }) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.48),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: Colors.white, size: 28),
+          const SizedBox(width: 10),
+          SizedBox(
+            width: 132,
+            child: ClipRRect(
+              borderRadius: const BorderRadius.all(Radius.circular(3)),
+              child: LinearProgressIndicator(
+                value: value.clamp(0.0, 1.0),
+                minHeight: 6,
+                color: primary,
+                backgroundColor: primary.withValues(alpha: 0.24),
+                stopIndicatorColor: Colors.transparent,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
     // 锁定按钮显示在右侧：与截图按钮同组垂直居中
     final lockBtnOnRight =
         plPlayerController.showFsLockBtnRight && plPlayerController.showFsLockBtn;
@@ -1826,35 +1858,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   curve: Curves.easeInOut,
                   opacity: plPlayerController.volumeIndicator.value ? 1.0 : 0.0,
                   duration: const Duration(milliseconds: 150),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: const BoxDecoration(
-                      color: Color(0x88000000),
-                      borderRadius: Style.borderRadius6,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: <Widget>[
-                        Icon(
-                          volume == 0.0
-                              ? Icons.volume_off
-                              : volume < 0.5
-                              ? Icons.volume_down
-                              : Icons.volume_up,
-                          color: Colors.white,
-                          size: 23.0,
-                        ),
-                        const SizedBox(width: 2.0),
-                        Text(
-                          '${(volume * 100.0).round()}%',
-                          style: textStyle,
-                        ),
-                      ],
-                    ),
+                  child: gestureLevelIndicator(
+                    icon: volume == 0.0
+                        ? Icons.volume_off
+                        : volume < 0.5
+                        ? Icons.volume_down
+                        : Icons.volume_up,
+                    value: volume,
                   ),
                 );
               },
@@ -1872,35 +1882,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                 curve: Curves.easeInOut,
                 opacity: _brightnessIndicator.value ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 150),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 5,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: Color(0x88000000),
-                    borderRadius: Style.borderRadius6,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: <Widget>[
-                      Icon(
-                        _brightnessValue.value < 1.0 / 3.0
-                            ? Icons.brightness_low
-                            : _brightnessValue.value < 2.0 / 3.0
-                            ? Icons.brightness_medium
-                            : Icons.brightness_high,
-                        color: Colors.white,
-                        size: 22.0,
-                      ),
-                      const SizedBox(width: 2.0),
-                      Text(
-                        '${(_brightnessValue.value * 100.0).round()}%',
-                        style: textStyle,
-                      ),
-                    ],
-                  ),
+                child: gestureLevelIndicator(
+                  icon: _brightnessValue.value < 1.0 / 3.0
+                      ? Icons.brightness_low
+                      : _brightnessValue.value < 2.0 / 3.0
+                      ? Icons.brightness_medium
+                      : Icons.brightness_high,
+                  value: _brightnessValue.value,
                 ),
               ),
             ),
