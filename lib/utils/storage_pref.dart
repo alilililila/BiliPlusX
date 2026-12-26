@@ -676,7 +676,7 @@ abstract final class Pref {
       _setting.get(SettingBoxKey.openInBrowser, defaultValue: false);
 
   static bool get savedRcmdTip =>
-      _setting.get(SettingBoxKey.savedRcmdTip, defaultValue: false);
+      _setting.get(SettingBoxKey.savedRcmdTip, defaultValue: true);
 
   static bool get showVipDanmaku =>
       _setting.get(SettingBoxKey.showVipDanmaku, defaultValue: true);

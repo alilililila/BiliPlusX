@@ -43,7 +43,7 @@ List<SettingsModel> get recommendSettings => [
     subtitle: '保留上次推荐时，在上次刷新位置显示提示',
     leading: const Icon(Icons.tips_and_updates_outlined),
     setKey: SettingBoxKey.savedRcmdTip,
-    defaultVal: false,
+    defaultVal: true,
     onChanged: (value) {
       try {
         // 开关本身由 SettingBox 落盘，这里只清掉旧位置，刷新时按新设置重新计算

@@ -2775,9 +2775,12 @@ class CornerBracketsIcon extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => CustomPaint(
-    size: Size.square(size),
-    painter: _CornerBracketsPainter(color),
+  Widget build(BuildContext context) => Center(
+    // ComBtn 用固定尺寸的 SizedBox 包裹图标，这里自己定住视觉尺寸，与 Icon(24) 对齐
+    child: SizedBox.square(
+      dimension: size,
+      child: CustomPaint(painter: _CornerBracketsPainter(color)),
+    ),
   );
 }
 
@@ -2789,12 +2792,13 @@ class _CornerBracketsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final s = size.width;
-    final inset = s * 0.27;
+    // 与 Material 图标字形对齐：内缩 4.1/24、角长 5/24、线宽 1.5/24
+    final inset = s * 0.17;
     final len = s * 0.21;
     final paint = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.07
+      ..strokeWidth = s * 0.0625
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     final path = Path()
