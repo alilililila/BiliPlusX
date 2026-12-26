@@ -2791,26 +2791,31 @@ class _CornerBracketsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    // 按 Material 24dp 网格绘制：实心 L 角，臂厚 2、内缩 5、臂长 5，
-    // 只保留左上 ┌ 和右下 ┘，与 Icons.fullscreen 同款尺寸和风格
+    // 按 Material 24dp 网格绘制：内缩 5、臂厚 2；只有两个角，臂长比四角版略长补足视觉重量
+    const inset = 5.0;
+    const thick = 2.0;
+    const arm = 6.5;
+    const e = 24 - inset; // 右下角的坐标基准
     final s = size.shortestSide / 24;
     canvas
       ..save()
       ..translate((size.width - 24 * s) / 2, (size.height - 24 * s) / 2);
     final path = Path()
-      ..moveTo(5 * s, 10 * s)
-      ..lineTo(5 * s, 5 * s)
-      ..lineTo(10 * s, 5 * s)
-      ..lineTo(10 * s, 7 * s)
-      ..lineTo(7 * s, 7 * s)
-      ..lineTo(7 * s, 10 * s)
+      // 左上 ┌
+      ..moveTo(inset * s, (inset + arm) * s)
+      ..lineTo(inset * s, inset * s)
+      ..lineTo((inset + arm) * s, inset * s)
+      ..lineTo((inset + arm) * s, (inset + thick) * s)
+      ..lineTo((inset + thick) * s, (inset + thick) * s)
+      ..lineTo((inset + thick) * s, (inset + arm) * s)
       ..close()
-      ..moveTo(19 * s, 14 * s)
-      ..lineTo(19 * s, 19 * s)
-      ..lineTo(14 * s, 19 * s)
-      ..lineTo(14 * s, 17 * s)
-      ..lineTo(17 * s, 17 * s)
-      ..lineTo(17 * s, 14 * s)
+      // 右下 ┘
+      ..moveTo(e * s, (e - arm) * s)
+      ..lineTo(e * s, e * s)
+      ..lineTo((e - arm) * s, e * s)
+      ..lineTo((e - arm) * s, (e - thick) * s)
+      ..lineTo((e - thick) * s, (e - thick) * s)
+      ..lineTo((e - thick) * s, (e - arm) * s)
       ..close();
     canvas
       ..drawPath(path, Paint()..color = color)
