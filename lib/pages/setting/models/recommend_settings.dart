@@ -46,9 +46,8 @@ List<SettingsModel> get recommendSettings => [
     defaultVal: false,
     onChanged: (value) {
       try {
-        Get.find<RcmdController>()
-          ..savedRcmdTip = value
-          ..lastRefreshAt = null;
+        // 开关本身由 SettingBox 落盘，这里只清掉旧位置，刷新时按新设置重新计算
+        Get.find<RcmdController>().lastRefreshAt = null;
       } catch (e) {
         if (kDebugMode) debugPrint('$e');
       }

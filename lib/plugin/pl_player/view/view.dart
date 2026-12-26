@@ -513,19 +513,22 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
     Widget fsButton({
-      required IconData icon,
+      required Widget icon,
       required String tooltip,
       DeviceOrientation? orientation,
-      IconData? fullScreenIcon,
+      Widget? fullScreenIcon,
     }) => ComBtn(
       width: widgetWidth,
       height: 30,
       tooltip: isFullScreen ? '退出全屏' : tooltip,
-      icon: Icon(
-        isFullScreen ? (fullScreenIcon ?? Icons.fullscreen_exit) : icon,
-        size: 24,
-        color: Colors.white,
-      ),
+      icon: isFullScreen
+          ? (fullScreenIcon ??
+                const Icon(
+                  Icons.fullscreen_exit,
+                  size: 24,
+                  color: Colors.white,
+                ))
+          : icon,
       onTap: () => plPlayerController.triggerFullScreen(
         status: !isFullScreen,
         orientation: isFullScreen ? null : orientation,
@@ -1034,20 +1037,27 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               children: [
                 // 强制竖屏（原来的全屏按钮）
                 fsButton(
-                  icon: Icons.fullscreen,
+                  icon: const Icon(
+                    Icons.fullscreen,
+                    size: 24,
+                    color: Colors.white,
+                  ),
                   tooltip: '强制竖屏',
                   orientation: .portraitUp,
                 ),
-                // 强制横屏：只保留左上和右下两个角，全屏时也保持
+                // 强制横屏：左上和右下两个折线角，全屏时也保持
                 fsButton(
-                  icon: Icons.close_fullscreen,
+                  icon: const CornerBracketsIcon(),
                   tooltip: '强制横屏',
                   orientation: .landscapeLeft,
-                  fullScreenIcon: Icons.close_fullscreen,
+                  fullScreenIcon: const CornerBracketsIcon(),
                 ),
               ],
             )
-          : fsButton(icon: Icons.fullscreen, tooltip: '全屏'),
+          : fsButton(
+              icon: const Icon(Icons.fullscreen, size: 24, color: Colors.white),
+              tooltip: '全屏',
+            ),
     };
 
     final isNotFileSource = !plPlayerController.isFileSource;
@@ -2751,4 +2761,55 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
   @override
   Widget build(BuildContext context) =>
       Opacity(opacity: _ready ? 1 : 0, child: widget.child);
+}
+
+/// 左上 + 右下两个折线角（横屏按钮用，跟站内细线图标同风格）
+class CornerBracketsIcon extends StatelessWidget {
+  const CornerBracketsIcon({
+    super.key,
+    this.size = 24,
+    this.color = Colors.white,
+  });
+
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    size: Size.square(size),
+    painter: _CornerBracketsPainter(color),
+  );
+}
+
+class _CornerBracketsPainter extends CustomPainter {
+  const _CornerBracketsPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final inset = s * 0.27;
+    final len = s * 0.21;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = s * 0.07
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      // 左上角
+      ..moveTo(inset, inset + len)
+      ..lineTo(inset, inset)
+      ..lineTo(inset + len, inset)
+      // 右下角
+      ..moveTo(s - inset - len, s - inset)
+      ..lineTo(s - inset, s - inset)
+      ..lineTo(s - inset, s - inset - len);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(_CornerBracketsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
