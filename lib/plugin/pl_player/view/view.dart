@@ -2791,26 +2791,30 @@ class _CornerBracketsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width;
-    // 与 Material 图标字形对齐：内缩 4.1/24、角长 5/24、线宽 1.5/24
-    final inset = s * 0.17;
-    final len = s * 0.21;
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.0625
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    // 按 Material 24dp 网格绘制：实心 L 角，臂厚 2、内缩 5、臂长 5，
+    // 只保留左上 ┌ 和右下 ┘，与 Icons.fullscreen 同款尺寸和风格
+    final s = size.shortestSide / 24;
+    canvas
+      ..save()
+      ..translate((size.width - 24 * s) / 2, (size.height - 24 * s) / 2);
     final path = Path()
-      // 左上角
-      ..moveTo(inset, inset + len)
-      ..lineTo(inset, inset)
-      ..lineTo(inset + len, inset)
-      // 右下角
-      ..moveTo(s - inset - len, s - inset)
-      ..lineTo(s - inset, s - inset)
-      ..lineTo(s - inset, s - inset - len);
-    canvas.drawPath(path, paint);
+      ..moveTo(5 * s, 10 * s)
+      ..lineTo(5 * s, 5 * s)
+      ..lineTo(10 * s, 5 * s)
+      ..lineTo(10 * s, 7 * s)
+      ..lineTo(7 * s, 7 * s)
+      ..lineTo(7 * s, 10 * s)
+      ..close()
+      ..moveTo(19 * s, 14 * s)
+      ..lineTo(19 * s, 19 * s)
+      ..lineTo(14 * s, 19 * s)
+      ..lineTo(14 * s, 17 * s)
+      ..lineTo(17 * s, 17 * s)
+      ..lineTo(17 * s, 14 * s)
+      ..close();
+    canvas
+      ..drawPath(path, Paint()..color = color)
+      ..restore();
   }
 
   @override

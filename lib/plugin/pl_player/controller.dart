@@ -1777,8 +1777,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     required bool isVertical,
     DeviceOrientation? orientation,
   }) {
-    // 按钮指定竖屏
-    if (orientation == .portraitUp) {
+    // 「由按钮决定」模式下，点击竖屏按钮强制竖屏（其它模式保持原有行为）
+    if (mode == .button && orientation == .portraitUp) {
       return portraitUpMode();
     }
     // none/gravity 以及「由按钮决定」在没有指定方向时都不主动转屏
