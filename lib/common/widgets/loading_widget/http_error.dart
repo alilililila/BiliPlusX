@@ -27,7 +27,7 @@ class HttpError extends StatelessWidget {
       crossAxisAlignment: .center,
       children: [
         const SizedBox(height: 40),
-        Image.asset(Assets.error, height: 180),
+        Image.asset(Assets.error, height: 170),
         const SizedBox(height: 30),
         Padding(
           padding: const .symmetric(horizontal: 16, vertical: 5),

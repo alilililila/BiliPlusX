@@ -1630,7 +1630,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           Icon(icon, color: Colors.white, size: 28),
           const SizedBox(width: 10),
           SizedBox(
-            width: 132,
+            width: 96,
             child: ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(3)),
               child: LinearProgressIndicator(
@@ -2784,10 +2784,7 @@ class _CornerBracketsPainter extends CustomPainter {
     const thick = 2.0;
     const arm = 6.5;
     const e = 24 - inset; // 右下角的坐标基准
-    final s = size.shortestSide / 24;
-    canvas
-      ..save()
-      ..translate((size.width - 24 * s) / 2, (size.height - 24 * s) / 2);
+    final s = size.shortestSide / 24; // 外层固定为正方形，按 24 网格等比缩放
     final path = Path()
       // 左上 ┌
       ..moveTo(inset * s, (inset + arm) * s)
@@ -2805,9 +2802,7 @@ class _CornerBracketsPainter extends CustomPainter {
       ..lineTo((e - thick) * s, (e - thick) * s)
       ..lineTo((e - thick) * s, (e - arm) * s)
       ..close();
-    canvas
-      ..drawPath(path, Paint()..color = color)
-      ..restore();
+    canvas.drawPath(path, Paint()..color = color);
   }
 
   @override
