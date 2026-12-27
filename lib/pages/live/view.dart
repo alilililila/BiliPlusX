@@ -199,7 +199,7 @@ class _LivePageState extends State<LivePage>
           gridDelegate: gridDelegate,
           delegate: const SliverSingleChildDelegate(
             child: VideoCardVSkeleton(),
-            count: 10,
+            count: 20,
           ),
         ),
       ),

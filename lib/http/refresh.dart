@@ -3,7 +3,6 @@ import 'package:PiliPlus/http/init.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/utils/accounts/account.dart';
 import 'package:PiliPlus/utils/app_sign.dart';
-import 'package:PiliPlus/utils/utils.dart';
 import 'package:dio/dio.dart' show Options;
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
 
@@ -19,9 +18,7 @@ abstract final class RefreshHttp {
       options: Options(extra: {'account': account}),
     );
     if (kDebugMode) {
-      final json = Utils.jsonEncoder.convert(res.data);
-      await Utils.copyText(json, needToast: false);
-      debugPrint('oauthInfo:\n$json');
+      debugPrint('oauthInfo:\n${res.data}');
     }
     if (res.data['code'] == 0) {
       final Map map = res.data['data'];
@@ -43,9 +40,7 @@ abstract final class RefreshHttp {
       options: Options(extra: {'account': account}),
     );
     if (kDebugMode) {
-      final json = Utils.jsonEncoder.convert(res.data);
-      await Utils.copyText(json, needToast: false);
-      debugPrint('refreshToken:\n$json');
+      debugPrint('refreshToken:\n${res.data}');
     }
     if (res.data['code'] == 0) {
       final Map map = res.data['data'];
@@ -71,9 +66,7 @@ abstract final class RefreshHttp {
       queryParameters: params,
     );
     if (kDebugMode) {
-      final json = Utils.jsonEncoder.convert(res.data);
-      await Utils.copyText(json, needToast: false);
-      debugPrint('confirmRefresh:\n$json');
+      debugPrint('confirmRefresh:\n${res.data}');
     }
     if (res.data['code'] == 0) {
       return const Success(null);
