@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart'
         TextStyle;
 
 abstract final class Style {
-  static const cardSpace = 8.0;
+  static const cardSpace = 9.0;
   static const safeSpace = 12.0;
   static const mdRadius = BorderRadius.all(imgRadius);
   static const imgRadius = Radius.circular(10);
