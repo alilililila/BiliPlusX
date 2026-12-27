@@ -1849,10 +1849,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           if (!removeSafeArea) {
             showSystemBar();
           }
-          // 退出全屏：按钮给了方向就按它的方向落定，没给才回到「默认全屏方向」
-          if (orientation != null) {
-            await _applyOrientation(orientation, isVertical);
-          } else if (mode != .none) {
+          // 退出全屏回到默认方向（横屏播放页就是横屏）；单按钮保留 none 的「不动方向」语义
+          if (orientation != null || mode != .none) {
             await resetScreenRotation();
           }
         } else {
