@@ -453,13 +453,6 @@ List<SettingsModel> get playSettings => [
     getSubtitle: () => '当前全屏方向：${Pref.fullScreenMode.desc}',
     onTap: _showFullScreenModeDialog,
   ),
-  const SwitchModel(
-    title: '显示全屏方向按钮',
-    subtitle: '播放器右下角常驻竖屏/横屏两个按钮，点击直接切到对应方向',
-    leading: Icon(Icons.screen_rotation_outlined),
-    setKey: SettingBoxKey.fullscreenButtons,
-    defaultVal: true,
-  ),
   PopupModel(
     title: '底部进度条展示',
     leading: const Icon(Icons.border_bottom_outlined),

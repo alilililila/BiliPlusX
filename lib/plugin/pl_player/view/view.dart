@@ -511,19 +511,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
-    // 已在该方向全屏时再点＝退出全屏，否则进入/切到该方向全屏
-    void onFsTap(DeviceOrientation? orientation, {bool inApp = false}) {
-      final bool quit = isFullScreen &&
-          (orientation == null ||
-              (orientation == .portraitUp) != isLandscape);
-      plPlayerController.triggerFullScreen(
-        status: !quit,
-        inAppFullScreen: inApp,
-        orientation: orientation,
-      );
-    }
-
-    // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
+    // 全屏按钮：按「默认全屏方向」设置走
     Widget fsButton({
       required Widget icon,
       required String tooltip,
@@ -535,8 +523,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       icon: isFullScreen
           ? const Icon(Icons.fullscreen_exit, size: 24, color: Colors.white)
           : icon,
-      onTap: () => onFsTap(orientation),
-      onSecondaryTap: () => onFsTap(orientation, inApp: true),
+      onTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        orientation: isFullScreen ? null : orientation,
+      ),
+      onSecondaryTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        inAppFullScreen: true,
+        orientation: isFullScreen ? null : orientation,
+      ),
     );
 
     Widget progressWidget(
@@ -1030,32 +1025,10 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen => Pref.fullscreenButtons
-          ? Row(
-              mainAxisSize: .min,
-              children: [
-                // 竖屏（原来的全屏按钮）
-                fsButton(
-                  icon: const Icon(
-                    Icons.fullscreen,
-                    size: 24,
-                    color: Colors.white,
-                  ),
-                  tooltip: '竖屏播放',
-                  orientation: .portraitUp,
-                ),
-                // 横屏：左上和右下两个折线角
-                fsButton(
-                  icon: const CornerBracketsIcon(),
-                  tooltip: '横屏播放',
-                  orientation: .landscapeLeft,
-                ),
-              ],
-            )
-          : fsButton(
-              icon: const Icon(Icons.fullscreen, size: 24, color: Colors.white),
-              tooltip: '全屏',
-            ),
+      BottomControlType.fullscreen => fsButton(
+        icon: const Icon(Icons.fullscreen, size: 24, color: Colors.white),
+        tooltip: '全屏',
+      ),
     };
 
     final isNotFileSource = !plPlayerController.isFileSource;
@@ -2757,63 +2730,4 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
   @override
   Widget build(BuildContext context) =>
       Opacity(opacity: _ready ? 1 : 0, child: widget.child);
-}
-
-/// 左上 + 右下两个折线角（横屏按钮用，跟站内细线图标同风格）
-class CornerBracketsIcon extends StatelessWidget {
-  const CornerBracketsIcon({
-    super.key,
-    this.size = 24,
-    this.color = Colors.white,
-  });
-
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    // ComBtn 用固定尺寸的 SizedBox 包裹图标，这里自己定住视觉尺寸，与 Icon(24) 对齐
-    child: SizedBox.square(
-      dimension: size,
-      child: CustomPaint(painter: _CornerBracketsPainter(color)),
-    ),
-  );
-}
-
-class _CornerBracketsPainter extends CustomPainter {
-  const _CornerBracketsPainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // 按 Material 24dp 网格绘制：内缩 5、臂厚 2；只有两个角，臂长比四角版略长补足视觉重量
-    const inset = 5.0;
-    const thick = 2.0;
-    const arm = 6.5;
-    const e = 24 - inset; // 右下角的坐标基准
-    final s = size.shortestSide / 24; // 外层固定为正方形，按 24 网格等比缩放
-    final path = Path()
-      // 左上 ┌
-      ..moveTo(inset * s, (inset + arm) * s)
-      ..lineTo(inset * s, inset * s)
-      ..lineTo((inset + arm) * s, inset * s)
-      ..lineTo((inset + arm) * s, (inset + thick) * s)
-      ..lineTo((inset + thick) * s, (inset + thick) * s)
-      ..lineTo((inset + thick) * s, (inset + arm) * s)
-      ..close()
-      // 右下 ┘
-      ..moveTo(e * s, (e - arm) * s)
-      ..lineTo(e * s, e * s)
-      ..lineTo((e - arm) * s, e * s)
-      ..lineTo((e - arm) * s, (e - thick) * s)
-      ..lineTo((e - thick) * s, (e - thick) * s)
-      ..lineTo((e - thick) * s, (e - arm) * s)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_CornerBracketsPainter oldDelegate) =>
-      oldDelegate.color != color;
 }
