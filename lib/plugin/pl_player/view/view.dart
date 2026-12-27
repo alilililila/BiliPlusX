@@ -1031,24 +1031,24 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen => plPlayerController.mode == .button
+      BottomControlType.fullscreen => Pref.fullscreenButtons
           ? Row(
               mainAxisSize: .min,
               children: [
-                // 强制竖屏（原来的全屏按钮）
+                // 竖屏（原来的全屏按钮）
                 fsButton(
                   icon: const Icon(
                     Icons.fullscreen,
                     size: 24,
                     color: Colors.white,
                   ),
-                  tooltip: '强制竖屏',
+                  tooltip: '竖屏播放',
                   orientation: .portraitUp,
                 ),
-                // 强制横屏：左上和右下两个折线角，全屏时也保持
+                // 横屏：左上和右下两个折线角，全屏时也保持
                 fsButton(
                   icon: const CornerBracketsIcon(),
-                  tooltip: '强制横屏',
+                  tooltip: '横屏播放',
                   orientation: .landscapeLeft,
                   fullScreenIcon: const CornerBracketsIcon(),
                 ),

@@ -386,8 +386,14 @@ abstract final class Pref {
       _setting.put(SettingBoxKey.fullScreenMode, mode.index);
       return mode;
     }
-    return FullScreenMode.values[index];
+    return FullScreenMode.values[index < FullScreenMode.values.length
+        ? index
+        : 0];
   }
+
+  /// 播放器右下角是否常驻竖屏/横屏两个方向按钮
+  static bool get fullscreenButtons =>
+      _setting.get(SettingBoxKey.fullscreenButtons, defaultValue: true);
 
   static BtmProgressBehavior get btmProgressBehavior =>
       BtmProgressBehavior.values[_setting.get(
