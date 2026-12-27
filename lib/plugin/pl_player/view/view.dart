@@ -532,7 +532,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       width: widgetWidth,
       height: 30,
       tooltip: isFullScreen ? '退出全屏' : tooltip,
-      icon: icon,
+      icon: isFullScreen
+          ? const Icon(Icons.fullscreen_exit, size: 24, color: Colors.white)
+          : icon,
       onTap: () => onFsTap(orientation),
       onSecondaryTap: () => onFsTap(orientation, inApp: true),
     );

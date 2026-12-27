@@ -1781,11 +1781,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     required bool isVertical,
     DeviceOrientation? orientation,
   }) {
-    // 显式指定竖屏（手动点竖屏按钮）时直接竖屏，不受全屏方向设置影响
-    if (orientation == .portraitUp) {
-      return portraitUpMode();
-    }
-    // none/gravity 在没有指定方向时不主动转屏
     if (orientation == null && (mode == .none || mode == .gravity)) {
       return null;
     }
@@ -1815,6 +1810,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 全屏
   bool _fsProcessing = false;
+  // 按钮显式给的方向（竖屏/横屏两个按钮）直接按它转；没有方向时交给「默认全屏方向」
+  Future<void>? _applyOrientation(
+    DeviceOrientation? orientation,
+    bool isVertical,
+  ) => orientation == .portraitUp
+      ? portraitUpMode()
+      : changeOrientation(isVertical: isVertical, orientation: orientation);
+
   Future<void> triggerFullScreen({
     bool status = true,
     bool inAppFullScreen = false,
@@ -1825,10 +1828,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (isFullScreen.value == status) {
       // 已全屏再给方向＝只切方向（竖屏/横屏两个按钮）
       if (status && orientation != null) {
-        await changeOrientation(
-          isVertical: isVertical,
-          orientation: orientation,
-        );
+        await _applyOrientation(orientation, isVertical);
       }
       return;
     }
@@ -1840,10 +1840,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (status) {
         if (PlatformUtils.isMobile) {
           hideSystemBar();
-          await changeOrientation(
-            isVertical: isVertical,
-            orientation: orientation,
-          );
+          await _applyOrientation(orientation, isVertical);
         } else {
           enterDesktopFullScreen(inAppFullScreen: inAppFullScreen);
         }
