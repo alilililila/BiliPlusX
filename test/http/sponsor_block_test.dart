@@ -381,9 +381,12 @@ void main() {
     'both servers skip account headers and response cookie storage',
     () async {
       final account = LoginAccount(
-        BiliCookieJar.fromJson({'DedeUserID': '123', 'bili_jct': 'csrf'}),
-        'access-key',
-        'refresh-token',
+        cookieJar: BiliCookieJar.fromJson({
+          'DedeUserID': '123',
+          'bili_jct': 'csrf',
+        }),
+        accessKey: 'access-key',
+        refresh: 'refresh-token',
       );
       Accounts.accountMode[AccountType.main.index] = account;
       adapter.respond = (options) => _response(
@@ -408,9 +411,12 @@ void main() {
     'account interceptor recognizes both configured addresses directly',
     () async {
       final account = LoginAccount(
-        BiliCookieJar.fromJson({'DedeUserID': '123', 'bili_jct': 'csrf'}),
-        'access-key',
-        'refresh-token',
+        cookieJar: BiliCookieJar.fromJson({
+          'DedeUserID': '123',
+          'bili_jct': 'csrf',
+        }),
+        accessKey: 'access-key',
+        refresh: 'refresh-token',
       );
       Accounts.accountMode[AccountType.main.index] = account;
       adapter.respond = (_) => _response(
@@ -435,9 +441,12 @@ void main() {
     'changing servers in flight cannot attach account data or save cookies',
     () async {
       final account = LoginAccount(
-        BiliCookieJar.fromJson({'DedeUserID': '123', 'bili_jct': 'csrf'}),
-        'access-key',
-        'refresh-token',
+        cookieJar: BiliCookieJar.fromJson({
+          'DedeUserID': '123',
+          'bili_jct': 'csrf',
+        }),
+        accessKey: 'access-key',
+        refresh: 'refresh-token',
       );
       Accounts.accountMode[AccountType.main.index] = account;
       final started = Completer<void>();
