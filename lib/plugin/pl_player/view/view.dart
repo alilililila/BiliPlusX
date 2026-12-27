@@ -511,32 +511,21 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
-    // 已在该方向全屏时再点＝退出全屏（退出后也按该方向落定），否则进入/切到该方向全屏
-    void onFsTap(DeviceOrientation? orientation, {bool inApp = false}) {
-      final bool quit = isFullScreen &&
-          (orientation == null ||
-              (orientation == .portraitUp) != isLandscape);
-      plPlayerController.triggerFullScreen(
-        status: !quit,
-        inAppFullScreen: inApp,
-        orientation: orientation,
-      );
-    }
-
-    // 全屏按钮：没给方向时按「默认全屏方向」设置走
+    // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
     Widget fsButton({
       required Widget icon,
       required String tooltip,
-      DeviceOrientation? orientation,
+      VoidCallback? onTap,
     }) => ComBtn(
       width: widgetWidth,
       height: 30,
-      tooltip: isFullScreen ? '退出全屏' : tooltip,
-      icon: isFullScreen
-          ? const Icon(Icons.fullscreen_exit, size: 24, color: Colors.white)
-          : icon,
-      onTap: () => onFsTap(orientation),
-      onSecondaryTap: () => onFsTap(orientation, inApp: true),
+      tooltip: tooltip,
+      icon: icon,
+      onTap: onTap,
+      onSecondaryTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        inAppFullScreen: true,
+      ),
     );
 
     Widget progressWidget(
@@ -1030,7 +1019,18 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen => Pref.fullscreenButtons
+      BottomControlType.fullscreen => isFullScreen
+          // 已全屏：只留一个退出按钮
+          ? fsButton(
+              icon: const Icon(
+                Icons.fullscreen_exit,
+                size: 24,
+                color: Colors.white,
+              ),
+              tooltip: '退出全屏',
+              onTap: () => plPlayerController.triggerFullScreen(status: false),
+            )
+          : Pref.fullscreenButtons
           ? Row(
               mainAxisSize: .min,
               children: [
@@ -1041,19 +1041,24 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                     color: Colors.white,
                   ),
                   tooltip: '竖屏播放',
-                  orientation: .portraitUp,
+                  onTap: () => plPlayerController.triggerFullScreen(
+                    orientation: .portraitUp,
+                  ),
                 ),
                 // 横屏：左上和右下两个折线角
                 fsButton(
                   icon: const CornerBracketsIcon(),
                   tooltip: '横屏播放',
-                  orientation: .landscapeLeft,
+                  onTap: () => plPlayerController.triggerFullScreen(
+                    orientation: .landscapeLeft,
+                  ),
                 ),
               ],
             )
           : fsButton(
               icon: const Icon(Icons.fullscreen, size: 24, color: Colors.white),
               tooltip: '全屏',
+              onTap: () => plPlayerController.triggerFullScreen(),
             ),
     };
 

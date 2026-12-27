@@ -1827,14 +1827,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     bool isManualFS = true,
   }) async {
     if (isDesktopPip) return;
-    if (isFullScreen.value == status) {
-      // 已全屏再给方向＝只切方向（竖屏/横屏两个按钮）
-      if (status && orientation != null) {
-        _fsButtonOrientation = orientation;
-        await _applyOrientation(orientation, isVertical);
-      }
-      return;
-    }
+    if (isFullScreen.value == status) return;
 
     if (_fsProcessing) return;
     _fsProcessing = true;
