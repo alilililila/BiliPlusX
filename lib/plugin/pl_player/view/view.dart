@@ -511,16 +511,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
-    // 方向按钮：已全屏且不是该方向时只切方向，已在该方向才退出全屏
+    // 方向按钮：已全屏时只切方向，已在该方向才退出全屏
     void toggleFullScreen(
       DeviceOrientation? orientation, {
       bool inApp = false,
     }) {
-      if (isFullScreen &&
-          orientation != null &&
-          (orientation == .portraitUp ? isLandscape : !isLandscape)) {
+      final bool toPortrait = orientation == .portraitUp;
+      if (isFullScreen && orientation != null && toPortrait == isLandscape) {
         plPlayerController.changeOrientation(
-          isVertical: orientation == .portraitUp,
+          isVertical: toPortrait,
           orientation: orientation,
         );
       } else {
@@ -1037,7 +1036,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen => Pref.fullscreenButtons
+      BottomControlType.fullscreen
+          => PlatformUtils.isMobile && Pref.fullscreenButtons
           ? Row(
               mainAxisSize: .min,
               children: [
