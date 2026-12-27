@@ -511,33 +511,39 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
+    // 方向按钮：已全屏且不是该方向时只切方向，已在该方向才退出全屏
+    void toggleFullScreen(
+      DeviceOrientation? orientation, {
+      bool inApp = false,
+    }) {
+      if (isFullScreen &&
+          orientation != null &&
+          (orientation == .portraitUp ? isLandscape : !isLandscape)) {
+        plPlayerController.changeOrientation(
+          isVertical: orientation == .portraitUp,
+          orientation: orientation,
+        );
+      } else {
+        plPlayerController.triggerFullScreen(
+          status: !isFullScreen,
+          inAppFullScreen: inApp,
+          orientation: isFullScreen ? null : orientation,
+        );
+      }
+    }
+
     // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
     Widget fsButton({
       required Widget icon,
       required String tooltip,
       DeviceOrientation? orientation,
-      Widget? fullScreenIcon,
     }) => ComBtn(
       width: widgetWidth,
       height: 30,
-      tooltip: isFullScreen ? '退出全屏' : tooltip,
-      icon: isFullScreen
-          ? (fullScreenIcon ??
-                const Icon(
-                  Icons.fullscreen_exit,
-                  size: 24,
-                  color: Colors.white,
-                ))
-          : icon,
-      onTap: () => plPlayerController.triggerFullScreen(
-        status: !isFullScreen,
-        orientation: isFullScreen ? null : orientation,
-      ),
-      onSecondaryTap: () => plPlayerController.triggerFullScreen(
-        status: !isFullScreen,
-        inAppFullScreen: true,
-        orientation: isFullScreen ? null : orientation,
-      ),
+      tooltip: isFullScreen && orientation == null ? '退出全屏' : tooltip,
+      icon: icon,
+      onTap: () => toggleFullScreen(orientation),
+      onSecondaryTap: () => toggleFullScreen(orientation, inApp: true),
     );
 
     Widget progressWidget(
@@ -1045,12 +1051,11 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
                   tooltip: '竖屏播放',
                   orientation: .portraitUp,
                 ),
-                // 横屏：左上和右下两个折线角，全屏时也保持
+                // 横屏：左上和右下两个折线角
                 fsButton(
                   icon: const CornerBracketsIcon(),
                   tooltip: '横屏播放',
                   orientation: .landscapeLeft,
-                  fullScreenIcon: const CornerBracketsIcon(),
                 ),
               ],
             )
