@@ -1843,10 +1843,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           if (!removeSafeArea) {
             showSystemBar();
           }
-          if (orientation == null && mode == .none) {
-            return;
+          // 显式方向：退出全屏后按该方向，而不是回到默认方向
+          if (orientation != null) {
+            await changeOrientation(
+              isVertical: isVertical,
+              orientation: orientation,
+            );
+          } else if (mode != .none) {
+            await resetScreenRotation();
           }
-          await resetScreenRotation();
         } else {
           exitDesktopFullScreen();
         }

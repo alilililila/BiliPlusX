@@ -511,26 +511,6 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
-    // 方向按钮：已全屏时只切方向，已在该方向才退出全屏
-    void toggleFullScreen(
-      DeviceOrientation? orientation, {
-      bool inApp = false,
-    }) {
-      final bool toPortrait = orientation == .portraitUp;
-      if (isFullScreen && orientation != null && toPortrait == isLandscape) {
-        plPlayerController.changeOrientation(
-          isVertical: toPortrait,
-          orientation: orientation,
-        );
-      } else {
-        plPlayerController.triggerFullScreen(
-          status: !isFullScreen,
-          inAppFullScreen: inApp,
-          orientation: isFullScreen ? null : orientation,
-        );
-      }
-    }
-
     // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
     Widget fsButton({
       required Widget icon,
@@ -539,10 +519,17 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     }) => ComBtn(
       width: widgetWidth,
       height: 30,
-      tooltip: isFullScreen && orientation == null ? '退出全屏' : tooltip,
+      tooltip: isFullScreen ? '退出全屏' : tooltip,
       icon: icon,
-      onTap: () => toggleFullScreen(orientation),
-      onSecondaryTap: () => toggleFullScreen(orientation, inApp: true),
+      onTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        orientation: orientation,
+      ),
+      onSecondaryTap: () => plPlayerController.triggerFullScreen(
+        status: !isFullScreen,
+        inAppFullScreen: true,
+        orientation: orientation,
+      ),
     );
 
     Widget progressWidget(
@@ -1036,8 +1023,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       ),
 
       /// 全屏
-      BottomControlType.fullscreen
-          => PlatformUtils.isMobile && Pref.fullscreenButtons
+      BottomControlType.fullscreen => Pref.fullscreenButtons
           ? Row(
               mainAxisSize: .min,
               children: [
