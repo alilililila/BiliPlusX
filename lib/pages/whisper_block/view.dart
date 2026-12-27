@@ -115,7 +115,7 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                   spacing: 6,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(Assets.error, height: 156),
+                    Image.asset(Assets.error, height: 150),
                     const Text(
                       '还未添加屏蔽词',
                       style: TextStyle(

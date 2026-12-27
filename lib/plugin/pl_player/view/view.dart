@@ -2688,8 +2688,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
 /// 起播首帧防闪：Surface 在视频参数就绪前就已绑定（1x1），参数到位后要重新
 /// 分配缓冲，重新分配前后的一两帧可能是未初始化内容，被拉伸后闪一下异常颜色。
-/// 这里仅在 rect 首次变为有效尺寸后遮挡约 100ms；之后旋转、全屏、分栏等
-/// 引起的尺寸变化都不再遮挡。
+/// rect 只在视频像素尺寸变化时才更新（换视频、换清晰度），旋转/全屏/分栏不动，
+/// 所以一直监听并在每次变化后遮挡约 100ms 即可，不必区分首播和换视频。
 class _FirstFrameGuard extends StatefulWidget {
   const _FirstFrameGuard({required this.controller, required this.child});
 
@@ -2702,6 +2702,7 @@ class _FirstFrameGuard extends StatefulWidget {
 
 class _FirstFrameGuardState extends State<_FirstFrameGuard> {
   bool _ready = false;
+  Timer? _timer;
 
   bool get _valid {
     final rect = widget.controller.rect.value;
@@ -2711,7 +2712,8 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
   @override
   void initState() {
     super.initState();
-    _attach();
+    _ready = _valid;
+    widget.controller.rect.addListener(_onRect);
   }
 
   @override
@@ -2719,29 +2721,29 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.rect.removeListener(_onRect);
-      _ready = false;
-      _attach();
+      _timer?.cancel();
+      _ready = _valid;
+      widget.controller.rect.addListener(_onRect);
     }
-  }
-
-  void _attach() {
-    if (_valid) {
-      _ready = true;
-      return;
-    }
-    widget.controller.rect.addListener(_onRect);
   }
 
   void _onRect() {
-    if (!_valid) return;
-    widget.controller.rect.removeListener(_onRect);
-    Future.delayed(const Duration(milliseconds: 100), () {
-      if (mounted && !_ready) setState(() => _ready = true);
-    });
+    _timer?.cancel();
+    if (!_valid) {
+      // 换视频时 rect 会先归零，这期间一直遮住
+      if (_ready) setState(() => _ready = false);
+      return;
+    }
+    _timer = Timer(const Duration(milliseconds: 100), _show);
+  }
+
+  void _show() {
+    if (mounted && !_ready) setState(() => _ready = true);
   }
 
   @override
   void dispose() {
+    _timer?.cancel();
     widget.controller.rect.removeListener(_onRect);
     super.dispose();
   }

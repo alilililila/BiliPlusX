@@ -812,6 +812,14 @@ class HeaderControlState extends State<HeaderControl>
         ((double.tryParse(player.getProperty('audio-delay')) ?? 0) * 1000)
             .round();
 
+    // mpv 省电的 gpu dumb mode 会跳过画面均衡器，导致亮度/对比度/饱和度/
+    // 伽马/色相调了没反应，写参数前先关掉它（重复写同值无副作用）
+    void writePicture(String property, int value) {
+      player
+        ..setProperty('gpu-dumb-mode', 'no')
+        ..setProperty(property, value.toString());
+    }
+
     showBottomSheet((context, setState) {
       Widget buildSlider({
         required String label,
@@ -869,6 +877,7 @@ class HeaderControlState extends State<HeaderControl>
                         values[property] = 0;
                         player.setProperty(property, '0');
                       }
+                      player.setProperty('gpu-dumb-mode', 'auto');
                       delay = 0;
                       player.setProperty('audio-delay', '0');
                       setState(() {});
@@ -887,7 +896,7 @@ class HeaderControlState extends State<HeaderControl>
                   divisions: 200,
                   onChanged: (value) {
                     values[property] = value;
-                    player.setProperty(property, value.toString());
+                    writePicture(property, value);
                   },
                   onReset: () {
                     values[property] = 0;
