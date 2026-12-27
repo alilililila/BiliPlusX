@@ -226,8 +226,8 @@ class LoginPageController extends GetxController
       );
       if (result.data['code'] == 0) {
         try {
-          final account = LoginAccount(
-            BiliCookieJar.fromJson(
+final account = LoginAccount(
+            cookieJar: BiliCookieJar.fromJson(
               Map.fromEntries(
                 cookieTextController.text.split(';').map((item) {
                   final list = item.split('=');
@@ -235,8 +235,6 @@ class LoginPageController extends GetxController
                 }),
               ),
             ),
-            null,
-            null,
           );
           await Accounts.setLoginAccount(account);
           SmartDialog.showToast('登录成功');
@@ -674,9 +672,9 @@ class LoginPageController extends GetxController
 
   Future<void> setAccount(Map tokenInfo, List cookieInfo) async {
     final account = LoginAccount(
-      BiliCookieJar.fromList(cookieInfo),
-      tokenInfo['access_token'],
-      tokenInfo['refresh_token'],
+      cookieJar: BiliCookieJar.fromList(cookieInfo),
+      accessKey: tokenInfo['access_token'],
+      refresh: tokenInfo['refresh_token'],
     );
     await AnonymousAccount().delete();
     await Accounts.setLoginAccount(account);
@@ -765,20 +763,7 @@ class LoginPageController extends GetxController
                         child: Column(
                           crossAxisAlignment: .start,
                           children: options.entries
-                              .map(
-                                (entry) => RadioWidget<Account>(
-                                  value: entry.key,
-                                  title: entry.value,
-                                  mainAxisSize: .max,
-                                  padding: PlatformUtils.isDesktop
-                                      ? const .only(left: 12)
-                                      : const .only(
-                                          left: 12,
-                                          top: 2,
-                                          bottom: 2,
-                                        ),
-                                ),
-                              )
+                              .map((entry) => _buildAccount(entry, colorScheme))
                               .toList(),
                         ),
                       ),
@@ -828,6 +813,38 @@ class LoginPageController extends GetxController
           ],
         );
       },
+    );
+  }
+
+  static Widget _buildAccount(
+    MapEntry<Account, String> entry,
+    ColorScheme colorScheme,
+  ) {
+    List<InlineSpan>? spans;
+    final expiresIn = entry.key.expiresIn;
+    if (expiresIn != null) {
+      final remainInDays =
+          (expiresIn - (DateTime.now().millisecondsSinceEpoch ~/ 1000)) ~/
+          Duration.secondsPerDay;
+      spans = [
+        TextSpan(
+          text:
+              '\n${remainInDays < 0 ? '${remainInDays.abs()} 天前' : '$remainInDays 天后'}到期',
+          style: TextStyle(
+            height: 1.2,
+            fontSize: 12,
+            color: colorScheme.outline,
+          ),
+        ),
+      ];
+    }
+    return RadioWidget<Account>(
+      value: entry.key,
+      title: Text.rich(TextSpan(text: entry.value, children: spans)),
+      mainAxisSize: .max,
+      padding: PlatformUtils.isDesktop
+          ? const .only(left: 12)
+          : const .only(left: 12, top: 2, bottom: 2),
     );
   }
 }
