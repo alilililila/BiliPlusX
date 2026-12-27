@@ -25,6 +25,7 @@ import 'package:PiliPlus/plugin/pl_player/models/duration.dart';
 import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/heart_beat_type.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
+import 'package:PiliPlus/plugin/pl_player/models/picture_params.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/models/speed_lock_hint.dart';
 import 'package:PiliPlus/plugin/pl_player/models/video_fit_type.dart';
@@ -153,6 +154,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   bool _isVertical = false;
 
   final Rx<VideoFitType> videoFit = Rx(.contain);
+
+  /// 视频画面参数，null 表示原始画面（见 PictureParams）
+  final pictureParams = Rx<PictureParams?>(null);
 
   late final RxBool continuePlayInBackground =
       Pref.continuePlayInBackground.obs;

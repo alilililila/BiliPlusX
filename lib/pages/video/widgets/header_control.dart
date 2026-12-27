@@ -37,6 +37,7 @@ import 'package:PiliPlus/pages/video/widgets/header_mixin.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
+import 'package:PiliPlus/plugin/pl_player/models/picture_params.dart';
 import 'package:PiliPlus/services/shutdown_timer_service.dart'
     show shutdownTimerService, ShutdownPanel;
 import 'package:PiliPlus/utils/accounts.dart';
@@ -793,7 +794,7 @@ class HeaderControlState extends State<HeaderControl>
     );
   }
 
-  /// 视频参数：mpv 画面参数与音频延迟，仅当前播放生效
+  /// 视频参数：画面调整（Flutter 颜色矩阵）与音频延迟
   void showVideoPictureParameters(NativePlayer player) {
     const parameters = [
       ('brightness', '亮度'),
@@ -802,22 +803,18 @@ class HeaderControlState extends State<HeaderControl>
       ('gamma', '伽马（中间调）'),
       ('hue', '色相'),
     ];
-    // mpv 这些属性读出来是浮点字符串（如 "0.500000"），且连续读 native
-    // property 很贵，所以打开时只读一次存起来，滑动只写不读
+    final ctr = plPlayerController;
+    var params = ctr.pictureParams.value ?? PictureParams.empty;
     final values = {
-      for (final (property, _) in parameters)
-        property: (double.tryParse(player.getProperty(property)) ?? 0).round(),
+      for (final (property, _) in parameters) property: params.get(property),
     };
     var delay =
         ((double.tryParse(player.getProperty('audio-delay')) ?? 0) * 1000)
             .round();
 
-    // mpv 省电的 gpu dumb mode 会跳过画面均衡器，导致亮度/对比度/饱和度/
-    // 伽马/色相调了没反应，写参数前先关掉它（重复写同值无副作用）
-    void writePicture(String property, int value) {
-      player
-        ..setProperty('gpu-dumb-mode', 'no')
-        ..setProperty(property, value.toString());
+    void update(PictureParams value) {
+      params = value;
+      ctr.pictureParams.value = value.isDefault ? null : value;
     }
 
     showBottomSheet((context, setState) {
@@ -875,9 +872,8 @@ class HeaderControlState extends State<HeaderControl>
                     onPressed: () {
                       for (final (property, _) in parameters) {
                         values[property] = 0;
-                        player.setProperty(property, '0');
                       }
-                      player.setProperty('gpu-dumb-mode', 'auto');
+                      update(PictureParams.empty);
                       delay = 0;
                       player.setProperty('audio-delay', '0');
                       setState(() {});
@@ -896,11 +892,11 @@ class HeaderControlState extends State<HeaderControl>
                   divisions: 200,
                   onChanged: (value) {
                     values[property] = value;
-                    writePicture(property, value);
+                    update(params.set(property, value));
                   },
                   onReset: () {
                     values[property] = 0;
-                    player.setProperty(property, '0');
+                    update(params.set(property, 0));
                     setState(() {});
                   },
                 ),

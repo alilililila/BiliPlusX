@@ -2310,20 +2310,28 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
             child: Obx(
               () {
                 final videoFit = plPlayerController.videoFit.value;
+                final pictureParams = plPlayerController.pictureParams.value;
+                final video = _FirstFrameGuard(
+                  controller: plPlayerController.videoController!,
+                  child: SimpleVideo(
+                    controller: plPlayerController.videoController!,
+                    fill: widget.fill,
+                    aspectRatio: videoFit.aspectRatio,
+                  ),
+                );
                 return Transform.flip(
                   flipX: plPlayerController.flipX.value,
                   flipY: plPlayerController.flipY.value,
                   child: FittedBox(
                     fit: videoFit.boxFit,
                     alignment: widget.alignment,
-                    child: _FirstFrameGuard(
-                      controller: plPlayerController.videoController!,
-                      child: SimpleVideo(
-                        controller: plPlayerController.videoController!,
-                        fill: widget.fill,
-                        aspectRatio: videoFit.aspectRatio,
-                      ),
-                    ),
+                    // 只有调过画面参数才套颜色矩阵，默认零开销
+                    child: pictureParams == null
+                        ? video
+                        : ColorFiltered(
+                            colorFilter: pictureParams.colorFilter,
+                            child: video,
+                          ),
                   ),
                 );
               },
