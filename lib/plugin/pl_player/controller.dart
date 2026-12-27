@@ -1810,6 +1810,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 全屏
   bool _fsProcessing = false;
+  // 按钮给了方向就按它转（竖屏按钮是 portraitUp），不给方向时交给「默认全屏方向」
+  Future<void>? _applyOrientation(
+    DeviceOrientation? orientation,
+    bool isVertical,
+  ) => orientation == .portraitUp
+      ? portraitUpMode()
+      : changeOrientation(isVertical: isVertical, orientation: orientation);
+
   Future<void> triggerFullScreen({
     bool status = true,
     bool inAppFullScreen = false,
@@ -1817,7 +1825,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     bool isManualFS = true,
   }) async {
     if (isDesktopPip) return;
-    if (isFullScreen.value == status) return;
+    if (isFullScreen.value == status) {
+      // 已全屏再给方向＝只切方向（竖屏/横屏两个按钮）
+      if (status && orientation != null) {
+        await _applyOrientation(orientation, isVertical);
+      }
+      return;
+    }
 
     if (_fsProcessing) return;
     _fsProcessing = true;
@@ -1826,10 +1840,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (status) {
         if (PlatformUtils.isMobile) {
           hideSystemBar();
-          await changeOrientation(
-            isVertical: isVertical,
-            orientation: orientation,
-          );
+          await _applyOrientation(orientation, isVertical);
         } else {
           enterDesktopFullScreen(inAppFullScreen: inAppFullScreen);
         }
@@ -1838,10 +1849,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           if (!removeSafeArea) {
             showSystemBar();
           }
-          if (orientation == null && mode == .none) {
-            return;
+          // 退出全屏：按钮给了方向就按它的方向落定，没给才回到「默认全屏方向」
+          if (orientation != null) {
+            await _applyOrientation(orientation, isVertical);
+          } else if (mode != .none) {
+            await resetScreenRotation();
           }
-          await resetScreenRotation();
         } else {
           exitDesktopFullScreen();
         }

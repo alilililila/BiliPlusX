@@ -391,6 +391,10 @@ abstract final class Pref {
         : 0];
   }
 
+  /// 播放器右下角是否常驻竖屏/横屏两个方向按钮
+  static bool get fullscreenButtons =>
+      _setting.get(SettingBoxKey.fullscreenButtons, defaultValue: true);
+
   static BtmProgressBehavior get btmProgressBehavior =>
       BtmProgressBehavior.values[_setting.get(
         SettingBoxKey.btmProgressBehavior,
