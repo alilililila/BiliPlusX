@@ -1810,6 +1810,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   // 全屏
   bool _fsProcessing = false;
+  // 由方向按钮指定的全屏方向（退出时据此回到默认方向）
+  DeviceOrientation? _fsButtonOrientation;
   // 按钮给了方向就按它转（竖屏按钮是 portraitUp），不给方向时交给「默认全屏方向」
   Future<void>? _applyOrientation(
     DeviceOrientation? orientation,
@@ -1828,6 +1830,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (isFullScreen.value == status) {
       // 已全屏再给方向＝只切方向（竖屏/横屏两个按钮）
       if (status && orientation != null) {
+        _fsButtonOrientation = orientation;
         await _applyOrientation(orientation, isVertical);
       }
       return;
@@ -1840,6 +1843,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (status) {
         if (PlatformUtils.isMobile) {
           hideSystemBar();
+          _fsButtonOrientation = orientation;
           await _applyOrientation(orientation, isVertical);
         } else {
           enterDesktopFullScreen(inAppFullScreen: inAppFullScreen);
@@ -1849,8 +1853,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           if (!removeSafeArea) {
             showSystemBar();
           }
-          // 退出全屏回到默认方向（横屏播放页就是横屏）；单按钮保留 none 的「不动方向」语义
-          if (orientation != null || mode != .none) {
+          // 方向按钮进入的全屏，退出（含返回键）时回到默认方向；单按钮沿用 none 的「不动方向」语义
+          final bool byButton = _fsButtonOrientation != null;
+          _fsButtonOrientation = null;
+          if (byButton || mode != .none) {
             await resetScreenRotation();
           }
         } else {
