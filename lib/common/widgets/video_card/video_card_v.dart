@@ -90,11 +90,12 @@ class VideoCardV extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Card(
+          shape: const RoundedRectangleBorder(borderRadius: Style.mdRadius),
           child: InkWell(
             onTap: onPushDetail,
             onLongPress: onLongPress,
             onSecondaryTap: PlatformUtils.isMobile ? null : onLongPress,
-            borderRadius: const .all(.circular(12)),
+            borderRadius: Style.mdRadius,
             child: Column(
               crossAxisAlignment: .start,
               children: [
@@ -112,7 +113,9 @@ class VideoCardV extends StatelessWidget {
                             src: videoItem.cover,
                             width: maxWidth,
                             height: maxHeight,
-                            borderRadius: const .vertical(top: .circular(12)),
+                            borderRadius: const .vertical(
+                              top: Style.imgRadius,
+                            ),
                           ),
                           Positioned(
                             left: 0,

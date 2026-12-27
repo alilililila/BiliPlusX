@@ -1630,7 +1630,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           Icon(icon, color: Colors.white, size: 28),
           const SizedBox(width: 10),
           SizedBox(
-            width: 96,
+            width: 90,
             child: ClipRRect(
               borderRadius: const BorderRadius.all(Radius.circular(3)),
               child: LinearProgressIndicator(
