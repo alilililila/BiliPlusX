@@ -80,7 +80,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
                 Expanded(
                   child: Text(
                     '合集：${_ugcSeason.title}',
-                    style: const TextStyle(fontSize: 12),
+                    style: const TextStyle(fontSize: 12.5),
                     maxLines: 1,
                     overflow: .ellipsis,
                   ),
@@ -96,7 +96,7 @@ class _SeasonPanelState extends State<SeasonPanel> {
                 const SizedBox(width: 10),
                 Text(
                   '${_seasonIndex + 1}/${_ugcSeason.sections![_sectionIndex].episodes!.length}',
-                  style: const TextStyle(fontSize: 12),
+                  style: const TextStyle(fontSize: 12.5),
                 ),
                 const SizedBox(width: 6),
                 const Icon(
