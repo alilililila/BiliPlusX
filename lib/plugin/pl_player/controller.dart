@@ -1822,7 +1822,16 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     bool isManualFS = true,
   }) async {
     if (isDesktopPip) return;
-    if (isFullScreen.value == status) return;
+    if (isFullScreen.value == status) {
+      // 已全屏再给方向＝只切方向（竖屏/横屏两个按钮）
+      if (status && orientation != null) {
+        await changeOrientation(
+          isVertical: isVertical,
+          orientation: orientation,
+        );
+      }
+      return;
+    }
 
     if (_fsProcessing) return;
     _fsProcessing = true;
@@ -1843,15 +1852,10 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           if (!removeSafeArea) {
             showSystemBar();
           }
-          // 显式方向：退出全屏后按该方向，而不是回到默认方向
-          if (orientation != null) {
-            await changeOrientation(
-              isVertical: isVertical,
-              orientation: orientation,
-            );
-          } else if (mode != .none) {
-            await resetScreenRotation();
+          if (orientation == null && mode == .none) {
+            return;
           }
+          await resetScreenRotation();
         } else {
           exitDesktopFullScreen();
         }

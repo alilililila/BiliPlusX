@@ -511,6 +511,18 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     final isFullScreen = this.isFullScreen;
     final double widgetWidth = isLandscape && isFullScreen ? 42 : 35;
 
+    // 已在该方向全屏时再点＝退出全屏，否则进入/切到该方向全屏
+    void onFsTap(DeviceOrientation? orientation, {bool inApp = false}) {
+      final bool quit = isFullScreen &&
+          (orientation == null ||
+              (orientation == .portraitUp) != isLandscape);
+      plPlayerController.triggerFullScreen(
+        status: !quit,
+        inAppFullScreen: inApp,
+        orientation: orientation,
+      );
+    }
+
     // 全屏按钮：方向为 null 时按「默认全屏方向」设置走
     Widget fsButton({
       required Widget icon,
@@ -521,15 +533,8 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
       height: 30,
       tooltip: isFullScreen ? '退出全屏' : tooltip,
       icon: icon,
-      onTap: () => plPlayerController.triggerFullScreen(
-        status: !isFullScreen,
-        orientation: orientation,
-      ),
-      onSecondaryTap: () => plPlayerController.triggerFullScreen(
-        status: !isFullScreen,
-        inAppFullScreen: true,
-        orientation: orientation,
-      ),
+      onTap: () => onFsTap(orientation),
+      onSecondaryTap: () => onFsTap(orientation, inApp: true),
     );
 
     Widget progressWidget(
