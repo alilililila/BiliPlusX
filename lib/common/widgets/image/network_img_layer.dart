@@ -31,6 +31,8 @@ class NetworkImgLayer extends StatelessWidget {
     this.fit = .cover,
     this.alignment = .center,
     this.cacheWidth,
+    this.color,
+    this.colorBlendMode,
   });
 
   final String? src;
@@ -45,6 +47,8 @@ class NetworkImgLayer extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
   final bool? cacheWidth;
+  final Color? color;
+  final BlendMode? colorBlendMode;
 
   static Color? reduceLuxColor = Pref.reduceLuxColor;
   static bool reduce = false;
@@ -92,8 +96,8 @@ class NetworkImgLayer extends StatelessWidget {
         alignment: alignment,
         gaplessPlayback: true,
         filterQuality: FilterQuality.low,
-        colorBlendMode: reduce ? BlendMode.modulate : null,
-        color: reduce ? reduceLuxColor : null,
+        colorBlendMode: colorBlendMode ?? (reduce ? BlendMode.modulate : null),
+        color: color ?? (reduce ? reduceLuxColor : null),
         errorBuilder: (_, _, _) => SizedBox(width: width, height: height),
       );
     }
@@ -114,8 +118,8 @@ class NetworkImgLayer extends StatelessWidget {
           _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
       errorBuilder: (_, _, _) =>
           _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
-      colorBlendMode: reduce ? BlendMode.modulate : null,
-      color: reduce ? reduceLuxColor : null,
+      colorBlendMode: colorBlendMode ?? (reduce ? BlendMode.modulate : null),
+      color: color ?? (reduce ? reduceLuxColor : null),
     );
   }
 
