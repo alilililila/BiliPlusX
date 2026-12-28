@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -16,6 +17,7 @@ import 'package:PiliPlus/utils/id_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
+import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -257,6 +259,16 @@ class VideoCardV extends StatelessWidget {
                     size: .small,
                     type: .secondary,
                   ),
+                SvgPicture.asset(
+                  Assets.upMaster,
+                  width: 13,
+                  height: 13,
+                  colorFilter: ColorFilter.mode(
+                    theme.colorScheme.outline,
+                    BlendMode.srcIn,
+                  ),
+                  semanticsLabel: 'UP',
+                ),
                 Expanded(
                   flex: 1,
                   child: Text(
