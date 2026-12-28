@@ -25,11 +25,13 @@ import 'package:material_ui/material_ui.dart';
 class VideoCardV extends StatelessWidget {
   final BaseRcmdVideoItemModel videoItem;
   final VoidCallback? onRemove;
+  final bool smallFont;
 
   const VideoCardV({
     super.key,
     required this.videoItem,
     this.onRemove,
+    this.smallFont = false,
   });
 
   Future<void> onPushDetail() async {
@@ -212,7 +214,7 @@ class VideoCardV extends StatelessWidget {
 
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
-    final titleFontSize = MediaQuery.isTabletOf(context) ? 15.0 : 14.0;
+    final titleFontSize = smallFont ? 14.0 : 15.0;
     return Expanded(
       child: Padding(
         padding: const .fromLTRB(6, 10, 6, 4),
