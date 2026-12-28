@@ -201,10 +201,20 @@ class VideoCardH extends StatelessWidget {
           Row(
             spacing: 3,
             children: [
+              if (pubdate.isNotEmpty)
+                Text(
+                  pubdate.trimRight(),
+                  maxLines: 1,
+                  style: TextStyle(
+                    fontSize: smallFont ? 12 : 13,
+                    height: 1,
+                    color: theme.colorScheme.outline,
+                  ),
+                ),
               SvgPicture.asset(
                 Assets.upMaster,
-                width: smallFont ? 12 : 13,
-                height: smallFont ? 12 : 13,
+                width: smallFont ? 14 : 15,
+                height: smallFont ? 14 : 15,
                 colorFilter: ColorFilter.mode(
                   theme.colorScheme.outline,
                   BlendMode.srcIn,
@@ -213,7 +223,7 @@ class VideoCardH extends StatelessWidget {
               ),
               Flexible(
                 child: Text(
-                  "$pubdate${videoItem.owner.name}",
+                  "${videoItem.owner.name}",
                   maxLines: 1,
                   overflow: .ellipsis,
                   style: TextStyle(

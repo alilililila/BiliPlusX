@@ -261,8 +261,8 @@ class VideoCardV extends StatelessWidget {
                   ),
                 SvgPicture.asset(
                   Assets.upMaster,
-                  width: 13,
-                  height: 13,
+                  width: 15,
+                  height: 15,
                   colorFilter: ColorFilter.mode(
                     theme.colorScheme.outline,
                     BlendMode.srcIn,
