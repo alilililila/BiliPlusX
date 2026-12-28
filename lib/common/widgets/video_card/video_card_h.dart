@@ -1,4 +1,3 @@
-import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/image/image_save.dart';
@@ -13,7 +12,6 @@ import 'package:PiliPlus/utils/date_utils.dart';
 import 'package:PiliPlus/utils/duration_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 // 视频卡片 - 水平布局
@@ -198,42 +196,15 @@ class VideoCardH extends StatelessWidget {
                 overflow: .ellipsis,
               ),
             ),
-          Row(
-            spacing: 3,
-            children: [
-              if (pubdate.isNotEmpty)
-                Text(
-                  pubdate.trimRight(),
-                  maxLines: 1,
-                  style: TextStyle(
-                    fontSize: smallFont ? 12 : 13,
-                    height: 1,
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
-              SvgPicture.asset(
-                Assets.upMaster,
-                width: smallFont ? 17 : 18,
-                height: smallFont ? 17 : 18,
-                colorFilter: ColorFilter.mode(
-                  theme.colorScheme.outline,
-                  BlendMode.srcIn,
-                ),
-                semanticsLabel: 'UP',
-              ),
-              Flexible(
-                child: Text(
-                  "${videoItem.owner.name}",
-                  maxLines: 1,
-                  overflow: .ellipsis,
-                  style: TextStyle(
-                    fontSize: smallFont ? 12 : 13,
-                    height: 1,
-                    color: theme.colorScheme.outline,
-                  ),
-                ),
-              ),
-            ],
+          Text(
+            "$pubdate${videoItem.owner.name}",
+            maxLines: 1,
+            style: TextStyle(
+              fontSize: smallFont ? 12 : 13,
+              height: 1,
+              color: theme.colorScheme.outline,
+              overflow: .ellipsis,
+            ),
           ),
           if (videoItem.isLive != true) ...[
             const SizedBox(height: 3),
