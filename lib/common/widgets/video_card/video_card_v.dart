@@ -212,6 +212,9 @@ class VideoCardV extends StatelessWidget {
 
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
+    final titleFontSize = MediaQuery.isTabletOf(context)
+        ? (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1
+        : theme.textTheme.bodyMedium!.fontSize;
     return Expanded(
       child: Padding(
         padding: const .fromLTRB(6, 10, 6, 4),
@@ -223,7 +226,10 @@ class VideoCardV extends StatelessWidget {
                 videoItem.title,
                 maxLines: 2,
                 overflow: .ellipsis,
-                style: Style.cardTitleStyle,
+                style: TextStyle(
+                  height: 1.38,
+                  fontSize: titleFontSize,
+                ),
               ),
             ),
             Row(
