@@ -215,6 +215,7 @@ class VideoCardV extends StatelessWidget {
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
     final titleFontSize = smallFont ? 14.0 : 15.0;
+    final upIconSize = smallFont ? 18.0 : 19.0;
     return Expanded(
       child: Padding(
         padding: const .fromLTRB(6, 10, 6, 4),
@@ -267,8 +268,8 @@ class VideoCardV extends StatelessWidget {
                   ),
                 SvgPicture.asset(
                   Assets.upMaster,
-                  width: 16,
-                  height: 16,
+                  width: upIconSize,
+                  height: upIconSize,
                   colorFilter: ColorFilter.mode(
                     theme.colorScheme.outline,
                     BlendMode.srcIn,
