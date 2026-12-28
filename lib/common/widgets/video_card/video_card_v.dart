@@ -215,6 +215,11 @@ class VideoCardV extends StatelessWidget {
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
     final titleFontSize = smallFont ? 14.0 : 15.0;
+    // 作者行前已有标签时，UP 图标让位不显示
+    final hasTag = videoItem.goto == 'bangumi' ||
+        videoItem.rcmdReason != null ||
+        videoItem.goto == 'picture' ||
+        videoItem.isFollowed;
     return Expanded(
       child: Padding(
         padding: const .fromLTRB(6, 10, 6, 4),
@@ -265,16 +270,17 @@ class VideoCardV extends StatelessWidget {
                     size: .small,
                     type: .secondary,
                   ),
-                SvgPicture.asset(
-                  Assets.upMaster,
-                  width: 18,
-                  height: 18,
-                  colorFilter: ColorFilter.mode(
-                    theme.colorScheme.outline,
-                    BlendMode.srcIn,
+                if (!hasTag)
+                  SvgPicture.asset(
+                    Assets.upMaster,
+                    width: 18,
+                    height: 18,
+                    colorFilter: ColorFilter.mode(
+                      theme.colorScheme.outline,
+                      BlendMode.srcIn,
+                    ),
+                    semanticsLabel: 'UP',
                   ),
-                  semanticsLabel: 'UP',
-                ),
                 Expanded(
                   flex: 1,
                   child: Text(

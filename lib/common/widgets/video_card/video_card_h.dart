@@ -22,14 +22,16 @@ class VideoCardH extends StatelessWidget {
     this.onTap,
     this.onViewLater,
     this.onRemove,
-    this.smallFont = false,
+    this.smallFont,
     this.dimTitle = false,
   });
   final HorizontalVideoModel videoItem;
   final VoidCallback? onTap;
   final ValueChanged<int>? onViewLater;
   final VoidCallback? onRemove;
-  final bool smallFont;
+
+  /// 小字号；null 时按屏幕自动判断（平板大字号、手机小字号）
+  final bool? smallFont;
 
   /// 标题置灰（如搜索结果已点击过）
   final bool dimTitle;
@@ -43,6 +45,7 @@ class VideoCardH extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final small = smallFont ?? !MediaQuery.isTabletOf(context);
     return Material(
       type: .transparency,
       child: Stack(
@@ -124,7 +127,7 @@ class VideoCardH extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  content(theme),
+                  content(theme, small),
                 ],
               ),
             ),
@@ -145,10 +148,10 @@ class VideoCardH extends StatelessWidget {
     );
   }
 
-  Widget content(ThemeData theme) {
+  Widget content(ThemeData theme, bool small) {
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
-    final titleFontSize = smallFont
+    final titleFontSize = small
         ? theme.textTheme.bodyMedium!.fontSize
         : (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1;
     return Expanded(
@@ -200,7 +203,7 @@ class VideoCardH extends StatelessWidget {
             "$pubdate${videoItem.owner.name}",
             maxLines: 1,
             style: TextStyle(
-              fontSize: smallFont ? 12 : 13,
+              fontSize: small ? 12 : 13,
               height: 1,
               color: theme.colorScheme.outline,
               overflow: .ellipsis,
