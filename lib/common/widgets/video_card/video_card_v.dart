@@ -212,7 +212,7 @@ class VideoCardV extends StatelessWidget {
 
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
-    final titleFontSize = MediaQuery.isTabletOf(context) ? 15 : 14;
+    final titleFontSize = MediaQuery.isTabletOf(context) ? 15.0 : 14.0;
     return Expanded(
       child: Padding(
         padding: const .fromLTRB(6, 10, 6, 4),
