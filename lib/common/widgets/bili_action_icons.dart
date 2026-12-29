@@ -64,7 +64,23 @@ abstract final class BiliActionIcons {
     Color color, {
     double size = defaultSize,
     String? semanticsLabel,
-  }) => _build(_coinPath, 28, color, size, semanticsLabel ?? '投币');
+  }) => SizedBox.square(
+    dimension: size,
+    child: Stack(
+      alignment: Alignment.center,
+      children: [
+        // 外圈黑边，让投币图标视觉尺寸与其他操作图标齐平
+        DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.black, width: 1.2),
+          ),
+          child: SizedBox.square(dimension: size),
+        ),
+        _build(_coinPath, 28, color, size, semanticsLabel ?? '投币'),
+      ],
+    ),
+  );
 
   static Widget fav(
     Color color, {
