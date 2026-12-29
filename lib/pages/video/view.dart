@@ -408,17 +408,19 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     removeObserverMobile(this);
 
-    if (Platform.isAndroid && !videoDetailController.setSystemBrightness) {
+    final brightness = plPlayerController?.brightness.value;
+    if (Platform.isAndroid &&
+        !videoDetailController.setSystemBrightness &&
+        brightness != null &&
+        brightness != -1.0) {
       ScreenBrightnessPlatform.instance.resetApplicationScreenBrightness();
     }
 
     introController.cancelTimer();
 
     videoDetailController
-      ..videoState.value = false
-      ..cancelBlockListener()
       ..playerStatus = plPlayerController?.playerStatus
-      ..brightness = plPlayerController?.brightness.value;
+      ..brightness = brightness;
     if (plPlayerController != null) {
       videoDetailController.makeHeartBeat();
       plPlayerController!
@@ -426,6 +428,27 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ..removePositionListener(positionListener)
         ..pause();
     }
+
+    // 播放器（PLVideoPlayer 整棵子树）等入场转场结束再卸载，避免卸载开销叠在转场帧上
+    final secondary = ModalRoute.of(context)?.secondaryAnimation;
+    if (secondary == null || secondary.isCompleted) {
+      _releasePlayer();
+    } else {
+      late final AnimationStatusListener listener;
+      listener = (status) {
+        if (status == AnimationStatus.completed) {
+          secondary.removeStatusListener(listener);
+          if (mounted) _releasePlayer();
+        }
+      };
+      secondary.addStatusListener(listener);
+    }
+  }
+
+  void _releasePlayer() {
+    videoDetailController
+      ..videoState.value = false
+      ..cancelBlockListener();
   }
 
   @override
