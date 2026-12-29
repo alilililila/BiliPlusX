@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
 
@@ -157,6 +158,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   final playerFocusNode = FocusNode();
 
   /// tab 内容区键盘焦点：切到内容 tab 时自动聚焦，方向键免点击滚动内容
+  bool _initDone = false;
   final tabContentFocusNode = FocusNode();
 
   /// 播放列表 tab 的 EpisodePanel，方向键滚动其当前列表
@@ -182,8 +184,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         tag: heroTag,
       );
     }
-
-    videoSourceInit();
 
     addObserverMobile(this);
   }
@@ -494,6 +494,22 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    if (!_initDone) {
+      _initDone = true;
+      final animation = ModalRoute.of(context)?.animation;
+      if (animation != null && !animation.isCompleted) {
+        final completer = Completer<void>();
+        videoDetailController.pageTransitionDone = completer.future;
+        void onStatus(AnimationStatus status) {
+          if (status == AnimationStatus.completed) {
+            animation.removeStatusListener(onStatus);
+            completer.complete();
+          }
+        }
+        animation.addStatusListener(onStatus);
+      }
+      videoSourceInit();
+    }
     _overlayToolBar = null;
     if (videoDetailController.removeSafeArea) {
       padding = .zero;

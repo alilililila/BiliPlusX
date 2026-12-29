@@ -125,7 +125,6 @@ class _RcmdPageState extends State<RcmdPage>
                       : index;
                   return VideoCardV(
                     videoItem: response[itemIndex],
-                    smallFont: !MediaQuery.isTabletOf(context),
                     onRemove: () {
                       if (lastRefreshAt != null && itemIndex < lastRefreshAt) {
                         controller.lastRefreshAt = lastRefreshAt - 1;

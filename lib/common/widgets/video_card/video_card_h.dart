@@ -151,9 +151,7 @@ class VideoCardH extends StatelessWidget {
   Widget content(ThemeData theme, bool small) {
     String pubdate = DateFormatUtils.dateFormat(videoItem.pubdate!);
     if (pubdate != '') pubdate += '  ';
-    final titleFontSize = small
-        ? theme.textTheme.bodyMedium!.fontSize
-        : (theme.textTheme.bodyMedium!.fontSize ?? 14) + 1;
+    final titleFontSize = small ? 14.5 : 15.0;
     return Expanded(
       child: Column(
         crossAxisAlignment: .start,
