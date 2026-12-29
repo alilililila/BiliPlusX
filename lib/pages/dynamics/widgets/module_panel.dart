@@ -137,7 +137,7 @@ Widget module(
             child: Row(
               spacing: 10,
               children: [
-                if (common.cover?.isNotEmpty ?? false)
+                if (common.cover case final cover? when cover.isNotEmpty)
                   ClipRRect(
                     borderRadius: const BorderRadius.all(Radius.circular(6)),
                     child: CachedNetworkImage(
@@ -145,7 +145,9 @@ Widget module(
                       height: 45,
                       fit: BoxFit.cover,
                       memCacheWidth: 45.cacheSize(context),
-                      imageUrl: ImageUtils.safeThumbnailUrl(common.cover),
+                      imageUrl: cover.endsWith('app_logo.png')
+                          ? cover
+                          : ImageUtils.safeThumbnailUrl(cover),
                     ),
                   ),
                 Expanded(

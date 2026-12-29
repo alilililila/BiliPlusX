@@ -2,7 +2,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:get/get.dart';
 
 class GlobalData {
-  int imgQuality = Pref.picQuality;
+  late int imgQuality = Pref.picQuality;
 
   num? coins;
 
@@ -12,15 +12,15 @@ class GlobalData {
     }
   }
 
-  Set<int> blackMids = Pref.blackMids;
+  late Set<int> blackMids = Pref.blackMids;
 
-  Set<int> dynamicsBlockedMids = Pref.dynamicsBlockedMids;
-  Map<int, String> whitelistMids = Pref.whitelistMids;
-  Map<int, String> recommendBlockedMids = Pref.recommendBlockedMids;
+  late Set<int> dynamicsBlockedMids = Pref.dynamicsBlockedMids;
+  late Map<int, String> whitelistMids = Pref.whitelistMids;
+  late Map<int, String> recommendBlockedMids = Pref.recommendBlockedMids;
 
-  bool dynamicsWaterfallFlow = Pref.dynamicsWaterfallFlow;
+  late bool dynamicsWaterfallFlow = Pref.dynamicsWaterfallFlow;
 
-  bool showMedal = Pref.showMedal;
+  late bool showMedal = Pref.showMedal;
 
   /// 少数无需重启即可生效的设置变更信号，页面按需监听，避免重建整棵应用树。
   final RxInt settingsVersion = 0.obs;

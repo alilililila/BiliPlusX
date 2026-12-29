@@ -859,7 +859,9 @@ class ReplyItemGrpc extends StatelessWidget {
               _buildMessage(
                 context,
                 colorScheme,
-                childReply.content,
+                childReply.replyControl.showTranslation
+                    ? childReply.translatedContent
+                    : childReply.content,
                 childReply.replyControl,
               ),
             ],
