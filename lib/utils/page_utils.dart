@@ -756,5 +756,15 @@ class _VideoPageRoute extends GetPageRoute<void> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => child;
+  ) {
+    if (animation.status == AnimationStatus.reverse) {
+      return super.buildTransitions(
+        context,
+        animation,
+        secondaryAnimation,
+        child,
+      );
+    }
+    return child;
+  }
 }

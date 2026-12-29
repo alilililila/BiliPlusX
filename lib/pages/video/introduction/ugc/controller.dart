@@ -80,10 +80,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
   @override
   void onInit() {
-    if (Get.arguments['introUserStat']
-        case final MemberCardInfoData introUserStat) {
-      userStat.value = introUserStat;
-    }
     super.onInit();
     final alwaysExpandIntroPanel = Pref.alwaysExpandIntroPanel;
     expand = RxBool(alwaysExpandIntroPanel);
@@ -210,17 +206,7 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       }
       final res = await MemberHttp.memberCardInfo(mid: mid);
       if (res case Success(:final response)) {
-        final currentCard = userStat.value.card;
-        if (currentCard?.mid != response.card?.mid ||
-            currentCard?.face == null) {
-          userStat.value = response;
-        } else {
-          userStat.value = MemberCardInfoData(
-            card: currentCard,
-            follower: response.follower,
-            archiveCount: response.archiveCount,
-          );
-        }
+        userStat.value = response;
       }
     }
   }

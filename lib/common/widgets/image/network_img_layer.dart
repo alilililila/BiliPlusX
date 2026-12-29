@@ -31,7 +31,6 @@ class NetworkImgLayer extends StatelessWidget {
     this.fit = .cover,
     this.alignment = .center,
     this.cacheWidth,
-    this.directImage = false,
   });
 
   final String? src;
@@ -46,7 +45,6 @@ class NetworkImgLayer extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
   final bool? cacheWidth;
-  final bool directImage;
 
   static Color? reduceLuxColor = Pref.reduceLuxColor;
   static bool reduce = false;
@@ -80,26 +78,6 @@ class NetworkImgLayer extends StatelessWidget {
       memCacheWidth = width.cacheSize(context);
     } else {
       memCacheHeight = height.cacheSize(context);
-    }
-    if (directImage) {
-      return Image(
-        image: ResizeImage.resizeIfNeeded(
-          memCacheWidth,
-          memCacheHeight,
-          CachedNetworkImageProvider(
-            ImageUtils.thumbnailUrl(src, quality),
-          ),
-        ),
-        width: width,
-        height: height,
-        fit: fit,
-        alignment: alignment,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.low,
-        colorBlendMode: reduce ? BlendMode.modulate : null,
-        color: reduce ? reduceLuxColor : null,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      );
     }
     return CachedNetworkImage(
       gaplessPlayback: true,
@@ -136,13 +114,12 @@ class NetworkImgLayer extends StatelessWidget {
       height: height,
       clipBehavior: isEmote ? Clip.none : Clip.antiAlias,
       decoration: BoxDecoration(
-        shape: isAvatar ? BoxShape.circle : BoxShape.rectangle,
         color: ColorScheme.of(context).onInverseSurface.withValues(alpha: 0.4),
-        borderRadius: isEmote || isAvatar ? null : borderRadius,
+        borderRadius: isEmote ? null : borderRadius,
       ),
       child: Center(
         child: Image.asset(
-          isAvatar ? Assets.avatarPlaceHolder : Assets.loading,
+          Assets.loading,
           width: width,
           height: height,
           cacheWidth: width.cacheSize(context),
