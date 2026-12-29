@@ -2,6 +2,7 @@ import 'package:PiliPlus/common/widgets/loading_widget/http_error.dart';
 import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart';
 import 'package:PiliPlus/http/loading_state.dart';
 import 'package:PiliPlus/models/model_hot_video_item.dart';
+import 'package:PiliPlus/pages/video/introduction/ugc/controller.dart';
 import 'package:PiliPlus/pages/video/related/controller.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
 import 'package:PiliPlus/utils/grid.dart';
@@ -47,7 +48,15 @@ class _RelatedVideoPanelState extends State<RelatedVideoPanel> with GridMixin {
                     videoItem: response[index],
                     smallFont: true,
                     // 简介下相关视频跳转不带转场动画，避免转场与新页初始化抢帧
-                    onTap: () => pushVideoH(response[index], noTransition: true),
+                    onTap: () => pushVideoH(
+                      response[index],
+                      noTransition: true,
+                      extraArguments: {
+                        'introUserStat': Get.find<UgcIntroController>(
+                          tag: widget.heroTag,
+                        ).userStat.value,
+                      },
+                    ),
                     onRemove: () => _relatedController.loadingState
                       ..value.data!.removeAt(index)
                       ..refresh(),

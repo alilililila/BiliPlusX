@@ -750,21 +750,10 @@ class _VideoPageRoute extends GetPageRoute<void> {
     super.routeName,
   });
 
+  // 进入无动画，返回走默认转场
   @override
-  Widget buildTransitions(
-    BuildContext context,
-    Animation<double> animation,
-    Animation<double> secondaryAnimation,
-    Widget child,
-  ) {
-    if (animation.status == AnimationStatus.reverse) {
-      return super.buildTransitions(
-        context,
-        animation,
-        secondaryAnimation,
-        child,
-      );
-    }
-    return child;
-  }
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 }
