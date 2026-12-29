@@ -959,6 +959,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
               badgeSize: 14,
               vipStatus: userStat.card?.vip?.status,
               officialType: userStat.card?.official?.type,
+              directImage: true,
             ),
             Column(
               crossAxisAlignment: .start,

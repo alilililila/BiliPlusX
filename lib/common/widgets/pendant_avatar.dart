@@ -23,6 +23,7 @@ class PendantAvatar extends StatelessWidget {
     this.liveBottom,
     this.liveFontSize,
     this.onTap,
+    this.directImage = false,
   }) : preferredSize = size,
        badgeSize = badgeSize ?? size / 3,
        badgeType = officialType == null || officialType < 0
@@ -47,6 +48,7 @@ class PendantAvatar extends StatelessWidget {
   final double? liveBottom;
   final double? liveFontSize;
   final VoidCallback? onTap;
+  final bool directImage;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +77,7 @@ class PendantAvatar extends StatelessWidget {
       width: size,
       height: size,
       type: ImageType.avatar,
+      directImage: directImage,
     );
     if (onTap != null) {
       avatar = GestureDetector(

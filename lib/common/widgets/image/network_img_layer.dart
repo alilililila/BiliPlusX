@@ -31,6 +31,7 @@ class NetworkImgLayer extends StatelessWidget {
     this.fit = .cover,
     this.alignment = .center,
     this.cacheWidth,
+    this.directImage = false,
   });
 
   final String? src;
@@ -45,6 +46,7 @@ class NetworkImgLayer extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
   final bool? cacheWidth;
+  final bool directImage;
 
   static Color? reduceLuxColor = Pref.reduceLuxColor;
   static bool reduce = false;
@@ -78,6 +80,32 @@ class NetworkImgLayer extends StatelessWidget {
       memCacheWidth = width.cacheSize(context);
     } else {
       memCacheHeight = height.cacheSize(context);
+    }
+    if (directImage) {
+      return Stack(
+        children: [
+          getPlaceHolder?.call() ??
+              _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
+          Image(
+            image: ResizeImage.resizeIfNeeded(
+              memCacheWidth,
+              memCacheHeight,
+              CachedNetworkImageProvider(
+                ImageUtils.thumbnailUrl(src, quality),
+              ),
+            ),
+            width: width,
+            height: height,
+            fit: fit,
+            alignment: alignment,
+            gaplessPlayback: true,
+            filterQuality: FilterQuality.low,
+            colorBlendMode: reduce ? BlendMode.modulate : null,
+            color: reduce ? reduceLuxColor : null,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ],
+      );
     }
     return CachedNetworkImage(
       gaplessPlayback: true,

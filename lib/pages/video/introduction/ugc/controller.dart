@@ -210,7 +210,17 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
       }
       final res = await MemberHttp.memberCardInfo(mid: mid);
       if (res case Success(:final response)) {
-        userStat.value = response;
+        final currentCard = userStat.value.card;
+        if (currentCard?.mid != response.card?.mid ||
+            currentCard?.face == null) {
+          userStat.value = response;
+        } else {
+          userStat.value = MemberCardInfoData(
+            card: currentCard,
+            follower: response.follower,
+            archiveCount: response.archiveCount,
+          );
+        }
       }
     }
   }
