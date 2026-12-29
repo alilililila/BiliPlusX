@@ -10,6 +10,7 @@ import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
 import 'package:PiliPlus/common/widgets/marquee.dart';
 import 'package:PiliPlus/common/widgets/scaffold/mini_scaffold.dart';
 import 'package:PiliPlus/common/widgets/scaffold/simple_scaffold.dart';
+import 'package:PiliPlus/common/widgets/scroll_physics.dart';
 import 'package:PiliPlus/common/widgets/selection_text.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_constrained_cross_axis.dart';
 import 'package:PiliPlus/common/widgets/sliver/sliver_to_box_adapter.dart';
@@ -118,7 +119,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
         final Widget child;
         if (isPortrait) {
           child = CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
+            physics: ReloadScrollPhysics(controller: controller),
             slivers: [
               CenteredSliverConstrainedCrossAxis(
                 maxExtent: maxExtent,
@@ -157,7 +158,7 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
               Expanded(
                 flex: leftFlex,
                 child: CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
+                  physics: ReloadScrollPhysics(controller: controller),
                   slivers: [
                     SliverPadding(
                       padding: EdgeInsets.only(left: sidePadding),
