@@ -45,6 +45,7 @@ class _DynTopicPageState extends State<DynTopicPage>
     with DynMixin, SingleTickerProviderStateMixin, BaseFabMixin, FabMixin {
   late EdgeInsets padding;
   late ColorScheme colorScheme;
+  late ThemeData theme;
   final DynTopicController _controller = Get.put(
     DynTopicController(),
     tag: Utils.generateRandomString(8),
@@ -53,7 +54,8 @@ class _DynTopicPageState extends State<DynTopicPage>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    colorScheme = ColorScheme.of(context);
+    theme = Theme.of(context);
+    colorScheme = theme.colorScheme;
     padding = MediaQuery.viewPaddingOf(context);
   }
 
@@ -238,9 +240,9 @@ class _DynTopicPageState extends State<DynTopicPage>
               ),
               Text(
                 response.topicItem!.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: theme.bold,
                 ),
               ),
               const SizedBox(height: 6),

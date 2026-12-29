@@ -14,6 +14,7 @@ import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 class SubDetailPage extends StatefulWidget {
   const SubDetailPage({super.key});
@@ -101,9 +102,9 @@ class _SubDetailPageState extends State<SubDetailPage>
             info.title ?? '',
             maxLines: 3,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
-              fontWeight: FontWeight.bold,
+              fontWeight: theme.bold,
             ),
           ),
           if (upper != null) ...[
@@ -271,9 +272,9 @@ class _SubDetailPageState extends State<SubDetailPage>
                         info.title ?? '',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
-                          fontWeight: FontWeight.bold,
+                          fontWeight: theme.bold,
                         ),
                       ),
                     ),

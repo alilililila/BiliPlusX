@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_html/flutter_html.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 Widget htmlRender({
   required BuildContext context,
@@ -78,6 +79,7 @@ Widget htmlRender({
       },
     ),
   ];
+  final theme = Theme.of(context);
   final style = {
     'html': Style(
       fontSize: FontSize(16),
@@ -110,19 +112,19 @@ Widget htmlRender({
     'img': Style(margin: Margins.only(top: 4, bottom: 4)),
     'h1,h2': Style(
       fontSize: FontSize.xLarge,
-      fontWeight: FontWeight.bold,
+      fontWeight: theme.bold,
       margin: Margins.only(bottom: 8),
     ),
     'h3,h4,h5': Style(
       fontSize: FontSize(16),
-      fontWeight: FontWeight.bold,
+      fontWeight: theme.bold,
       margin: Margins.only(bottom: 4),
     ),
     'figcaption': Style(
       fontSize: FontSize.large,
       textAlign: TextAlign.center,
     ),
-    'strong': Style(fontWeight: FontWeight.bold),
+    'strong': Style(fontWeight: theme.bold),
     'figure': Style(
       margin: Margins.zero,
     ),

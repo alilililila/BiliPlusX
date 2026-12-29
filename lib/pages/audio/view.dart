@@ -187,6 +187,7 @@ class _AudioPageState extends State<AudioPage> {
         ),
         builder: (context) {
           final colorScheme = ColorScheme.of(context);
+          final theme = Theme.of(context);
           Widget child = CustomScrollView(
             controller: scrollController,
             physics: _controller.reachStart
@@ -221,7 +222,7 @@ class _AudioPageState extends State<AudioPage> {
                               ? TextStyle(
                                   fontSize: 14,
                                   color: colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: theme.bold,
                                 )
                               : const TextStyle(fontSize: 14),
                         ),
@@ -265,7 +266,7 @@ class _AudioPageState extends State<AudioPage> {
                                   ? TextStyle(
                                       fontSize: 14,
                                       color: colorScheme.primary,
-                                      fontWeight: FontWeight.bold,
+                                      fontWeight: theme.bold,
                                     )
                                   : TextStyle(
                                       fontSize: 14,
@@ -312,7 +313,7 @@ class _AudioPageState extends State<AudioPage> {
                             ? TextStyle(
                                 fontSize: 14,
                                 color: colorScheme.primary,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: theme.bold,
                               )
                             : const TextStyle(fontSize: 14),
                         TextSpan(

@@ -32,6 +32,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 class DownloadPanel extends StatefulWidget {
   const DownloadPanel({
@@ -70,11 +71,13 @@ class _DownloadPanelState extends State<DownloadPanel> {
   AudioQuality _audioQuality = AudioQuality.fromCode(Pref.defaultAudioQa);
 
   late ColorScheme colorScheme;
+  late ThemeData theme;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    colorScheme = .of(context);
+    theme = Theme.of(context);
+    colorScheme = theme.colorScheme;
   }
 
   @override
@@ -520,7 +523,7 @@ class _DownloadPanelState extends State<DownloadPanel> {
                                       height: 1.42,
                                       letterSpacing: 0.3,
                                       fontWeight: isCurrentIndex
-                                          ? FontWeight.bold
+                                          ? theme.bold
                                           : null,
                                       color: isCurrentIndex ? primary : null,
                                     ),

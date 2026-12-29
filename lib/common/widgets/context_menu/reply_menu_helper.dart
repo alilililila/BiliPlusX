@@ -40,9 +40,7 @@ void showReplyCopyDialog(
                       title: const Text('是否将以下内容加入评论过滤：'),
                       content: Text(
                         escapedText,
-                        style: const TextStyle(
-                          color: Colors.green,
-                          fontWeight: .bold,
+                        style: TextStyle(color: Colors.green, fontWeight: Theme.of(context).bold,
                         ),
                       ),
                       onConfirm: () {

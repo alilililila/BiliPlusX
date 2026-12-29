@@ -11,6 +11,7 @@ import 'package:PiliPlus/pages/whisper_block/controller.dart';
 import 'package:flutter/services.dart' show LengthLimitingTextInputFormatter;
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 class WhisperBlockPage extends StatefulWidget {
   const WhisperBlockPage({
@@ -116,11 +117,11 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Image.asset(Assets.error, height: 150),
-                    const Text(
+                    Text(
                       '还未添加屏蔽词',
                       style: TextStyle(
                         fontSize: 15,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: theme.bold,
                       ),
                     ),
                     const Text('添加后，将不再接受包含屏蔽词的消息'),
@@ -168,11 +169,11 @@ class _WhisperBlockPageState extends State<WhisperBlockPage> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       '添加消息屏蔽词',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: theme.bold,
                       ),
                     ),
                     GestureDetector(

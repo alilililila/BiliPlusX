@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/widgets/flutter/list_tile.dart';
@@ -158,7 +159,7 @@ class _SearchTrendingPageState extends State<SearchTrendingPage> {
                     : Text(
                         '${index + 1 - _controller.topCount}',
                         style: TextStyle(
-                          fontWeight: .bold,
+                          fontWeight: theme.bold,
                           color: ColourUtils.index2Color(
                             index - _controller.topCount,
                             theme.colorScheme.outline,

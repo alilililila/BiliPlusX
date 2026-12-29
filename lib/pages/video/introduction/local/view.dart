@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
@@ -134,7 +135,7 @@ class _LocalIntroPanelState extends State<LocalIntroPanel>
                                 color: isCurr
                                     ? theme.colorScheme.primary
                                     : null,
-                                fontWeight: isCurr ? FontWeight.bold : null,
+                                fontWeight: isCurr ? theme.bold : null,
                               ),
                               maxLines: entry.ep != null ? 1 : 2,
                               overflow: TextOverflow.ellipsis,

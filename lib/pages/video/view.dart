@@ -1,5 +1,6 @@
 import 'dart:io' show Platform;
 import 'dart:math';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -1887,7 +1888,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                         videoDetailController.watchLaterTitle,
                         style: TextStyle(
                           color: colorScheme.onSecondaryContainer,
-                          fontWeight: .bold,
+                          fontWeight: theme.bold,
                           letterSpacing: 0.2,
                         ),
                       ),

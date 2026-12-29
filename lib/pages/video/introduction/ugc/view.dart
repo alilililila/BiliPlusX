@@ -77,6 +77,7 @@ class UgcIntroPanel extends StatefulWidget {
 
 class _UgcIntroPanelState extends State<UgcIntroPanel> {
   late ColorScheme colorScheme;
+  late ThemeData theme;
   late final UgcIntroController introController;
   late final VideoDetailController videoDetailCtr =
       Get.find<VideoDetailController>(tag: widget.heroTag);
@@ -93,7 +94,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    colorScheme = ColorScheme.of(context);
+    theme = Theme.of(context);
+    colorScheme = theme.colorScheme;
   }
 
   @override
@@ -334,7 +336,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
           style: TextStyle(
             height: 1,
             fontSize: 12,
-            fontWeight: FontWeight.bold,
+            fontWeight: theme.bold,
             color: textColor,
           ),
         ),

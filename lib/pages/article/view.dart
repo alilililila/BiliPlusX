@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/style.dart';
 import 'package:PiliPlus/common/widgets/badge.dart';
@@ -234,7 +235,7 @@ class _ArticlePageState extends CommonDynPageState<ArticlePage>
                   onVisibilityChanged: controller.showTitle.call,
                   child: Text(
                     controller.summary.title!,
-                    style: const TextStyle(fontSize: 17, fontWeight: .bold),
+                    style: TextStyle(fontSize: 17, fontWeight: theme.bold),
                   ),
                 ),
               SliverToBoxAdapter(child: _buildAuthor()),

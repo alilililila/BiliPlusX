@@ -17,6 +17,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:get/get.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 class ArticleListPage extends StatefulWidget {
   const ArticleListPage({super.key});
@@ -34,11 +35,13 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
   bool _reverse = false;
   late EdgeInsets padding;
   late ColorScheme colorScheme;
+  late ThemeData theme;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     colorScheme = ColorScheme.of(context);
+    theme = Theme.of(context);
     padding = MediaQuery.viewPaddingOf(context);
   }
 
@@ -118,9 +121,9 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
           item.name!,
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
-            fontWeight: FontWeight.bold,
+            fontWeight: theme.bold,
           ),
         ),
         if (_controller.author != null) ...[
@@ -268,9 +271,9 @@ class _ArticleListPageState extends State<ArticleListPage> with GridMixin {
                     item.name!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: theme.bold,
                     ),
                   ),
                   if (_controller.author != null) ...[

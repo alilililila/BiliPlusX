@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/widgets/badge.dart';
 import 'package:PiliPlus/common/widgets/custom_icon.dart';
@@ -529,13 +530,13 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                                                 .onSecondaryContainer,
                                             height: 1,
                                             fontSize: 11,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: theme.bold,
                                           ),
-                                          strutStyle: const StrutStyle(
+                                          strutStyle: StrutStyle(
                                             leading: 0,
                                             height: 1,
                                             fontSize: 11,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: theme.bold,
                                           ),
                                         ),
                                       ],
