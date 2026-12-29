@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math';
 
@@ -158,7 +157,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   final playerFocusNode = FocusNode();
 
   /// tab 内容区键盘焦点：切到内容 tab 时自动聚焦，方向键免点击滚动内容
-  bool _initDone = false;
   final tabContentFocusNode = FocusNode();
 
   /// 播放列表 tab 的 EpisodePanel，方向键滚动其当前列表
@@ -184,6 +182,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         tag: heroTag,
       );
     }
+
+    videoSourceInit();
 
     addObserverMobile(this);
   }
@@ -408,19 +408,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     removeObserverMobile(this);
 
-    final brightness = plPlayerController?.brightness.value;
-    if (Platform.isAndroid &&
-        !videoDetailController.setSystemBrightness &&
-        brightness != null &&
-        brightness != -1.0) {
+    if (Platform.isAndroid && !videoDetailController.setSystemBrightness) {
       ScreenBrightnessPlatform.instance.resetApplicationScreenBrightness();
     }
 
     introController.cancelTimer();
 
     videoDetailController
+      ..videoState.value = false
+      ..cancelBlockListener()
       ..playerStatus = plPlayerController?.playerStatus
-      ..brightness = brightness;
+      ..brightness = plPlayerController?.brightness.value;
     if (plPlayerController != null) {
       videoDetailController.makeHeartBeat();
       plPlayerController!
@@ -428,27 +426,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         ..removePositionListener(positionListener)
         ..pause();
     }
-
-    // 播放器（PLVideoPlayer 整棵子树）等入场转场结束再卸载，避免卸载开销叠在转场帧上
-    final secondary = ModalRoute.of(context)?.secondaryAnimation;
-    if (secondary == null || secondary.isCompleted) {
-      _releasePlayer();
-    } else {
-      late final AnimationStatusListener listener;
-      listener = (status) {
-        if (status == AnimationStatus.completed) {
-          secondary.removeStatusListener(listener);
-          if (mounted) _releasePlayer();
-        }
-      };
-      secondary.addStatusListener(listener);
-    }
-  }
-
-  void _releasePlayer() {
-    videoDetailController
-      ..videoState.value = false
-      ..cancelBlockListener();
   }
 
   @override
@@ -517,22 +494,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_initDone) {
-      _initDone = true;
-      final animation = ModalRoute.of(context)?.animation;
-      if (animation != null && !animation.isCompleted) {
-        final completer = Completer<void>();
-        videoDetailController.pageTransitionDone = completer.future;
-        void onStatus(AnimationStatus status) {
-          if (status == AnimationStatus.completed) {
-            animation.removeStatusListener(onStatus);
-            completer.complete();
-          }
-        }
-        animation.addStatusListener(onStatus);
-      }
-      videoSourceInit();
-    }
     _overlayToolBar = null;
     if (videoDetailController.removeSafeArea) {
       padding = .zero;

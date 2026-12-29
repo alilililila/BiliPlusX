@@ -1010,10 +1010,6 @@ class VideoDetailController extends GetxController
 
   Volume? volume;
 
-  /// 页面入场转场动画完成的 Future，由页面写入；等待它再查地址、建播放器，
-  /// 避免转场动画期间叠加网络请求解析和播放器 Surface 创建导致掉帧
-  Future<void>? pageTransitionDone;
-
   // 视频链接
   /// TODO: merge [DownloadHttp.getVideoUrl].
   Future<void> queryVideoUrl({
@@ -1028,8 +1024,6 @@ class VideoDetailController extends GetxController
     }
     isQuerying = true;
     try {
-      if (pageTransitionDone case final f?) await f;
-      if (isClosed) return;
       await _queryVideoUrl(fromReset, autoFullScreenFlag);
     } finally {
       isQuerying = false;
