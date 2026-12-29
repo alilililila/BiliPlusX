@@ -536,6 +536,7 @@ abstract final class PageUtils {
     Dimension? dimension,
     int? rootRpId,
     int? secondRpId,
+    bool noTransition = false,
   }) {
     final arguments = {
       'aid': aid ?? IdUtils.bv2av(bvid!),
@@ -554,10 +555,12 @@ abstract final class PageUtils {
       secondRpIdKey: ?secondRpId,
       ...?extraArguments,
     };
-    return _pushVideoRoute(arguments, off);
+    return noTransition
+        ? _pushVideoRoute(arguments, off)
+        : PageUtils.toDupNamed('/videoV', arguments: arguments, off: off);
   }
 
-  // 视频页不使用全局 zoom 转场：直接推入一个不包裹转场动画的 GetPageRoute
+  // 不包裹转场动画直接推入视频页（简介相关视频点击用，避免转场与页面初始化抢帧）
   static Future<void>? _pushVideoRoute(Map arguments, bool off) async {
     final navigator = Get.key.currentState;
     if (navigator == null) return;
