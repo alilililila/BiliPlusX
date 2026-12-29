@@ -82,29 +82,23 @@ class NetworkImgLayer extends StatelessWidget {
       memCacheHeight = height.cacheSize(context);
     }
     if (directImage) {
-      return Stack(
-        children: [
-          getPlaceHolder?.call() ??
-              _placeholder(context, isEmote: isEmote, isAvatar: isAvatar),
-          Image(
-            image: ResizeImage.resizeIfNeeded(
-              memCacheWidth,
-              memCacheHeight,
-              CachedNetworkImageProvider(
-                ImageUtils.thumbnailUrl(src, quality),
-              ),
-            ),
-            width: width,
-            height: height,
-            fit: fit,
-            alignment: alignment,
-            gaplessPlayback: true,
-            filterQuality: FilterQuality.low,
-            colorBlendMode: reduce ? BlendMode.modulate : null,
-            color: reduce ? reduceLuxColor : null,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      return Image(
+        image: ResizeImage.resizeIfNeeded(
+          memCacheWidth,
+          memCacheHeight,
+          CachedNetworkImageProvider(
+            ImageUtils.thumbnailUrl(src, quality),
           ),
-        ],
+        ),
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.low,
+        colorBlendMode: reduce ? BlendMode.modulate : null,
+        color: reduce ? reduceLuxColor : null,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
       );
     }
     return CachedNetworkImage(
@@ -134,6 +128,9 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
+    if (isAvatar) {
+      return SizedBox(width: width, height: height);
+    }
     return Container(
       width: width,
       height: height,
