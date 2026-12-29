@@ -19,6 +19,7 @@ import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/contact/view.dart';
 import 'package:PiliPlus/pages/fav_panel/view.dart';
 import 'package:PiliPlus/pages/share/view.dart';
+import 'package:PiliPlus/pages/video/view.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -553,7 +554,23 @@ abstract final class PageUtils {
       secondRpIdKey: ?secondRpId,
       ...?extraArguments,
     };
-    return PageUtils.toDupNamed('/videoV', arguments: arguments, off: off);
+    return _pushVideoRoute(arguments, off);
+  }
+
+  // 视频页不使用全局 zoom 转场：直接推入一个不包裹转场动画的 GetPageRoute
+  static Future<void>? _pushVideoRoute(Map arguments, bool off) async {
+    final navigator = Get.key.currentState;
+    if (navigator == null) return;
+    final route = _VideoPageRoute(
+      page: () => const VideoDetailPageV(),
+      routeName: '/videoV',
+      settings: RouteSettings(name: '/videoV', arguments: arguments),
+    );
+    if (off) {
+      await navigator.pushReplacement(route);
+    } else {
+      await navigator.push(route);
+    }
   }
 
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
@@ -719,4 +736,20 @@ abstract final class PageUtils {
     preventDuplicates: false,
     off: off,
   );
+}
+
+class _VideoPageRoute extends GetPageRoute<void> {
+  _VideoPageRoute({
+    required super.page,
+    required super.settings,
+    super.routeName,
+  });
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) => child;
 }
