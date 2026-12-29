@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:io' show Platform;
 import 'dart:math';
 
@@ -17,10 +18,13 @@ import 'package:PiliPlus/common/widgets/scroll_physics.dart'
 import 'package:PiliPlus/common/widgets/simple_app_bar.dart';
 import 'package:PiliPlus/common/widgets/sliver/video_header.dart';
 import 'package:PiliPlus/common/widgets/svg/play_icon.dart';
+import 'package:PiliPlus/common/widgets/video_card/video_card_h.dart';
 import 'package:PiliPlus/models/common/episode_panel_type.dart';
 import 'package:PiliPlus/models/common/list_order.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
+import 'package:PiliPlus/models/model_hot_video_item.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
+import 'package:PiliPlus/models_new/video/video_detail/episode.dart';
 import 'package:PiliPlus/models_new/video/video_tag/data.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/danmaku/view.dart';
@@ -111,6 +115,64 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
   }
   // dart format on
+
+  /// 简介下方相关视频：原地切换视频（复用当前页与播放器，不跳转页面）
+  late final ValueChanged<HotVideoItemModel>? _onRelatedSelect =
+      videoDetailController.isUgc && !videoDetailController.isPlayAll
+          ? _switchRelated
+          : null;
+
+  Future<void> _switchRelated(HotVideoItemModel item) async {
+    if ((item.isPugv ?? false) || (item.isLive ?? false)) {
+      pushVideoH(item);
+      return;
+    }
+    if (item.redirectUrl?.isNotEmpty == true &&
+        PageUtils.viewPgcFromUri(item.redirectUrl!)) {
+      return;
+    }
+    if (item.bvid == null || item.bvid == videoDetailController.bvid) {
+      return;
+    }
+    final route = ModalRoute.of(context);
+    final pl = videoDetailController.plPlayerController;
+    final status = pl.playerStatus;
+    final prev = BaseEpisodeItem(
+      aid: videoDetailController.aid,
+      bvid: videoDetailController.bvid,
+      cid: videoDetailController.cid.value,
+      cover: videoDetailController.cover.value,
+      title: ugcIntroController.videoDetail.value.title,
+    );
+    final prevPlaying = status.isPlaying;
+    final prevProgress = status.isCompleted ? 0 : pl.positionInMilliseconds;
+    videoDetailController.autoPlay = Pref.autoPlayEnable;
+    final ok = await ugcIntroController.onChangeEpisode(
+      BaseEpisodeItem(
+        aid: item.aid,
+        bvid: item.bvid,
+        cid: item.cid,
+        cover: item.cover,
+        title: item.title,
+      ),
+    );
+    if (!ok || !mounted) return;
+    videoDetailController.introScrollCtr?.jumpToTop();
+    if (route == null || !route.isCurrent) return;
+    route.addLocalHistoryEntry(
+      LocalHistoryEntry(
+        impliesAppBarDismissal: false,
+        onRemove: () => scheduleMicrotask(() {
+          if (!mounted || !route.isCurrent) return;
+          videoDetailController
+            ..autoPlay = prevPlaying
+            ..args['progress'] = prevProgress;
+          ugcIntroController.onChangeEpisode(prev);
+          videoDetailController.introScrollCtr?.jumpToTop();
+        }),
+      ),
+    );
+  }
 
   bool get autoExitFullscreen =>
       videoDetailController.plPlayerController.autoExitFullscreen;
@@ -1084,6 +1146,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                                   RelatedVideoPanel(
                                     key: videoRelatedKey,
                                     heroTag: heroTag,
+                                    onSelect: _onRelatedSelect,
                                   ),
                                 ],
                               ),
@@ -1835,7 +1898,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 ),
               ),
             ),
-            RelatedVideoPanel(key: videoRelatedKey, heroTag: heroTag),
+            RelatedVideoPanel(
+              key: videoRelatedKey,
+              heroTag: heroTag,
+              onSelect: _onRelatedSelect,
+            ),
           ],
         ] else
           PgcIntroPage(
