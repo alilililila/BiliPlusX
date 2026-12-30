@@ -569,6 +569,7 @@ abstract final class PageUtils {
       routeName: '/videoV',
       settings: RouteSettings(name: '/videoV', arguments: arguments),
     );
+    _VideoPageRoute._active.add(route);
     if (off) {
       await navigator.pushReplacement(route);
     } else {
@@ -578,17 +579,14 @@ abstract final class PageUtils {
   // 返回主页：无转场的相关视频页先逐层无动画出栈，最后一层按默认转场返回
   static void closeAllVideoPages() {
     final navigator = Get.key.currentState;
-    if (navigator != null) _closeAllVideoPages(navigator);
-  }
-
-  static Future<void> _closeAllVideoPages(NavigatorState navigator) async {
-    while (true) {
-      final route = _VideoPageRoute.currentRoute;
-      if (route == null) break;
+    if (navigator == null) return;
+    final route = _VideoPageRoute._active.firstWhereOrNull((e) => e.isCurrent);
+    if (route == null) {
+      navigator.popUntil((e) => e.isFirst);
+    } else {
       navigator.pop();
-      await route.completed;
+      route.completed.then((_) => closeAllVideoPages());
     }
-    navigator.popUntil((route) => route.isFirst);
   }
 
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
@@ -765,24 +763,11 @@ class _VideoPageRoute extends GetPageRoute<void> {
     super.routeName,
   });
 
-  static final Set<_VideoPageRoute> _activeRoutes = {};
-
-  static _VideoPageRoute? get currentRoute {
-    for (final route in _activeRoutes) {
-      if (route.isCurrent) return route;
-    }
-    return null;
-  }
-
-  @override
-  void install() {
-    super.install();
-    _activeRoutes.add(this);
-  }
+  static final _active = <_VideoPageRoute>{};
 
   @override
   void dispose() {
-    _activeRoutes.remove(this);
+    _active.remove(this);
     super.dispose();
   }
 
