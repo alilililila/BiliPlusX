@@ -575,6 +575,21 @@ abstract final class PageUtils {
       await navigator.push(route);
     }
   }
+  // 返回主页：无转场的相关视频页先逐层无动画出栈，最后一层按默认转场返回
+  static void closeAllVideoPages() {
+    final navigator = Get.key.currentState;
+    if (navigator != null) _closeAllVideoPages(navigator);
+  }
+
+  static Future<void> _closeAllVideoPages(NavigatorState navigator) async {
+    while (true) {
+      final route = _VideoPageRoute.currentRoute;
+      if (route == null) break;
+      navigator.pop();
+      await route.completed;
+    }
+    navigator.popUntil((route) => route.isFirst);
+  }
 
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
   static bool viewPgcFromUri(
@@ -749,6 +764,27 @@ class _VideoPageRoute extends GetPageRoute<void> {
     required super.settings,
     super.routeName,
   });
+
+  static final Set<_VideoPageRoute> _activeRoutes = {};
+
+  static _VideoPageRoute? get currentRoute {
+    for (final route in _activeRoutes) {
+      if (route.isCurrent) return route;
+    }
+    return null;
+  }
+
+  @override
+  void install() {
+    super.install();
+    _activeRoutes.add(this);
+  }
+
+  @override
+  void dispose() {
+    _activeRoutes.remove(this);
+    super.dispose();
+  }
 
   // 相关视频跳转无转场
   @override
