@@ -1565,4 +1565,7 @@ abstract final class Pref {
 
   static String get banWordForReplyUpName =>
       _setting.get(SettingBoxKey.banWordForReplyUpName, defaultValue: '');
+
+  static bool get showImageViewProgress =>
+      _setting.get(SettingBoxKey.showImageViewProgress, defaultValue: true);
 }
