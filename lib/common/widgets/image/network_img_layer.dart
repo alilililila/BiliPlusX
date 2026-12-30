@@ -79,6 +79,24 @@ class NetworkImgLayer extends StatelessWidget {
     } else {
       memCacheHeight = height.cacheSize(context);
     }
+    if (isAvatar) {
+      return Image(
+        image: ResizeImage.resizeIfNeeded(
+          memCacheWidth,
+          memCacheHeight,
+          CachedNetworkImageProvider(ImageUtils.thumbnailUrl(src, quality)),
+        ),
+        width: width,
+        height: height,
+        fit: fit,
+        alignment: alignment,
+        gaplessPlayback: true,
+        filterQuality: FilterQuality.low,
+        colorBlendMode: reduce ? BlendMode.modulate : null,
+        color: reduce ? reduceLuxColor : null,
+        errorBuilder: (_, _, _) => SizedBox(width: width, height: height),
+      );
+    }
     return CachedNetworkImage(
       gaplessPlayback: true,
       imageUrl: ImageUtils.thumbnailUrl(src, quality),

@@ -1,3 +1,4 @@
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/grpc/bilibili/main/community/reply/v1.pb.dart'
     show ReplyInfo;
 import 'package:PiliPlus/http/reply.dart';
@@ -6,7 +7,6 @@ import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:fixnum/fixnum.dart' as $fixnum;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ZanButtonGrpc extends StatelessWidget {
@@ -133,13 +133,10 @@ class ZanButtonGrpc extends StatelessWidget {
             child: Row(
               spacing: 4,
               children: [
-                Icon(
-                  isLike
-                      ? FontAwesomeIcons.solidThumbsUp
-                      : FontAwesomeIcons.thumbsUp,
+                BiliActionIcons.replyLike(
+                  isLike ? primary : outline,
                   size: 16,
-                  color: isLike ? primary : outline,
-                  semanticLabel: isLike ? '已赞' : '点赞',
+                  semanticsLabel: isLike ? '已赞' : '点赞',
                 ),
                 Text(
                   NumUtils.numFormat(replyItem.like.toInt()),
@@ -164,13 +161,10 @@ class ZanButtonGrpc extends StatelessWidget {
             onPressed: isLogin
                 ? () => wrapProcessing(onHateReply)
                 : _toastNotLogin,
-            child: Icon(
-              isDislike
-                  ? FontAwesomeIcons.solidThumbsDown
-                  : FontAwesomeIcons.thumbsDown,
+            child: BiliActionIcons.replyDislike(
+              isDislike ? primary : outline,
               size: 16,
-              color: isDislike ? primary : outline,
-              semanticLabel: isDislike ? '已踩' : '点踩',
+              semanticsLabel: isDislike ? '已踩' : '点踩',
             ),
           ),
         ),
