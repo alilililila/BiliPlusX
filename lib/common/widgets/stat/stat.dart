@@ -15,7 +15,7 @@ class StatWidget extends StatelessWidget {
     required this.type,
     required this.value,
     this.color,
-    this.iconSize = 14,
+    this.iconSize = 15,
     this.fontSize = 13,
     this.fontWeight,
   });
