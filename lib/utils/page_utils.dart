@@ -750,10 +750,7 @@ class _VideoPageRoute extends GetPageRoute<void> {
     super.routeName,
   });
 
-  // 进入无动画，返回走默认转场
+  // 相关视频跳转无转场
   @override
   Duration get transitionDuration => Duration.zero;
-
-  @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 }
