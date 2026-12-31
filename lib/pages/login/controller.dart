@@ -272,7 +272,7 @@ class LoginPageController extends GetxController
       );
       if (result.data['code'] == 0) {
         try {
-final account = LoginAccount(
+          final account = LoginAccount(
             cookieJar: BiliCookieJar.fromJson(
               Map.fromEntries(
                 cookieTextController.text.split(';').map((item) {
@@ -300,10 +300,11 @@ final account = LoginAccount(
   Future<void> _saveCookieAccount(Map<String, String> cookies) async {
     try {
       SmartDialog.showToast('正在保存身份信息');
-      await LoginAccount(
+      final account = LoginAccount(
         cookieJar: BiliCookieJar.fromJson(cookies),
-      ).onChange();
-      if (!Accounts.main.isLogin) await switchAccountDialog(Get.context!);
+      );
+      await AnonymousAccount().delete();
+      await Accounts.setLoginAccount(account);
       SmartDialog.showToast('登录成功');
       Get.back();
     } catch (e) {

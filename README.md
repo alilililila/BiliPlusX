@@ -7,9 +7,9 @@
     <h1>BiliPlusX</h1>
 <div align="center">
 
-![GitHub repo size](https://img.shields.io/github/repo-size/alilililila/BiliPlusX) 
-![GitHub Repo stars](https://img.shields.io/github/stars/alilililila/BiliPlusX) 
-![GitHub all releases](https://img.shields.io/github/downloads/alilililila/BiliPlusX/total) 
+![GitHub repo size](https://img.shields.io/github/repo-size/alilililila/BiliPlusX)
+![GitHub Repo stars](https://img.shields.io/github/stars/alilililila/BiliPlusX)
+![GitHub all releases](https://img.shields.io/github/downloads/alilililila/BiliPlusX/total)
 </div>
     <p>使用Flutter开发的BiliBili第三方客户端</p>
     
@@ -23,7 +23,7 @@
 ## 适配平台
 
 - [x] Android
-- [x] IOS
+- [x] iOS
 - [x] Linux
 
 [![Packaging status](https://repology.org/badge/vertical-allrepos/piliplus.svg)](https://repology.org/project/piliplus/versions)
