@@ -2741,12 +2741,11 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
 
   void _onRect() {
     _timer?.cancel();
-    if (!_valid) {
-      // 换视频时 rect 会先归零，这期间一直遮住
-      if (_ready) setState(() => _ready = false);
-      return;
+    // rect 变化说明视频尺寸/比例变了，先遮住，等重新分配后再显示
+    if (_ready) setState(() => _ready = false);
+    if (_valid) {
+      _timer = Timer(const Duration(milliseconds: 100), _show);
     }
-    _timer = Timer(const Duration(milliseconds: 100), _show);
   }
 
   void _show() {

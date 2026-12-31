@@ -569,24 +569,19 @@ abstract final class PageUtils {
       routeName: '/videoV',
       settings: RouteSettings(name: '/videoV', arguments: arguments),
     );
-    _VideoPageRoute._active.add(route);
     if (off) {
       await navigator.pushReplacement(route);
     } else {
       await navigator.push(route);
     }
   }
-  // 返回主页：无转场的相关视频页先逐层无动画出栈，最后一层按默认转场返回
+  // 返回主页：无转场的相关视频页先无动画出栈，再按默认转场返回
   static void closeAllVideoPages() {
     final navigator = Get.key.currentState;
     if (navigator == null) return;
-    final route = _VideoPageRoute._active.firstWhereOrNull((e) => e.isCurrent);
-    if (route == null) {
-      navigator.popUntil((e) => e.isFirst);
-    } else {
-      navigator.pop();
-      route.completed.then((_) => closeAllVideoPages());
-    }
+    navigator
+      ..popUntil((route) => route is! _VideoPageRoute)
+      ..popUntil((route) => route.isFirst);
   }
 
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
@@ -762,14 +757,6 @@ class _VideoPageRoute extends GetPageRoute<void> {
     required super.settings,
     super.routeName,
   });
-
-  static final _active = <_VideoPageRoute>{};
-
-  @override
-  void dispose() {
-    _active.remove(this);
-    super.dispose();
-  }
 
   // 相关视频跳转无转场
   @override

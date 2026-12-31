@@ -386,14 +386,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       showSystemBar();
     }
 
-    if (!videoDetailController.plPlayerController.isCloseAll) {
-      videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
-      if (plPlayerController != null) {
-        videoDetailController.makeHeartBeat();
-        plPlayerController!.dispose();
-      } else {
-        PlPlayerController.updatePlayCount();
-      }
+    videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
+    if (plPlayerController != null) {
+      videoDetailController.makeHeartBeat();
+      plPlayerController!.dispose();
+    } else {
+      PlPlayerController.updatePlayCount();
     }
     removeObserverMobile(this);
 

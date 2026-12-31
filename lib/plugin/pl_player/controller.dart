@@ -735,6 +735,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     // 如果实例尚未创建，则创建一个新实例
     return (_instance ??= PlPlayerController._())
       ..isLive = isLive
+      .._isCloseAll = false
       .._playerCount += 1;
   }
 
@@ -1972,24 +1973,23 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   void onCloseAll() {
     _isCloseAll = true;
     if (PlatformUtils.isDesktop) exitDesktopFullScreen();
-    dispose();
     PageUtils.closeAllVideoPages();
   }
 
   void dispose() {
     // 每次减1，最后销毁
-    resetScreenRotation();
     cancelLongPressTimer();
     _cancelSpeedLockHintTimer();
     speedLocked = false;
     _speedLockArmed = false;
     speedLockHint.value = SpeedLockHint.none;
-    if (!_isCloseAll && _playerCount > 1) {
+    if (_playerCount > 1) {
       _playerCount -= 1;
       _heartDuration = 0;
+      if (!_isCloseAll) resetScreenRotation();
       return;
     }
-
+    resetScreenRotation();
     _playerCount = 0;
     if (removeSafeArea) {
       showSystemBar();
