@@ -81,7 +81,7 @@ void main() {
         MaterialApp(home: ReplySetting(showAppBar: showAppBar)),
       );
       await tester.pumpAndSettle();
-      expect(find.text('线程式评论折叠阈值'), findsOneWidget);
+      expect(find.text('评论折叠行数'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(
         MaterialApp(

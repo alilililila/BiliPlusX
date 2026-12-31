@@ -9,7 +9,10 @@ extension ThemeDataExt on ThemeData {
 
   bool get isDark => brightness.isDark;
 
-  FontWeight get bold => (extensions[ThemeExt] as ThemeExt).bold;
+  FontWeight get bold {
+    final ext = extensions[ThemeExt];
+    return ext is ThemeExt ? ext.bold : FontWeight.bold;
+  }
 }
 
 extension ColorSchemeExt on ColorScheme {

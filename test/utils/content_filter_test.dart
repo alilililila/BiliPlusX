@@ -242,10 +242,17 @@ void main() {
         SearchType.article.index,
         SearchType.media_hk_bangumi.index,
       ]);
+      // 未配置港澳台代理时隐藏港澳台番剧
+      expect(SearchType.activeValues, [SearchType.article]);
+      await GStorage.setting.put(
+        SettingBoxKey.apiHKUrl,
+        'https://api.example.com',
+      );
       expect(SearchType.activeValues, [
         SearchType.article,
         SearchType.media_hk_bangumi,
       ]);
+      await GStorage.setting.delete(SettingBoxKey.apiHKUrl);
     },
   );
 

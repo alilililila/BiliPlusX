@@ -565,12 +565,13 @@ abstract final class PageUtils {
     final navigator = Get.key.currentState;
     if (navigator == null) return null;
     final route = _VideoPageRoute(
-      page: () => const VideoDetailPageV(),
+      page: () => const _VideoEnterFade(child: VideoDetailPageV()),
       routeName: '/videoV',
       settings: RouteSettings(name: '/videoV', arguments: arguments),
     );
     return off ? navigator.pushReplacement(route) : navigator.push(route);
   }
+
   // 返回主页：无转场的相关视频页先无动画出栈，再按默认转场返回
   static void closeAllVideoPages() {
     final navigator = Get.key.currentState;
@@ -757,4 +758,61 @@ class _VideoPageRoute extends GetPageRoute<void> {
   // 相关视频跳转无转场
   @override
   Duration get transitionDuration => Duration.zero;
+}
+
+/// 首帧渲染完成后再淡出背景遮罩：不参与路由转场，不重绘页面，也不保留旧页
+class _VideoEnterFade extends StatefulWidget {
+  const _VideoEnterFade({required this.child});
+  final Widget child;
+
+  @override
+  State<_VideoEnterFade> createState() => _VideoEnterFadeState();
+}
+
+class _VideoEnterFadeState extends State<_VideoEnterFade>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+  );
+  bool _showMask = true;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _controller.forward().whenComplete(() {
+        if (mounted) setState(() => _showMask = false);
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_showMask) return widget.child;
+    final bg = Theme.of(context).scaffoldBackgroundColor;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        Positioned.fill(
+          child: IgnorePointer(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (_, _) => ColoredBox(
+                color: bg.withValues(alpha: 1 - _controller.value),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
