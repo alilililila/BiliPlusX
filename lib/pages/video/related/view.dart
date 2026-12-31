@@ -47,10 +47,8 @@ class _RelatedVideoPanelState extends State<RelatedVideoPanel> with GridMixin {
                   return VideoCardH(
                     videoItem: response[index],
                     smallFont: true,
-                    // 简介下相关视频跳转不带转场动画，避免转场与新页初始化抢帧
                     onTap: () => pushVideoH(
                       response[index],
-                      noTransition: true,
                       extraArguments: {
                         'introUserStat': Get.find<UgcIntroController>(
                           tag: widget.heroTag,

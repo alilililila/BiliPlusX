@@ -453,11 +453,16 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Column _buildRight(ColorScheme colorScheme, {double spacing = 5}) => Column(
+  Column _buildRight(
+    ColorScheme colorScheme, {
+    double spacing = 5,
+    bool filled = true,
+  }) => Column(
     spacing: spacing,
     mainAxisSize: .min,
     children: [
       ProfileStatBar(
+        filled: filled,
         padding: const .symmetric(vertical: 8),
         child: Row(
           children: UserInfoType.values
@@ -645,7 +650,7 @@ class UserInfoCard extends StatelessWidget {
         HeaderLayoutWidget(
           header: _buildTopHeader(context, scheme, isLight, width),
           avatar: _buildAvatar(scheme),
-          actions: _buildRight(scheme),
+          actions: _buildRight(scheme, filled: false),
         ),
         const SizedBox(height: 5),
         ..._buildLeft(context, scheme, isLight),

@@ -2795,7 +2795,7 @@ class _CornerBracketsPainter extends CustomPainter {
     // 按 Material 24dp 网格绘制：内缩 5、臂厚 2；只有两个角，臂长比四角版略长补足视觉重量
     const inset = 5.0;
     const thick = 2.0;
-    const arm = 6.5;
+    const arm = 7.0;
     const e = 24 - inset; // 右下角的坐标基准
     final s = size.shortestSide / 24; // 外层固定为正方形，按 24 网格等比缩放
     final path = Path()

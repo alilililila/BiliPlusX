@@ -19,7 +19,6 @@ import 'package:PiliPlus/pages/common/publish/publish_route.dart';
 import 'package:PiliPlus/pages/contact/view.dart';
 import 'package:PiliPlus/pages/fav_panel/view.dart';
 import 'package:PiliPlus/pages/share/view.dart';
-import 'package:PiliPlus/pages/video/view.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/app_scheme.dart';
 import 'package:PiliPlus/utils/extension/get_ext.dart';
@@ -536,7 +535,6 @@ abstract final class PageUtils {
     Dimension? dimension,
     int? rootRpId,
     int? secondRpId,
-    bool noTransition = false,
   }) {
     final arguments = {
       'aid': aid ?? IdUtils.bv2av(bvid!),
@@ -555,30 +553,7 @@ abstract final class PageUtils {
       secondRpIdKey: ?secondRpId,
       ...?extraArguments,
     };
-    return noTransition
-        ? _pushVideoRoute(arguments, off)
-        : PageUtils.toDupNamed('/videoV', arguments: arguments, off: off);
-  }
-
-  // 不包裹转场动画直接推入视频页（简介相关视频点击用，避免转场与页面初始化抢帧）
-  static Future<void>? _pushVideoRoute(Map arguments, bool off) {
-    final navigator = Get.key.currentState;
-    if (navigator == null) return null;
-    final route = _VideoPageRoute(
-      page: () => const VideoDetailPageV(),
-      routeName: '/videoV',
-      settings: RouteSettings(name: '/videoV', arguments: arguments),
-    );
-    return off ? navigator.pushReplacement(route) : navigator.push(route);
-  }
-
-  // 返回主页：先弹出无转场的相关视频页，再按默认转场返回
-  static void closeAllVideoPages() {
-    final navigator = Get.key.currentState;
-    if (navigator == null) return;
-    navigator
-      ..popUntil((route) => route is! _VideoPageRoute)
-      ..popUntil((route) => route.isFirst);
+    return PageUtils.toDupNamed('/videoV', arguments: arguments, off: off);
   }
 
   static final _pgcRegex = RegExp(r'(ep|ss)(\d+)');
@@ -746,19 +721,4 @@ abstract final class PageUtils {
     preventDuplicates: false,
     off: off,
   );
-}
-
-class _VideoPageRoute extends GetPageRoute<void> {
-  _VideoPageRoute({
-    required super.page,
-    required super.settings,
-    super.routeName,
-  });
-
-  // 仅相关视频入口进入无动画，返回仍走默认转场
-  @override
-  Duration get transitionDuration => Duration.zero;
-
-  @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 }

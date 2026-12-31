@@ -231,7 +231,6 @@ class VideoCardH extends StatelessWidget {
 
 Future<void> pushVideoH(
   HorizontalVideoModel videoItem, {
-  bool noTransition = false,
   Map? extraArguments,
 }) async {
   if (videoItem.isPugv ?? false) {
@@ -270,7 +269,6 @@ Future<void> pushVideoH(
       cover: videoItem.cover,
       title: videoItem.title,
       dimension: dimension,
-      noTransition: noTransition,
       extraArguments: extraArguments,
     );
   }

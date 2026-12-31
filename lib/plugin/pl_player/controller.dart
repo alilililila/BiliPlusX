@@ -1973,7 +1973,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   void onCloseAll() {
     _isCloseAll = true;
     if (PlatformUtils.isDesktop) exitDesktopFullScreen();
-    PageUtils.closeAllVideoPages();
+    Get.until((route) => route.isFirst);
   }
 
   void dispose() {
