@@ -80,7 +80,8 @@ class RcmdController extends CommonListController with RefreshImplMixin {
   }
 
   @override
-  void handleListResponse(List dataList) {
+  void handleListResponse(List dataList, bool isRefresh) {
+    if (!isRefresh) return;
     if (enableSaveLastData && _isFirstBatch) {
       if (loadingState.value case Success(:final response)) {
         if (response != null && response.isNotEmpty) {
