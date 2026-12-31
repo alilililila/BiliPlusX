@@ -572,7 +572,7 @@ abstract final class PageUtils {
     return off ? navigator.pushReplacement(route) : navigator.push(route);
   }
 
-  // 返回主页：无转场的相关视频页先无动画出栈，再按默认转场返回
+  // 返回主页：先弹出无转场的相关视频页，再按默认转场返回
   static void closeAllVideoPages() {
     final navigator = Get.key.currentState;
     if (navigator == null) return;
@@ -755,7 +755,10 @@ class _VideoPageRoute extends GetPageRoute<void> {
     super.routeName,
   });
 
-  // 相关视频跳转无转场
+  // 仅相关视频入口进入无动画，返回仍走默认转场
   @override
   Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
 }
