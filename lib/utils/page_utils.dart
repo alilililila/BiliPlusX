@@ -561,19 +561,15 @@ abstract final class PageUtils {
   }
 
   // 不包裹转场动画直接推入视频页（简介相关视频点击用，避免转场与页面初始化抢帧）
-  static Future<void>? _pushVideoRoute(Map arguments, bool off) async {
+  static Future<void>? _pushVideoRoute(Map arguments, bool off) {
     final navigator = Get.key.currentState;
-    if (navigator == null) return;
+    if (navigator == null) return null;
     final route = _VideoPageRoute(
       page: () => const VideoDetailPageV(),
       routeName: '/videoV',
       settings: RouteSettings(name: '/videoV', arguments: arguments),
     );
-    if (off) {
-      await navigator.pushReplacement(route);
-    } else {
-      await navigator.push(route);
-    }
+    return off ? navigator.pushReplacement(route) : navigator.push(route);
   }
   // 返回主页：无转场的相关视频页先无动画出栈，再按默认转场返回
   static void closeAllVideoPages() {

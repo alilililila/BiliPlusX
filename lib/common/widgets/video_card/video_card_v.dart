@@ -26,14 +26,10 @@ class VideoCardV extends StatelessWidget {
   final BaseRcmdVideoItemModel videoItem;
   final VoidCallback? onRemove;
 
-  /// 小字号；null 时按屏幕自动判断（平板 15、手机 14.5）
-  final bool? smallFont;
-
   const VideoCardV({
     super.key,
     required this.videoItem,
     this.onRemove,
-    this.smallFont,
   });
 
   Future<void> onPushDetail() async {
@@ -216,8 +212,7 @@ class VideoCardV extends StatelessWidget {
 
   Widget content(BuildContext context) {
     final theme = Theme.of(context);
-    final small = smallFont ?? !MediaQuery.isTabletOf(context);
-    final titleFontSize = small ? 14.5 : 15.0;
+    final titleFontSize = MediaQuery.isTabletOf(context) ? 15.0 : 14.5;
     // 作者行前已有标签时，UP 图标让位不显示
     final hasTag = videoItem.goto == 'bangumi' ||
         videoItem.rcmdReason != null ||
