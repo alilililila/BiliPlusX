@@ -813,11 +813,9 @@ abstract final class Pref {
     final int? valV1 = _setting.get(appFontWeightV1);
     if (valV1 != null) {
       _setting.delete(appFontWeightV1);
-      if (valV1 == -1) {
-        return .w500;
-      } else {
+      if (valV1 != -1) {
         _setting.put(SettingBoxKey.appFontWeightV2, valV1);
-        return .values[valV1];
+        return .values[valV1.clamp(0, 8)];
       }
     }
 
@@ -825,8 +823,14 @@ abstract final class Pref {
     if (val == null) {
       return defaultAppFontWeight;
     }
-    return .values[val];
+    return .values[val.clamp(0, 8)];
   }
+
+  static FontWeight boldWeightOf(FontWeight weight) =>
+      FontWeight((weight.value + 100).clamp(700, 900));
+
+  static FontWeight get appBoldFontWeight => boldWeightOf(appFontWeight);
+
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
         SettingBoxKey.danmakuFontSyncMode,
@@ -897,7 +901,6 @@ abstract final class Pref {
 
   static String get apiHKUrl =>
       _setting.get(SettingBoxKey.apiHKUrl, defaultValue: '');
-
 
   static bool get horizontalScreen {
     bool? horizontalScreen = _setting.get(SettingBoxKey.horizontalScreen);

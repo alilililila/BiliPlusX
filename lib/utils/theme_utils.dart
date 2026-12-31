@@ -53,6 +53,7 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
+    final boldWeight = Pref.boldWeightOf(fontWeight);
     final customFont = FontUtils.fontFamily;
     // iOS 默认使用 PingFang SC 及原生 CJK 回退字体，避免 CupertinoSystemText
     // 逐字回退导致滚动掉帧（见 upstream #3886）
@@ -68,36 +69,31 @@ abstract final class ThemeUtils {
               : const ['PingFang TC', 'PingFang HK', '.AppleSystemUIFont'])
         : null;
 
-    TextTheme? textTheme;
-    if (fontWeight != .normal) {
-      final textStyle = TextStyle(fontWeight: fontWeight);
-      textTheme = TextTheme(
-        displayLarge: textStyle,
-        displayMedium: textStyle,
-        displaySmall: textStyle,
-        headlineLarge: textStyle,
-        headlineMedium: textStyle,
-        headlineSmall: textStyle,
-        titleLarge: textStyle,
-        titleMedium: textStyle,
-        titleSmall: textStyle,
-        bodyLarge: textStyle,
-        bodyMedium: textStyle.copyWith(fontSize: 14.5),
-        bodySmall: textStyle,
-        labelLarge: textStyle,
-        labelMedium: textStyle,
-        labelSmall: textStyle,
-      );
-    }
+    final textStyle = TextStyle(fontWeight: fontWeight);
+    final textTheme = TextTheme(
+      displayLarge: textStyle,
+      displayMedium: textStyle,
+      displaySmall: textStyle,
+      headlineLarge: textStyle,
+      headlineMedium: textStyle,
+      headlineSmall: textStyle,
+      titleLarge: textStyle,
+      titleMedium: textStyle,
+      titleSmall: textStyle,
+      bodyLarge: textStyle,
+      bodyMedium: textStyle.copyWith(fontSize: 14.5),
+      bodySmall: textStyle,
+      labelLarge: textStyle,
+      labelMedium: textStyle,
+      labelSmall: textStyle,
+    );
 
     final theme = ThemeData(
       useMaterial3: true,
       colorScheme: colorScheme,
       fontFamily: fontFamily,
       fontFamilyFallback: fontFamilyFallback,
-      textTheme:
-          textTheme ??
-          const TextTheme(bodyMedium: TextStyle(fontSize: 14.5)),
+      textTheme: textTheme,
       appBarTheme: AppBarTheme(
         elevation: 0,
         titleSpacing: 0,
@@ -204,9 +200,7 @@ abstract final class ThemeUtils {
           TargetPlatform.android: ZoomPageTransitionsBuilder(),
         },
       ),
-      extensions: [
-        fontWeight == .normal ? const ThemeExt() : ThemeExt(bold: fontWeight),
-      ],
+      extensions: [ThemeExt(bold: boldWeight)],
     );
     if (isDark && Pref.isPureBlackTheme) {
       return darkenTheme(theme);
