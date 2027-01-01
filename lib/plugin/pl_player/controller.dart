@@ -212,8 +212,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 旧播放器等新页起播后再释放，别把释放动作挤进起播帧
   void _retirePlayer(Player player) {
-    // 先卸掉旧媒体立刻释放解码器，避免和新播放器争抢硬件解码实例
-    unawaited(player.stop());
     _retireTimer?.cancel();
     _retiredPlayer?.dispose();
     _retiredPlayer = player;
@@ -1023,12 +1021,14 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         options: opt,
       ),
     );
+    PerfProbe.I.mark('pCre');
 
     // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
     await setVolumeCapped(
       player,
       PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value,
     );
+    PerfProbe.I.mark('pVol');
 
     final videoController = await VideoController.create(
       player,
@@ -1042,6 +1042,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
     );
     _videoController = videoController;
+    PerfProbe.I.mark('pVC');
 
     if (Platform.isAndroid) {
       // Avoid sizing the surface using mpv's idle window between media loads.
@@ -1101,6 +1102,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     if (freshPlayer && isAnim && superResolutionType.value != .disable) {
       await setShader();
+      PerfProbe.I.mark('pSh');
     }
 
     final Map<String, String> extras = {
@@ -1297,6 +1299,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         if (tracks.video.isNotEmpty) PerfProbe.I.mark('tracks');
       }),
       stream.buffer.listen((Duration buffer) {
+        if (buffer > Duration.zero) {
+          PerfProbe.I.mark('cache');
+          if (buffer.inMilliseconds >= 200) PerfProbe.I.mark('c02');
+          if (buffer.inMilliseconds >= 900) PerfProbe.I.mark('c09');
+        }
         buffered.value = buffer.inSeconds;
       }),
       stream.buffering.listen((bool buffering) {
