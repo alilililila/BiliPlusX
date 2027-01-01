@@ -79,6 +79,7 @@ import 'package:PiliPlus/utils/max_screen_size.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/num_utils.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
+import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -140,6 +141,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   /// 转场结束后逐帧挂载：1 简介/标签栏 → 2 评论/播放列表/弹幕层，拆分单帧构建成本
   final ValueNotifier<int> _stage = ValueNotifier(0);
+  bool _phMarked = false;
+  bool _ctMarked = false;
   Animation<double>? _routeAnimation;
 
   Widget _later(int stage, Widget Function() builder) =>
@@ -188,6 +191,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void initState() {
     super.initState();
+
+    PerfProbe.I.start();
+    PerfProbe.I.mark('init');
 
     videoDetailController = Get.put(VideoDetailController(), tag: heroTag);
 
@@ -540,6 +546,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void _onRouteStatus(AnimationStatus status) {
+    PerfProbe.I.mark('st:${status.name}');
     if (status == AnimationStatus.completed && !_contentReady && mounted) {
       // 等动画最后一帧提交完再构建视频页内容
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -551,6 +558,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void _markContentReady() {
+    PerfProbe.I.mark('ready');
     setState(() => _contentReady = true);
     _scheduleDetailReady();
   }
@@ -558,12 +566,28 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   void _scheduleDetailReady() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      PerfProbe.I.mark('s1');
       _stage.value = 1;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _stage.value = 2;
+        if (!mounted) return;
+        PerfProbe.I.mark('s2');
+        _stage.value = 2;
       });
     });
   }
+
+  Widget _withProbe(Widget child) => PerfProbe.I.active
+      ? Stack(
+          fit: StackFit.expand,
+          children: [
+            child,
+            const Align(
+              alignment: Alignment.topLeft,
+              child: PerfProbeOverlay(),
+            ),
+          ],
+        )
+      : child;
 
   bool removeAppBar(bool isFullScreen) =>
       PlatformUtils.isDesktop ||
@@ -1196,6 +1220,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   Widget build(BuildContext context) {
     if (!_contentReady) {
+      if (!_phMarked) {
+        _phMarked = true;
+        PerfProbe.I.mark('phB');
+      }
       // 转场占位只让视频区域保持纯黑，其余区域用页面底色
       final size = MediaQuery.sizeOf(context);
       if (size.width > size.height) {
@@ -1211,43 +1239,51 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 layoutWidth -
                 (layoutWidth - width).clamp(280.0, 425.0).toDouble();
           }
-          return ColoredBox(
-            color: theme.scaffoldBackgroundColor,
-            child: Column(
-              children: [
-                SizedBox(
-                  height: padding.top,
-                  width: double.infinity,
-                  child: const ColoredBox(color: Colors.black),
-                ),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: width,
-                      height: math.max(0.0, layoutHeight - padding.top),
-                      child: const ColoredBox(color: Colors.black),
-                    ),
-                  ],
-                ),
-              ],
+          return _withProbe(
+            ColoredBox(
+              color: theme.scaffoldBackgroundColor,
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: padding.top,
+                    width: double.infinity,
+                    child: const ColoredBox(color: Colors.black),
+                  ),
+                  Row(
+                    children: [
+                      SizedBox(
+                        width: width,
+                        height: math.max(0.0, layoutHeight - padding.top),
+                        child: const ColoredBox(color: Colors.black),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           );
         }
-        return const ColoredBox(color: Colors.black);
+        return _withProbe(const ColoredBox(color: Colors.black));
       }
-      return ColoredBox(
-        color: theme.scaffoldBackgroundColor,
-        child: Column(
-          children: [
-            SizedBox(height: padding.top),
-            SizedBox(
-              width: size.width,
-              height: size.width / Style.aspectRatio16x9,
-              child: const ColoredBox(color: Colors.black),
-            ),
-          ],
+      return _withProbe(
+        ColoredBox(
+          color: theme.scaffoldBackgroundColor,
+          child: Column(
+            children: [
+              SizedBox(height: padding.top),
+              SizedBox(
+                width: size.width,
+                height: size.width / Style.aspectRatio16x9,
+                child: const ColoredBox(color: Colors.black),
+              ),
+            ],
+          ),
         ),
       );
+    }
+    if (!_ctMarked) {
+      _ctMarked = true;
+      PerfProbe.I.mark('ctB');
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
@@ -1262,9 +1298,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       );
     }
     child = Material(child: child);
-    return videoDetailController.plPlayerController.darkVideoPage
+    child = videoDetailController.plPlayerController.darkVideoPage
         ? Theme(data: theme, child: child)
         : child;
+    return _withProbe(child);
   }
 
   bool _canPlay() {

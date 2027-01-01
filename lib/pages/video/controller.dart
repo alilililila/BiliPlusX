@@ -59,6 +59,7 @@ import 'package:PiliPlus/utils/extension/nested_scroll_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
@@ -205,10 +206,11 @@ class VideoDetailController extends GetxController
   late double lastPinnedHeight = 0;
 
   AnimationController? _toolbarAnimCtr;
-  AnimationController get toolbarAnimCtr => _toolbarAnimCtr ??= AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 100),
-  );
+  AnimationController get toolbarAnimCtr =>
+      _toolbarAnimCtr ??= AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 100),
+      );
 
   void onSetVideoConstraints(
     double videoHeight,
@@ -453,8 +455,7 @@ class VideoDetailController extends GetxController
       final fsQa = isWiFi ? Pref.defaultVideoQa : Pref.defaultVideoQaCellular;
       final curHighestVideoQa = data.dash!.video!.first.quality.code;
       int targetQa = curHighestVideoQa;
-      if (data.acceptQuality?.isNotEmpty == true &&
-          fsQa <= curHighestVideoQa) {
+      if (data.acceptQuality?.isNotEmpty == true && fsQa <= curHighestVideoQa) {
         targetQa = data.acceptQuality!.findClosestTarget(
           (e) => e <= fsQa,
           (a, b) => a > b ? a : b,
@@ -988,6 +989,7 @@ class VideoDetailController extends GetxController
       autoFullScreenFlag: autoFullScreenFlag,
       rotate: _rotate,
     );
+    PerfProbe.I.mark('dsDone');
 
     if (isClosed) return;
 
@@ -1079,8 +1081,8 @@ class VideoDetailController extends GetxController
         final halfScreenQa = Pref.defaultVideoQaHalfScreen;
         plPlayerController
           // 半屏与蜂窝是两个正交的画质上限，同时命中取较低者（docs/adr/0002）
-          ..cacheVideoQa = !plPlayerController.isFullScreen.value &&
-                  halfScreenQa != null
+          ..cacheVideoQa =
+              !plPlayerController.isFullScreen.value && halfScreenQa != null
               ? min(halfScreenQa, fsQa)
               : fsQa
           ..cacheAudioQa = isWiFi
@@ -1091,6 +1093,7 @@ class VideoDetailController extends GetxController
     }
 
     final result = await _getVideoUrl(VideoQuality.hdrVivid.code);
+    PerfProbe.I.mark('urlResp');
 
     if (result case Success(:final response)) {
       data = response;
@@ -1155,6 +1158,7 @@ class VideoDetailController extends GetxController
           _setVideoHeight();
           currentDecodeFormats = VideoDecodeFormatType.AVC;
           currentVideoQa.value = videoQuality;
+          PerfProbe.I.mark('urlParsed');
           await initPlayerIfNeeded(autoFullScreenFlag);
           return;
         } else {
@@ -1208,6 +1212,7 @@ class VideoDetailController extends GetxController
       } else {
         audioUrl = '';
       }
+      PerfProbe.I.mark('urlParsed');
       await initPlayerIfNeeded(autoFullScreenFlag);
     } else {
       _autoPlay.value = false;

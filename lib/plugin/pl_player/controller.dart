@@ -47,6 +47,7 @@ import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
+import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -779,6 +780,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         return;
       }
       _videoPlayerController = player;
+      PerfProbe.I.mark('prewarm');
     } catch (err, stackTrace) {
       _removeListeners();
       _videoController = null;
@@ -865,6 +867,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
       // 配置Player 音轨、字幕等等
       await _createVideoController(dataSource, seekTo, volume, rotate);
+      PerfProbe.I.mark('vcCreated');
 
       if (_playerCount == 0) {
         _removeListeners();
@@ -884,6 +887,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
 
       await _initializePlayer();
+      PerfProbe.I.mark('playerInit');
       onInit?.call();
     } catch (err, stackTrace) {
       await audioSessionHandler?.setActive(false);
@@ -1736,8 +1740,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (player == null || player.disposed) return false;
     return player.state.completed ||
         (durationInMilliseconds > 0 &&
-            durationInMilliseconds -
-                    player.state.position.inMilliseconds <=
+            durationInMilliseconds - player.state.position.inMilliseconds <=
                 50);
   }
 
