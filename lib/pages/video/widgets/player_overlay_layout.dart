@@ -114,10 +114,12 @@ class _RenderPlayerOverlayLayout extends RenderBox
   double _scrollRatio = 0.0;
   final ValueChanged<double> _onScrollRatioChanged;
   void _updateScrollRatio(double scrollRatio) {
-    if (_scrollRatio == scrollRatio) return;
+    final invisible = scrollRatio <= 0;
+    if (_scrollRatio == scrollRatio && _invisible == invisible) return;
 
     _scrollRatio = scrollRatio;
-    _invisible = scrollRatio <= 0;
+    _invisible = invisible;
+    markNeedsPaint();
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => _onScrollRatioChanged(scrollRatio),
     );
@@ -158,7 +160,9 @@ class _RenderPlayerOverlayLayout extends RenderBox
 
     if (constraints is VideoBoxConstraints) {
       final minVideoHeight = constraints.minVideoHeight;
-      if (minVideoHeight > maxHeight) {
+      // 只有视频区域确实被滚动压缩（高度小于展开高度）时才显示收起栏，
+      // 避免异常约束下在页面顶部就盖住画面
+      if (minVideoHeight > maxHeight && maxHeight < constraints.videoHeight) {
         final scrollRatio =
             (minVideoHeight - maxHeight).toPrecision(2) /
             (minVideoHeight - _kMinHeight).toPrecision(2);
