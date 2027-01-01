@@ -826,6 +826,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }) async {
     try {
       _processing = true;
+      PerfProbe.I.mark('ds0');
       final nextVideoContextKey =
           '${videoType ?? VideoType.ugc}:$bvid:$cid:$epid:$seasonId';
       final shouldResetTempSettings =
@@ -834,6 +835,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _activeVideoContextKey = nextVideoContextKey;
       // 换视频/换P：解除倍速锁定并恢复锁定前速度。
       await releaseSpeedLock();
+      PerfProbe.I.mark('dsLock');
       if (shouldResetTempSettings) {
         resetTempPlayerSettingsToDefault();
       }
@@ -862,6 +864,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           _videoPlayerController!.state.playing) {
         await pause(notify: false);
       }
+      PerfProbe.I.mark('dsPause');
 
       if (_playerCount == 0) {
         return;
@@ -1027,6 +1030,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     isBuffering.value = false;
     _heartDuration = 0;
     danmakuController?.clear();
+    PerfProbe.I.mark('cvc0');
 
     final hadPlayer = _videoPlayerController != null;
     if (!hadPlayer && _prewarmFuture != null) {
@@ -1087,11 +1091,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     assert(!isLive || seekTo == null);
+    PerfProbe.I.mark('openPre');
     if (_autoPlay) {
       // 提前申请音频焦点：让系统焦点切换在加载/解码阶段完成，
       // 避免紧贴首帧出声时才切焦点/开音频输出造成起播瞬间声音卡一下
       await audioSessionHandler?.setActive(true);
     }
+    PerfProbe.I.mark('openReq');
     await player.open(
       Media(
         video,
@@ -1100,6 +1106,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
       play: false,
     );
+    PerfProbe.I.mark('openRet');
   }
 
   Future<void>? refreshPlayer() {
