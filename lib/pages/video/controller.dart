@@ -929,11 +929,25 @@ class VideoDetailController extends GetxController
     playerInit();
   }
 
-  Future<void>? initPlayerIfNeeded(bool autoFullScreenFlag) {
+  bool _routeReady = false;
+  Completer<void>? _routeReadyCompleter;
+
+  /// 转场动画结束后由页面调用，放行被转场挡住的播放器初始化
+  void markRouteReady() {
+    if (_routeReady) return;
+    _routeReady = true;
+    _routeReadyCompleter?.complete();
+    _routeReadyCompleter = null;
+  }
+
+  Future<void>? initPlayerIfNeeded(bool autoFullScreenFlag) async {
+    if (!_routeReady) {
+      await (_routeReadyCompleter ??= Completer<void>()).future;
+    }
     // 播放器由所有视频页共用，本页已关闭或被其他视频页盖住时不再初始化，
     // 返回本页时由 didPopNext 重新初始化
     final owner = PlPlayerController.playOwner?.tag;
-    if (isClosed || (owner != null && owner != heroTag)) return null;
+    if (isClosed || (owner != null && owner != heroTag)) return;
 
     if (_autoPlay.value ||
         (plPlayerController.preInitPlayer && !plPlayerController.processing) &&
@@ -944,7 +958,6 @@ class VideoDetailController extends GetxController
         autoFullScreenFlag: autoFullScreenFlag && _autoPlay.value,
       );
     }
-    return null;
   }
 
   Future<void> playerInit({

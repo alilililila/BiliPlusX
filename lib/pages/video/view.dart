@@ -209,12 +209,20 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
 
     addObserverMobile(this);
+
+    // 转场期间只提前发起取播放地址的异步请求（纯网络等待不占帧），
+    // 播放器初始化在 initPlayerIfNeeded 里等动画结束后才放行
+    if (videoDetailController.autoPlay) {
+      plPlayerController = videoDetailController.plPlayerController
+        ..addStatusLister(playerListener)
+        ..addPositionListener(positionListener);
+    }
+    videoDetailController.queryVideoUrl(autoFullScreenFlag: true);
   }
 
   bool _loadStarted = false;
 
-  /// 转场动画结束后再开始加载：建简介控制器（发详情请求）并初始化播放器资源，
-  /// 转场期间只画占位，不跑任何加载逻辑
+  /// 转场动画结束后再建简介控制器（发详情请求）并预热播放器，随后放行被挡住的播放器初始化
   void _startLoad() {
     if (_loadStarted) return;
     _loadStarted = true;
@@ -225,21 +233,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       type: introController.runtimeType,
     );
     _setPlayCallBack();
-    videoSourceInit();
-  }
-
-  // 获取视频资源，初始化播放器
-  void videoSourceInit() {
     if (videoDetailController.autoPlay) {
       videoDetailController.plPlayerController.prewarmPlayer();
     }
-    videoDetailController.queryVideoUrl(autoFullScreenFlag: true);
-    if (videoDetailController.autoPlay) {
-      plPlayerController = videoDetailController.plPlayerController;
-      plPlayerController!
-        ..addStatusLister(playerListener)
-        ..addPositionListener(positionListener);
-    }
+    videoDetailController.markRouteReady();
   }
 
   void positionListener(Duration position) {
