@@ -2730,7 +2730,7 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
     if (_ready) setState(() => _ready = false);
     if (_valid) {
       PerfProbe.I.mark('rect');
-      _timer = Timer(const Duration(milliseconds: 100), _show);
+      _timer = Timer(const Duration(milliseconds: 40), _show);
     }
   }
 
