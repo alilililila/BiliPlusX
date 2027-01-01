@@ -98,16 +98,30 @@ class _VideoDetailPageVState extends State<VideoDetailPageV> {
     if (identical(animation, _routeAnimation)) return;
     _routeAnimation?.removeStatusListener(_onAnimationStatus);
     _routeAnimation = animation;
-    if (animation == null || animation.status == AnimationStatus.completed) {
+    if (animation == null) {
       _ready = true;
-    } else {
-      animation.addStatusListener(_onAnimationStatus);
+      return;
     }
+    animation.addStatusListener(_onAnimationStatus);
+    // 首帧前动画状态可能暂时为 completed，等首帧后再判断无动画路由
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_ready &&
+          identical(_routeAnimation, animation) &&
+          animation.status == AnimationStatus.completed) {
+        setState(() => _ready = true);
+      }
+    });
   }
 
   void _onAnimationStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && mounted) {
-      setState(() => _ready = true);
+    if (status == AnimationStatus.completed && !_ready && mounted) {
+      // 等动画最后一帧提交后再构建内容，避免内容初始化挤占转场帧
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_ready) {
+          setState(() => _ready = true);
+        }
+      });
     }
   }
 

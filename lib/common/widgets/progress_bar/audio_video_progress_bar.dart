@@ -773,7 +773,7 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
   static final _thumbDetailPaint = Paint()..color = const Color(0xFF333333);
 
   void _drawThumbIcon(Canvas canvas, Offset center) {
-    final scale = _thumbRadius / 7.75;
+    final scale = _thumbRadius / 7.2;
     canvas
       ..save()
       ..translate(center.dx, center.dy + 1.65 * scale)

@@ -65,7 +65,7 @@ class PlayOrPauseButtonState extends State<PlayOrPauseButton>
             progress: controller,
             icon: AnimatedIcons.play_pause,
             color: Colors.white,
-            size: 24,
+            size: 22,
           ),
         ),
       ),
