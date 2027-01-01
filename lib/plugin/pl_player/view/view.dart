@@ -61,6 +61,7 @@ import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
+import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
@@ -2728,11 +2729,13 @@ class _FirstFrameGuardState extends State<_FirstFrameGuard> {
     // rect 变化说明视频尺寸/比例变了，先遮住，等重新分配后再显示
     if (_ready) setState(() => _ready = false);
     if (_valid) {
+      PerfProbe.I.mark('rect');
       _timer = Timer(const Duration(milliseconds: 100), _show);
     }
   }
 
   void _show() {
+    PerfProbe.I.mark('frameUI');
     if (mounted && !_ready) setState(() => _ready = true);
   }
 

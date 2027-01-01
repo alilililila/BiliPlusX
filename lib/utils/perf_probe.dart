@@ -34,6 +34,8 @@ class PerfProbe {
 
   void mark(String label) {
     if (!_active) return;
+    final prefix = '$label@';
+    if (_lines.any((e) => e.startsWith(prefix))) return;
     _add('$label@${_sw.elapsedMilliseconds}');
   }
 

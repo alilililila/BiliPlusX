@@ -1223,6 +1223,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       /// playing
       stream.playing.listen((bool playing) {
         if (playing) {
+          PerfProbe.I.mark('playing');
           playerStatus = .playing;
           _stopWakeLockTimer();
           _updatePlaybackState();
