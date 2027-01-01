@@ -8,6 +8,7 @@ import 'package:PiliPlus/pages/live_room/controller.dart';
 import 'package:PiliPlus/pages/setting/models/play_settings.dart'
     show showPlayerVolumeDialog;
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
+import 'package:PiliPlus/pages/video/widgets/time_battery_mixin.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/widgets/common_btn.dart';
 import 'package:PiliPlus/services/shutdown_timer_service.dart'
@@ -35,6 +36,7 @@ class LiveHeaderControl extends StatefulWidget {
     required this.isPortrait,
     required this.liveController,
     required this.onlineWidget,
+    required this.toolbarAnimCtr,
   });
 
   final String? title;
@@ -45,15 +47,19 @@ class LiveHeaderControl extends StatefulWidget {
   final bool isPortrait;
   final LiveRoomController liveController;
   final Widget onlineWidget;
+  final AnimationController toolbarAnimCtr;
 
   @override
   State<LiveHeaderControl> createState() => _LiveHeaderControlState();
 }
 
 class _LiveHeaderControlState extends State<LiveHeaderControl>
-    with TimeBatteryMixin {
+    with TimeBatteryMixin, ToolbarAnimMixin {
   @override
   late final plPlayerController = widget.plPlayerController;
+
+  @override
+  late final AnimationController toolbarAnimCtr = widget.toolbarAnimCtr;
 
   @override
   bool get horizontalScreen => true;
@@ -71,7 +77,6 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
     final liveController = widget.liveController;
     Widget child;
     child = Obx(
-      key: titleKey,
       () => MarqueeText(
         liveController.title.value,
         spacing: 30,
@@ -128,7 +133,7 @@ class _LiveHeaderControlState extends State<LiveHeaderControl>
               },
             ),
           child,
-          ...?timeBatteryWidgets,
+          ...timeBatteryWidgets,
           const SizedBox(width: 10),
           if (PlatformUtils.isDesktop && !plPlayerController.isDesktopPip)
             Obx(() {

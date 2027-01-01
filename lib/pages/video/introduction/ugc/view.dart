@@ -58,14 +58,16 @@ class UgcIntroPanel extends StatefulWidget {
     required this.onShowMemberPage,
     required this.isPortrait,
     required this.isHorizontal,
+    this.expandable = true,
     this.compact = false,
   });
   final String heroTag;
   final Function showAiBottomSheet;
   final ShowEpisodes showEpisodes;
-  final ValueChanged<int?> onShowMemberPage;
+  final ValueChanged<int> onShowMemberPage;
   final bool isPortrait;
   final bool isHorizontal;
+  final bool expandable;
 
   /// 在横屏/平板页面里以「手机竖屏简介」的样式渲染（字号、排版与手机一致），
   /// 但侧栏打开 UP 主页等横屏逻辑仍按真实 [isPortrait] 走
@@ -823,7 +825,8 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
     return GestureDetector(
       behavior: .opaque,
       onTap: () {
-        if (item.mid == ownerMid &&
+        if (ownerMid != null &&
+            item.mid == ownerMid &&
             !isPortrait &&
             introController.horizontalMemberPage) {
           widget.onShowMemberPage(ownerMid);

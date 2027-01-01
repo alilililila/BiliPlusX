@@ -3,6 +3,7 @@ import 'package:PiliPlus/common/widgets/progress_bar/segment_progress_bar.dart';
 import 'package:PiliPlus/pages/video/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/view/view.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/feed_back.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:get/get.dart';
@@ -11,17 +12,15 @@ import 'package:material_ui/material_ui.dart';
 class BottomControl extends StatelessWidget {
   const BottomControl({
     super.key,
-    required this.maxWidth,
     required this.isFullScreen,
-    required this.animCtr,
+    required this.toolbarAnimCtr,
     required this.controller,
     required this.buildBottomControl,
     required this.videoDetailController,
   });
 
-  final double maxWidth;
   final bool isFullScreen;
-  final AnimationController animCtr;
+  final AnimationController toolbarAnimCtr;
   final PlPlayerController controller;
   final ValueGetter<Widget> buildBottomControl;
   final VideoDetailController videoDetailController;
@@ -50,7 +49,7 @@ class BottomControl extends StatelessWidget {
   }
 
   void _onHover(double dx, int seconds) {
-    if (animCtr.isAnimating) return;
+    if (toolbarAnimCtr.isAnimating) return;
     if (controller.isSeeking.rawValue) return;
     controller
       ..hoverDx = dx
@@ -70,7 +69,9 @@ class BottomControl extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = ColorScheme.of(context);
-    final primary = colorScheme.primary;
+    final primary = colorScheme.isLight
+        ? colorScheme.inversePrimary
+        : colorScheme.primary;
     final thumbGlowColor = primary.withAlpha(80);
     final bufferedBarColor = primary.withValues(alpha: 0.4);
 

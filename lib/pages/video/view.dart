@@ -1,11 +1,10 @@
+import 'dart:async';
 import 'dart:io' show Platform;
-import 'dart:math';
-import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
 import 'package:PiliPlus/common/widgets/flutter/pop_scope.dart';
+import 'package:PiliPlus/common/widgets/icon/custom_icons.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/keep_alive_wrapper.dart';
 import 'package:PiliPlus/common/widgets/route_aware_mixin.dart';
@@ -16,12 +15,12 @@ import 'package:PiliPlus/common/widgets/scroll_behavior.dart'
 import 'package:PiliPlus/common/widgets/scroll_physics.dart'
     show tabBarView, platformAlwaysClampingPhysics, platformClampingPhysics;
 import 'package:PiliPlus/common/widgets/simple_app_bar.dart';
-import 'package:PiliPlus/common/widgets/sliver/video_header.dart';
 import 'package:PiliPlus/common/widgets/svg/play_icon.dart';
 import 'package:PiliPlus/models/common/episode_panel_type.dart';
 import 'package:PiliPlus/models/common/list_order.dart';
 import 'package:PiliPlus/models/common/pgc_episode_type.dart';
 import 'package:PiliPlus/models_new/pgc/pgc_info_model/result.dart';
+import 'package:PiliPlus/models_new/video/video_stein_edgeinfo/choice.dart';
 import 'package:PiliPlus/models_new/video/video_tag/data.dart';
 import 'package:PiliPlus/pages/common/common_intro_controller.dart';
 import 'package:PiliPlus/pages/danmaku/view.dart';
@@ -50,8 +49,16 @@ import 'package:PiliPlus/pages/video/view_point/view.dart';
 import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/pages/video/widgets/intro_layout.dart';
 import 'package:PiliPlus/pages/video/widgets/player_focus.dart';
+import 'package:PiliPlus/pages/video/widgets/player_menu_layout.dart';
+import 'package:PiliPlus/pages/video/widgets/player_overlay_layout.dart';
+import 'package:PiliPlus/pages/video/widgets/player_tab_bar.dart';
+import 'package:PiliPlus/pages/video/widgets/video_cover_layout.dart';
+import 'package:PiliPlus/pages/video/widgets/video_header.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout_builder.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout_constraints.dart';
+import 'package:PiliPlus/pages/video/widgets/video_layout_v.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
-import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -61,7 +68,10 @@ import 'package:PiliPlus/services/shutdown_timer_service.dart'
     show shutdownTimerService;
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/bindings.g.dart';
+import 'package:PiliPlus/utils/extension/context_ext.dart';
+import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/extension/scroll_controller_ext.dart';
+import 'package:PiliPlus/utils/extension/theme_ext.dart';
 import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/max_screen_size.dart';
 import 'package:PiliPlus/utils/mobile_observer.dart';
@@ -70,15 +80,16 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
-import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, clampDouble;
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:screen_brightness_platform_interface/screen_brightness_platform_interface.dart';
+
+const _kIconShaows = [Shadow(blurRadius: 1.5, color: Colors.black)];
 
 class VideoDetailPageV extends StatefulWidget {
   const VideoDetailPageV({super.key});
@@ -122,25 +133,17 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
-  bool get enableTabletPlayerImmersion => Pref.tabletPlayerImmersion;
-
   bool get pipNoDanmaku =>
       videoDetailController.plPlayerController.pipNoDanmaku;
 
   bool isShowing = true;
 
-  Widget? _overlayToolBar;
-  bool? _overlayHasPlayed;
-  bool? _overlayCompleted;
-
   bool get isFullScreen =>
       videoDetailController.plPlayerController.isFullScreen.value;
 
   bool get _shouldShowSeasonPanel {
-    // 平板播放器沉浸：合集/分P 复用手机简介里的展示，不再单独出「播放列表」tab
     if (videoDetailController.isFileSource ||
         isPortrait ||
-        enableTabletPlayerImmersion ||
         !videoDetailController.plPlayerController.horizontalSeasonPanel) {
       return false;
     }
@@ -150,9 +153,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return pgcIntroController.pgcItem.hasEpisodesOrSeasons;
   }
 
-  final videoReplyPanelKey = GlobalKey();
-  final videoRelatedKey = GlobalKey();
-  final videoIntroKey = GlobalKey();
+  final videoReplyPanelKey = GlobalKey(debugLabel: 'videoReplyPanelKey');
+  final videoRelatedKey = GlobalKey(debugLabel: 'videoRelatedKey');
+  final videoIntroKey = GlobalKey(debugLabel: 'videoIntroKey');
 
   /// 播放器键盘焦点：点/悬停视频区、切换 tab 时抢回，方向键恢复音量控制
   final playerFocusNode = FocusNode();
@@ -171,6 +174,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     introController = _initIntroCtr();
 
+    videoDetailController.playOwner = (
+      tag: heroTag,
+      type: introController.runtimeType,
+    );
     _setPlayCallBack();
 
     if (videoDetailController.removeSafeArea) {
@@ -222,7 +229,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   void _setPlayCallBack() {
     PlPlayerController.setPlayCallBack(
       playCallBack,
-      playOwner: (tag: heroTag, type: introController.runtimeType),
+      playOwner: videoDetailController.playOwner,
     );
   }
 
@@ -237,29 +244,22 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // 播放器状态监听
   Future<void> playerListener(PlayerStatus status) async {
-    final isPlaying = status.isPlaying;
-    try {
-      if (videoDetailController.scrollCtr.hasClients) {
-        if (isPlaying) {
-          if (!videoDetailController.isExpanding &&
-              videoDetailController.scrollCtr.offset != 0 &&
-              !videoDetailController.animationController.isAnimating) {
-            videoDetailController.isExpanding = true;
-            videoDetailController.animationController.forward(
-              from:
-                  1 -
-                  videoDetailController.scrollCtr.offset /
-                      videoDetailController.videoHeight,
-            );
-          } else {
-            videoDetailController.refreshPage();
-          }
-        } else {
-          videoDetailController.refreshPage();
+    _overlayContext?.refresh();
+
+    final positions = videoDetailController.nestedScrollController.positions;
+    if (positions.isNotEmpty) {
+      final dynamic position = positions.single;
+      if (status.isPlaying) {
+        final offset = videoDetailController.videoHeight - position.pixels;
+        if (offset.toPrecision(2) <
+            videoDetailController.minVideoHeight.toPrecision(2)) {
+          position.localJumpTo(0.0);
         }
       }
-    } catch (e) {
-      if (kDebugMode) debugPrint('handle player status: $e');
+      position.applyContentDimensions(
+        position.minScrollExtent,
+        position.maxScrollExtent + videoDetailController.lastPinnedHeight,
+      );
     }
 
     if (status.isCompleted) {
@@ -290,17 +290,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           case PlayRepeat.listOrder:
           case PlayRepeat.listCycle:
           case PlayRepeat.autoPlayRelated:
-            if (!introController.nextPlay()) {
-              if (videoDetailController.listOrder.isShuffle &&
-                  videoDetailController.isPlayAll) {
-                exitFlag = false;
-                videoDetailController.getMediaList().then((_) {
-                  introController.nextPlay();
-                });
-              }
-            } else {
-              exitFlag = false;
-            }
+            exitFlag = !introController.nextPlay();
           case PlayRepeat.pause:
         }
       }
@@ -364,6 +354,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void dispose() {
+    _clearOverlay();
+
     plPlayerController
       ?..removeStatusLister(playerListener)
       ..removePositionListener(positionListener);
@@ -386,17 +378,19 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       showSystemBar();
     }
 
-    videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
-    if (plPlayerController != null) {
-      videoDetailController.makeHeartBeat();
-      plPlayerController!.dispose();
-    } else {
-      PlPlayerController.updatePlayCount();
+    if (!videoDetailController.plPlayerController.isCloseAll) {
+      videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
+      if (plPlayerController != null) {
+        videoDetailController.makeHeartBeat();
+        plPlayerController!.dispose();
+      } else {
+        PlPlayerController.updatePlayCount();
+      }
     }
     removeObserverMobile(this);
-
     playerFocusNode.dispose();
     tabContentFocusNode.dispose();
+
     super.dispose();
   }
 
@@ -442,7 +436,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     addObserverMobile(this);
 
     plPlayerController?.isLive = false;
-
     if (videoDetailController.plPlayerController.playerStatus.isPlaying &&
         videoDetailController.playerStatus != PlayerStatus.playing) {
       videoDetailController.plPlayerController.pause();
@@ -470,13 +463,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       }
     }
 
-    // 重注册全屏画质切换回调。
-    // PlPlayerController 是单例，新视频页面 push 时会覆盖回调为其 controller 的闭包，
-    // 返回本页后必须重新注册，否则进入全屏时会使用错误 controller 的数据。
-    if (Platform.isAndroid || Platform.isIOS) {
-      videoDetailController.setupFullScreenQualitySwitch();
-    }
-
     plPlayerController
       ?..addStatusLister(playerListener)
       ..addPositionListener(positionListener);
@@ -494,32 +480,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _overlayToolBar = null;
     if (videoDetailController.removeSafeArea) {
       padding = .zero;
     } else {
       padding = MediaQuery.viewPaddingOf(context);
     }
-
-    final size = MediaQuery.sizeOf(context);
-    maxWidth = size.width;
-    maxHeight = size.height;
-    isWindowMode = MaxScreenSize.isWindowMode(
-      width: maxWidth * videoDetailController.uiScale,
-      height: maxHeight * videoDetailController.uiScale,
-    );
-    videoDetailController.plPlayerController.screenRatio = maxHeight / maxWidth;
-
-    final shortestSide = size.shortestSide;
-    final minVideoHeight = shortestSide / Style.aspectRatio16x9;
-    final maxVideoHeight = max(size.longestSide * 0.65, shortestSide);
-    videoDetailController
-      ..isPortrait = isPortrait = maxHeight >= maxWidth
-      ..minVideoHeight = minVideoHeight
-      ..maxVideoHeight = maxVideoHeight
-      ..videoHeight = videoDetailController.isVertical.value
-          ? maxVideoHeight
-          : minVideoHeight;
 
     theme = videoDetailController.plPlayerController.darkVideoPage
         ? ThemeUtils.darkTheme
@@ -531,121 +496,123 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.removeSafeArea ||
       (isWindowMode && isFullScreen && !isPortrait);
 
-  Widget get childWhenDisabled {
-    return Obx(
-      () {
-        final isFullScreen = this.isFullScreen;
-        return SimpleScaffold(
-          appBar: removeAppBar(isFullScreen)
-              ? null
-              : SimpleAppBar(
-                  height: padding.top,
-                  brightness: colorScheme.brightness,
-                ),
-          body: ExtendedNestedScrollView(
-            onlyOneScrollInBody: true,
-            physics: platformClampingPhysics,
-            key: videoDetailController.scrollKey,
-            controller: videoDetailController.scrollCtr,
-            scrollBehavior: const NoOverscrollIndicator(),
-            pinnedHeaderSliverHeightBuilder: () {
-              double pinnedHeight = this.isFullScreen || !isPortrait
-                  ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-                  : videoDetailController.isExpanding ||
-                        videoDetailController.isCollapsing
-                  ? videoDetailController.animHeight
-                  : videoDetailController.isCollapsing ||
-                        (plPlayerController?.playerStatus.isPlaying ?? false)
-                  ? videoDetailController.minVideoHeight
-                  : kToolbarHeight;
-              if (videoDetailController.isExpanding &&
-                  videoDetailController.animationController.value == 1) {
-                videoDetailController.isExpanding = false;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  videoDetailController.scrollRatio.value = 0;
-                  videoDetailController.refreshPage();
-                });
-              } else if (videoDetailController.isCollapsing &&
-                  videoDetailController.animationController.value == 1) {
-                videoDetailController.isCollapsing = false;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  videoDetailController.refreshPage();
-                });
-              }
-              return pinnedHeight;
-            },
-            headerSliverBuilder: (context, innerBoxIsScrolled) {
-              final height = isFullScreen || !isPortrait
-                  ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-                  : videoDetailController.isExpanding ||
-                        videoDetailController.isCollapsing
-                  ? videoDetailController.animHeight
-                  : videoDetailController.videoHeight;
-              return [
-                VideoHeader(
-                  minExtent: kToolbarHeight,
-                  maxExtent: height,
-                  minVideoHeight: videoDetailController.minVideoHeight,
-                  onScrollRatioChanged: videoDetailController.scrollRatio.call,
-                  child: Stack(
-                    clipBehavior: .none,
-                    children: [
-                      SizedBox(
-                        width: maxWidth,
-                        height: height,
-                        child: videoPlayer(width: maxWidth, height: height),
-                      ),
-                      _buildHeaderOverlay(),
-                    ],
-                  ),
-                ),
-              ];
-            },
-            body: MiniScaffold(
-              key: videoDetailController.childKey,
-              body: Column(
-                children: [
-                  buildTabBar(onTap: videoDetailController.animToTop),
-                  Expanded(
-                    child: wrapTabContent(
-                      tabBarView(
-                        hitTestBehavior: .translucent,
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          videoIntro(isHorizontal: false, needCtr: false),
-                          if (videoDetailController.showReply)
-                            videoReplyPanel(isNested: true),
-                          if (_shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      // 竖屏：简介/评论滚整页，播放列表滚自身列表
-                      resolveCtr: () {
-                        final idx = videoDetailController.tabCtr.index;
-                        return _shouldShowSeasonPanel &&
-                                idx ==
-                                    (videoDetailController.showReply ? 2 : 1)
-                            ? _seasonScrollCtr()
-                            : videoDetailController.scrollCtr;
-                      },
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
+  Widget _buildAppBar() {
+    final scrollRatio = videoDetailController.scrollRatio.value;
+    final brightness = colorScheme.brightness;
+    final Brightness statusBarBrightness;
+    final Brightness statusBarIconBrightness;
+    final backgroundColor = isPortrait && scrollRatio > 0
+        ? Color.lerp(Colors.black, colorScheme.surface, scrollRatio)!
+        : Colors.black;
+    if (isPortrait && scrollRatio >= 0.5) {
+      statusBarBrightness = brightness;
+      statusBarIconBrightness = brightness.reverse;
+    } else {
+      statusBarBrightness = .dark;
+      statusBarIconBrightness = .light;
+    }
+    return SimpleAppBar(
+      height: padding.top,
+      backgroundColor: backgroundColor,
+      brightness: brightness,
+      statusBarBrightness: statusBarBrightness,
+      statusBarIconBrightness: statusBarIconBrightness,
     );
   }
 
-  Widget _buildOverlayToolBar() {
+  double _pinnedHeaderSliverHeightBuilder() {
+    if (!isShowing) return videoDetailController.lastPinnedHeight;
+    final isFullScreen = this.isFullScreen;
+    return videoDetailController.lastPinnedHeight = isFullScreen || !isPortrait
+        ? layoutHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+        : (plPlayerController?.playerStatus.isPlaying ?? false)
+        ? videoDetailController.minVideoHeight
+        : kToolbarHeight;
+  }
+
+  List<Widget> _headerSliverBuilder(bool isPipMode, bool isFullScreen) {
+    return [
+      VideoHeader(
+        padding: padding,
+        ratio: videoDetailController.ratio,
+        isVertical:
+            videoDetailController.isVertical.value ||
+            videoDetailController.verticalLayout,
+        isFullScreen: isFullScreen || !isPortrait || isPipMode,
+        callback: videoDetailController.onSetVideoConstraints,
+        controller: videoDetailController.nestedScrollController,
+        child: videoPlayer(isPipMode),
+      ),
+    ];
+  }
+
+  Widget _layoutV(bool isPipMode) {
+    final isFullScreen = this.isFullScreen;
+    final shouldShowSeasonPanel = _shouldShowSeasonPanel;
+    return VideoVLayout(
+      padding: padding,
+      isFullScreen: isFullScreen,
+      appBar: PlatformUtils.isDesktop ? null : Obx(_buildAppBar),
+      body: ExtendedNestedScrollView(
+        onlyOneScrollInBody: true,
+        physics: platformClampingPhysics,
+        key: videoDetailController.nestedKey,
+        controller: videoDetailController.nestedScrollController,
+        scrollBehavior: const NoOverscrollIndicator(),
+        pinnedHeaderSliverHeightBuilder: _pinnedHeaderSliverHeightBuilder,
+        headerSliverBuilder: (_, _) =>
+            _headerSliverBuilder(isPipMode, isFullScreen),
+        body: MiniScaffold(
+          key: videoDetailController.childKey,
+          body: Column(
+            children: [
+              buildTabBar(
+                onTap: videoDetailController.animToTop,
+                shouldShowSeasonPanel: shouldShowSeasonPanel,
+              ),
+              Expanded(
+                child: wrapTabContent(
+                  tabBarView(
+                    hitTestBehavior: .translucent,
+                    controller: videoDetailController.tabCtr,
+                    children: [
+                      videoIntro(needCtr: false, expandable: true),
+                      if (videoDetailController.showReply)
+                        videoReplyPanel(isNested: true),
+                      if (shouldShowSeasonPanel) seasonPanel,
+                    ],
+                  ),
+                  // 竖屏：简介/评论滚整页，播放列表滚自身列表
+                  resolveCtr: () {
+                    final idx = videoDetailController.tabCtr.index;
+                    return shouldShowSeasonPanel &&
+                            idx ==
+                                (videoDetailController.showReply ? 2 : 1)
+                        ? _seasonScrollCtr()
+                        : videoDetailController.nestedScrollController;
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  BuildContext? _overlayContext;
+  void _clearOverlay() {
+    _overlayContext = null;
+  }
+
+  Widget _buildOverlayToolBar(BuildContext context) {
+    _overlayContext = context;
     final IconData icon;
     final String playStat;
     if (videoDetailController.playedTime == null) {
       icon = Icons.play_arrow_rounded;
       playStat = '立即';
-    } else if (plPlayerController?.videoPlayerController != null &&
-        plPlayerController!.isCompleted) {
+    } else if (plPlayerController?.isCompleted == true) {
       icon = CustomIcons.replay_rounded;
       playStat = '重新';
     } else {
@@ -656,546 +623,95 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       spacing: 2,
       mainAxisSize: .min,
       children: [
-        Icon(icon, color: Colors.white),
+        Icon(icon, color: colorScheme.primary),
         Text(
           '$playStat播放',
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: colorScheme.primary),
         ),
       ],
     );
-    return Container(
-      color: colorScheme.primary,
-      alignment: .topCenter,
-      child: SizedBox(
-        height: kToolbarHeight,
-        child: Stack(
-          clipBehavior: .none,
-          children: [
-            Align(
-              alignment: .centerLeft,
-              child: Row(
-                mainAxisSize: .min,
-                children: [
-                  SizedBox(
-                    width: 42,
-                    height: 34,
-                    child: IconButton(
-                      tooltip: '返回',
-                      icon: const Icon(
-                        FontAwesomeIcons.arrowLeft,
-                        size: 15,
-                        color: Colors.white,
-                      ),
-                      onPressed: Get.back,
-                    ),
-                  ),
-                  SizedBox(
-                    width: 42,
-                    height: 34,
-                    child: IconButton(
-                      tooltip: '返回主页',
-                      icon: const Icon(
-                        FontAwesomeIcons.house,
-                        size: 15,
-                        color: Colors.white,
-                      ),
-                      onPressed:
-                          videoDetailController.plPlayerController.onCloseAll,
-                    ),
-                  ),
-                ],
+    return PlayerOverlayLayout(
+      onPlay: _overlayPlay,
+      color: colorScheme.surface,
+      onScrollRatioChanged: videoDetailController.scrollRatio.call,
+      leading: Row(
+        mainAxisSize: .min,
+        children: [
+          SizedBox(
+            width: 42,
+            height: 34,
+            child: IconButton(
+              tooltip: '返回',
+              icon: Icon(
+                FontAwesomeIcons.arrowLeft,
+                size: 15,
+                color: colorScheme.onSurface,
+              ),
+              onPressed: Get.back,
+            ),
+          ),
+          SizedBox(
+            width: 42,
+            height: 34,
+            child: IconButton(
+              tooltip: '返回主页',
+              icon: Icon(
+                FontAwesomeIcons.house,
+                size: 15,
+                color: colorScheme.onSurface,
+              ),
+              onPressed: videoDetailController.plPlayerController.onCloseAll,
+            ),
+          ),
+        ],
+      ),
+      content: playBtn,
+      action: videoDetailController.playedTime == null
+          ? _moreBtn(colorScheme.onSurface)
+          : SizedBox(
+              width: 42,
+              height: 34,
+              child: IconButton(
+                tooltip: "更多设置",
+                style: const ButtonStyle(
+                  padding: WidgetStatePropertyAll(.zero),
+                ),
+                onPressed: () =>
+                    videoDetailController.onShowSettingSheet?.call(),
+                icon: Icon(
+                  Icons.more_vert_outlined,
+                  size: 19,
+                  color: colorScheme.onSurface,
+                ),
               ),
             ),
-            Center(child: playBtn),
-            Align(
-              alignment: .centerRight,
-              child: videoDetailController.playedTime == null
-                  ? _moreBtn(Colors.white)
-                  : SizedBox(
-                      width: 42,
-                      height: 34,
-                      child: IconButton(
-                        tooltip: "更多设置",
-                        style: const ButtonStyle(
-                          padding: WidgetStatePropertyAll(EdgeInsets.zero),
-                        ),
-                        onPressed: () =>
-                            (videoDetailController.headerCtrKey.currentState
-                                    as HeaderControlState?)
-                                ?.showSettingSheet(),
-                        icon: const Icon(
-                          Icons.more_vert_outlined,
-                          size: 19,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
-  Widget _buildHeaderOverlay() {
-    return Obx(
-      () {
-        final scrollRatio = videoDetailController.scrollRatio.value;
-        if (scrollRatio == 0) {
-          return const SizedBox.shrink();
+  void _overlayPlay() {
+    if (!videoDetailController.isFileSource) {
+      if (videoDetailController.isQuerying) {
+        if (kDebugMode) {
+          debugPrint('handlePlay: querying');
         }
-        final hasPlayed = videoDetailController.playedTime != null;
-        final completed =
-            hasPlayed &&
-            plPlayerController?.videoPlayerController != null &&
-            plPlayerController!.isCompleted;
-        if (_overlayToolBar == null ||
-            _overlayHasPlayed != hasPlayed ||
-            _overlayCompleted != completed) {
-          _overlayHasPlayed = hasPlayed;
-          _overlayCompleted = completed;
-          _overlayToolBar = _buildOverlayToolBar();
+        return;
+      }
+      if (videoDetailController.videoUrl == null ||
+          videoDetailController.audioUrl == null) {
+        if (kDebugMode) {
+          debugPrint('handlePlay: videoUrl/audioUrl not initialized');
         }
-        return Positioned.fill(
-          bottom: -1,
-          child: GestureDetector(
-            onTap: () {
-              if (!videoDetailController.isFileSource) {
-                if (videoDetailController.isQuerying) {
-                  if (kDebugMode) {
-                    debugPrint('handlePlay: querying');
-                  }
-                  return;
-                }
-                if (videoDetailController.videoUrl == null ||
-                    videoDetailController.audioUrl == null) {
-                  if (kDebugMode) {
-                    debugPrint('handlePlay: videoUrl/audioUrl not initialized');
-                  }
-                  videoDetailController.queryVideoUrl();
-                  return;
-                }
-              }
-              if (plPlayerController?.processing == true) return;
-              if (plPlayerController?.videoPlayerController == null ||
-                  videoDetailController.playedTime == null) {
-                handlePlay();
-              } else {
-                plPlayerController!.onDoubleTapCenter();
-              }
-            },
-            behavior: .opaque,
-            child: Opacity(
-              opacity: scrollRatio,
-              child: _overlayToolBar,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _landscapeScaffold(
-    Widget Function(bool isFullScreen) builder,
-  ) => Obx(
-    () {
-      final isFullScreen = this.isFullScreen;
-      return SimpleScaffold(
-        appBar: removeAppBar(isFullScreen)
-            ? null
-            : SimpleAppBar(
-                height: padding.top,
-                brightness: colorScheme.brightness,
-              ),
-        body: Padding(
-          padding: isFullScreen
-              ? EdgeInsets.zero
-              : padding.copyWith(top: 0, bottom: 0),
-          child: builder(isFullScreen),
-        ),
-      );
-    },
-  );
-
-  Widget get childWhenDisabledLandscape =>
-      _landscapeScaffold(childWhenDisabledLandscapeInner);
-
-  /// 平板播放器沉浸：左侧整列为播放器，右侧为简介/评论/播放列表
-  Widget get childWhenDisabledLandscapeImmersion =>
-      _landscapeScaffold(_childWhenDisabledLandscapeImmersionInner);
-
-  Widget _landscapeSplitPanel({
-    required bool isFullScreen,
-    required double videoWidth,
-    required double videoHeight,
-    required double introWidth,
-    required double introHeight,
-    required Widget intro,
-  }) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: videoWidth,
-          height: videoHeight,
-          child: videoPlayer(
-            width: videoWidth,
-            height: videoHeight,
-          ),
-        ),
-        Offstage(
-          offstage: isFullScreen,
-          child: SizedBox(
-            width: introWidth,
-            height: introHeight,
-            child: MiniScaffold(
-              key: videoDetailController.childKey,
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  buildTabBar(),
-                  Expanded(
-                    child: wrapTabContent(
-                      tabBarView(
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          intro,
-                          if (videoDetailController.showReply)
-                            videoReplyPanel(),
-                          if (_shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      resolveCtr: _landscapeTabScrollCtr,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _childWhenDisabledLandscapeImmersionInner(bool isFullScreen) {
-    double width =
-        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-    if (maxWidth >= 560) {
-      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
+        videoDetailController.queryVideoUrl();
+        return;
+      }
     }
-    final videoWidth = isFullScreen ? maxWidth : width;
-    final double videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-        : maxHeight - padding.top;
-    final double introWidth = maxWidth - width - padding.horizontal;
-    final double introHeight = maxHeight - padding.top;
-    return _landscapeSplitPanel(
-      isFullScreen: isFullScreen,
-      videoWidth: videoWidth,
-      videoHeight: videoHeight,
-      introWidth: introWidth,
-      introHeight: introHeight,
-      // 复用手机播放页的简介页样式
-      intro: videoIntro(
-        width: introWidth,
-        height: introHeight,
-        isHorizontal: false,
-        compact: true,
-      ),
-    );
-  }
-
-  Widget childSplit(double ratio) {
-    final double videoHeight = maxHeight - padding.vertical;
-    final double width = videoHeight * ratio;
-    final double introWidth = maxWidth - width - padding.horizontal;
-    final double introHeight = maxHeight - padding.top;
-    return _landscapeSplitPanel(
-      isFullScreen: isFullScreen,
-      videoWidth: isFullScreen ? maxWidth : width,
-      videoHeight: videoHeight,
-      introWidth: introWidth,
-      introHeight: introHeight,
-      intro: videoIntro(
-        width: introWidth,
-        height: introHeight,
-      ),
-    );
-  }
-
-  Widget childWhenDisabledLandscapeInner(bool isFullScreen) {
-    if (enableVerticalExpand) {
-      return Obx(() {
-        if (videoDetailController.isVertical.value && !isPortrait) {
-          final double videoHeight = maxHeight - padding.vertical;
-          final double width = videoHeight / Style.aspectRatio16x9;
-          final videoWidth = isFullScreen ? maxWidth : width;
-          final introWidth = (maxWidth - padding.horizontal - width) / 2;
-          final introHeight = maxHeight - padding.top;
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Offstage(
-                offstage: isFullScreen,
-                child: SizedBox(
-                  width: introWidth,
-                  height: introHeight,
-                  child: videoIntro(
-                    width: introWidth,
-                    height: introHeight,
-                  ),
-                ),
-              ),
-              SizedBox(
-                width: videoWidth,
-                height: videoHeight,
-                child: videoPlayer(
-                  width: videoWidth,
-                  height: videoHeight,
-                ),
-              ),
-              Offstage(
-                offstage: isFullScreen,
-                child: SizedBox(
-                  width: introWidth,
-                  height: introHeight,
-                  child: MiniScaffold(
-                    key: videoDetailController.childKey,
-                    body: Column(
-                      children: [
-                        buildTabBar(showIntro: false),
-                        Expanded(
-                          child: wrapTabContent(
-                            tabBarView(
-                              controller: videoDetailController.tabCtr,
-                              children: [
-                                if (videoDetailController.showReply)
-                                  videoReplyPanel(),
-                                if (_shouldShowSeasonPanel) seasonPanel,
-                              ],
-                            ),
-                            resolveCtr: () {
-                              final idx = videoDetailController.tabCtr.index;
-                              if (videoDetailController.showReply && idx == 0) {
-                                return _videoReplyController.scrollController;
-                              }
-                              return _shouldShowSeasonPanel &&
-                                      idx ==
-                                          (videoDetailController.showReply
-                                              ? 1
-                                              : 0)
-                                  ? _seasonScrollCtr()
-                                  : null;
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          );
-        }
-
-        return _childWhenDisabledLandscapeInner(isFullScreen);
-      });
+    if (plPlayerController?.processing == true) return;
+    if (plPlayerController?.videoPlayerController == null ||
+        videoDetailController.playedTime == null) {
+      handlePlay();
+    } else {
+      plPlayerController!.onDoubleTapCenter();
     }
-    return _childWhenDisabledLandscapeInner(isFullScreen);
-  }
-
-  Widget _childWhenDisabledLandscapeInner(bool isFullScreen) {
-    double width =
-        clampDouble(maxHeight / maxWidth * 1.08, 0.5, 0.7) * maxWidth;
-    if (maxWidth >= 560) {
-      width = maxWidth - clampDouble(maxWidth - width, 280, 425);
-    }
-    final videoWidth = isFullScreen ? maxWidth : width;
-    final double height = width / Style.aspectRatio16x9;
-    final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-        : height;
-    if (height > maxHeight) {
-      return childSplit(Style.aspectRatio16x9);
-    }
-    // 极宽屏下播放器高度可能吃掉整屏，简介高度至少为 0，避免负高度断言
-    final introHeight = max(0.0, maxHeight - height - padding.top);
-    final showIntro =
-        videoDetailController.isUgc && videoDetailController.showRelatedVideo;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: videoWidth,
-              height: videoHeight,
-              child: videoPlayer(
-                width: videoWidth,
-                height: videoHeight,
-              ),
-            ),
-            if (!videoDetailController.isFileSource)
-              Offstage(
-                offstage: isFullScreen,
-                child: SizedBox(
-                  width: width,
-                  height: introHeight,
-                  child: videoIntro(
-                    width: width,
-                    height: introHeight,
-                    needRelated: false,
-                    needCtr: false,
-                  ),
-                ),
-              ),
-          ],
-        ),
-        Offstage(
-          offstage: isFullScreen,
-          child: SizedBox(
-            width: maxWidth - width - padding.horizontal,
-            height: maxHeight - padding.top,
-            child: MiniScaffold(
-              key: videoDetailController.childKey,
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  buildTabBar(
-                    introText: '相关视频',
-                    showIntro: videoDetailController.isFileSource
-                        ? true
-                        : showIntro,
-                  ),
-                  Expanded(
-                    child: wrapTabContent(
-                      tabBarView(
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          if (videoDetailController.isFileSource)
-                            localIntroPanel()
-                          else if (showIntro)
-                            KeepAliveWrapper(
-                              child: CustomScrollView(
-                                key: const PageStorageKey(CommonIntroController),
-                                controller:
-                                    videoDetailController.effectiveIntroScrollCtr,
-                                slivers: [
-                                  RelatedVideoPanel(
-                                    key: videoRelatedKey,
-                                    heroTag: heroTag,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          if (videoDetailController.showReply) videoReplyPanel(),
-                          if (_shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      resolveCtr: _landscapeTabScrollCtr,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget get childWhenDisabledAlmostSquare => Obx(() {
-    final isFullScreen = this.isFullScreen;
-    return SimpleScaffold(
-      appBar: removeAppBar(isFullScreen)
-          ? null
-          : SimpleAppBar(
-              height: padding.top,
-              brightness: colorScheme.brightness,
-            ),
-      body: Padding(
-        padding: isFullScreen
-            ? EdgeInsets.zero
-            : padding.copyWith(top: 0, bottom: 0),
-        child: childWhenDisabledAlmostSquareInner(isFullScreen),
-      ),
-    );
-  });
-
-  Widget childWhenDisabledAlmostSquareInner(bool isFullScreen) {
-    if (enableVerticalExpand) {
-      return Obx(
-        () {
-          if (videoDetailController.isVertical.value && !isPortrait) {
-            return childSplit(9 / 16);
-          }
-
-          return _childWhenDisabledAlmostSquareInner(isFullScreen);
-        },
-      );
-    }
-
-    return _childWhenDisabledAlmostSquareInner(isFullScreen);
-  }
-
-  Widget _childWhenDisabledAlmostSquareInner(bool isFullScreen) {
-    final shouldShowSeasonPanel = _shouldShowSeasonPanel;
-    final double height = maxHeight / 2.5;
-    final videoHeight = isFullScreen
-        ? maxHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
-        : height;
-    final bottomHeight = maxHeight - height - padding.top;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(
-          width: maxWidth,
-          height: videoHeight,
-          child: videoPlayer(
-            width: maxWidth,
-            height: videoHeight,
-          ),
-        ),
-        Offstage(
-          offstage: isFullScreen,
-          child: SizedBox(
-            width: maxWidth - padding.horizontal,
-            height: bottomHeight,
-            child: MiniScaffold(
-              key: videoDetailController.childKey,
-              body: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  buildTabBar(needIndicator: false),
-                  Expanded(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: videoIntro(
-                            width: () {
-                              double flex = 1;
-                              if (videoDetailController.showReply) flex++;
-                              if (shouldShowSeasonPanel) flex++;
-                              return maxWidth / flex;
-                            }(),
-                            height: bottomHeight,
-                          ),
-                        ),
-                        if (videoDetailController.showReply)
-                          Expanded(child: videoReplyPanel()),
-                        if (shouldShowSeasonPanel) Expanded(child: seasonPanel),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
   }
 
   Widget manualPlayerWidget(double height) => Obx(() {
@@ -1272,56 +788,59 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return const SizedBox.shrink();
   });
 
-  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => PopupMenuButton(
-    icon: Icon(
-      size: 22,
-      Icons.more_vert,
-      color: color,
-      shadows: shadows,
+  Widget _moreBtn(Color color, {List<Shadow>? shadows}) => SizedBox(
+    width: 42,
+    height: 34,
+    child: PopupMenuButton(
+      padding: .zero,
+      icon: Icon(
+        size: 22,
+        Icons.more_vert,
+        color: color,
+        shadows: shadows,
+      ),
+      itemBuilder: (BuildContext context) => <PopupMenuEntry>[
+        PopupMenuItem(
+          onTap: introController.viewLater,
+          child: const Text('稍后再看'),
+        ),
+        if (videoDetailController.epId == null)
+          PopupMenuItem(
+            onTap: () => videoDetailController.showNoteList(context),
+            child: const Text('查看笔记'),
+          ),
+        if (!videoDetailController.isFileSource)
+          PopupMenuItem(
+            onTap: () => videoDetailController.onDownload(this.context),
+            child: const Text('缓存视频'),
+          ),
+        if (videoDetailController.cover.value.isNotEmpty)
+          PopupMenuItem(
+            onTap: () =>
+                ImageUtils.downloadImg([videoDetailController.cover.value]),
+            child: const Text('保存封面'),
+          ),
+        if (!videoDetailController.isFileSource && videoDetailController.isUgc)
+          PopupMenuItem(
+            onTap: videoDetailController.toAudioPage,
+            child: const Text('听音频'),
+          ),
+        PopupMenuItem(
+          onTap: () {
+            if (!Accounts.main.isLogin) {
+              SmartDialog.showToast('账号未登录');
+            } else {
+              PageUtils.reportVideo(videoDetailController.aid);
+            }
+          },
+          child: const Text('举报'),
+        ),
+      ],
     ),
-    itemBuilder: (BuildContext context) => <PopupMenuEntry>[
-      PopupMenuItem(
-        onTap: introController.viewLater,
-        child: const Text('稍后再看'),
-      ),
-      if (videoDetailController.epId == null)
-        PopupMenuItem(
-          onTap: () => videoDetailController.showNoteList(context),
-          child: const Text('查看笔记'),
-        ),
-      if (!videoDetailController.isFileSource)
-        PopupMenuItem(
-          onTap: () => videoDetailController.onDownload(this.context),
-          child: const Text('缓存视频'),
-        ),
-      if (videoDetailController.cover.value.isNotEmpty)
-        PopupMenuItem(
-          onTap: () =>
-              ImageUtils.downloadImg([videoDetailController.cover.value]),
-          child: const Text('保存封面'),
-        ),
-      if (!videoDetailController.isFileSource && videoDetailController.isUgc)
-        PopupMenuItem(
-          onTap: videoDetailController.toAudioPage,
-          child: const Text('听音频'),
-        ),
-      PopupMenuItem(
-        onTap: () {
-          if (!Accounts.main.isLogin) {
-            SmartDialog.showToast('账号未登录');
-          } else {
-            PageUtils.reportVideo(videoDetailController.aid);
-          }
-        },
-        child: const Text('举报'),
-      ),
-    ],
   );
 
   Widget plPlayer({
-    required double width,
-    required double height,
-    bool isPipMode = false,
+    required bool isPipMode,
   }) => popScope(
     key: videoDetailController.videoPlayerKey,
     canPop:
@@ -1337,14 +856,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               plPlayerController?.videoController == null
           ? const SizedBox.shrink()
           : PLVideoPlayer(
-              maxWidth: width,
-              maxHeight: height,
               plPlayerController: plPlayerController!,
               videoDetailController: videoDetailController,
               introController: introController,
+              toolbarAnimCtr: videoDetailController.toolbarAnimCtr,
               headerControl: HeaderControl(
-                key: videoDetailController.headerCtrKey,
-                isPortrait: isPortrait,
                 controller: videoDetailController.plPlayerController,
                 videoDetailCtr: videoDetailController,
                 heroTag: heroTag,
@@ -1352,14 +868,19 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               danmuWidget: isPipMode && pipNoDanmaku
                   ? null
                   : Obx(
-                      () => PlDanmaku(
-                        key: ValueKey(videoDetailController.cid.value),
-                        isPipMode: isPipMode,
-                        cid: videoDetailController.cid.value,
-                        playerController: plPlayerController!,
-                        isFullScreen: plPlayerController!.isFullScreen.value,
-                        isFileSource: videoDetailController.isFileSource,
-                        size: Size(width, height),
+                      () => AnimatedOpacity(
+                        opacity: plPlayerController!.enableShowDanmaku.value
+                            ? plPlayerController!.danmakuOpacity.value
+                            : 0,
+                        duration: const Duration(milliseconds: 100),
+                        child: PlDanmaku(
+                          key: ValueKey(videoDetailController.cid.value),
+                          isPipMode: isPipMode,
+                          cid: videoDetailController.cid.value,
+                          playerController: plPlayerController!,
+                          isFullScreen: plPlayerController!.isFullScreen.value,
+                          isFileSource: videoDetailController.isFileSource,
+                        ),
                       ),
                     ),
               showEpisodes: showEpisodes,
@@ -1371,47 +892,166 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   late ThemeData theme;
   ColorScheme get colorScheme => theme.colorScheme;
   late bool isPortrait;
-  late double maxWidth;
-  late double maxHeight;
   bool isWindowMode = false;
   late EdgeInsets padding;
+  double layoutWidth = 0;
+  double layoutHeight = 0;
+
+  Widget _layoutBuilder(
+    BuildContext context,
+    VideoLayoutConstraints layoutInfo,
+  ) {
+    final maxWidth = layoutInfo.maxWidth;
+    final maxHeight = layoutInfo.maxHeight;
+    layoutWidth = maxWidth;
+    layoutHeight = maxHeight;
+    final layoutType = layoutInfo.layoutType;
+
+    isPortrait = layoutType == .V;
+    isWindowMode = MaxScreenSize.isWindowMode(
+      width: maxWidth * videoDetailController.uiScale,
+      height: maxHeight * videoDetailController.uiScale,
+    );
+    videoDetailController.plPlayerController.screenRatio = maxHeight / maxWidth;
+
+    final isPipMode = Platform.isAndroid && AndroidHelper.isPipMode;
+
+    if (isPortrait) {
+      return Obx(() => _layoutV(isPipMode));
+    }
+
+    final appBar = PlatformUtils.isDesktop
+        ? null
+        : SimpleAppBar(height: padding.top, brightness: colorScheme.brightness);
+
+    final showIntro =
+        videoDetailController.isUgc && videoDetailController.showRelatedVideo;
+
+    return Obx(
+      () {
+        final shouldShowSeasonPanel = _shouldShowSeasonPanel;
+        return VideoLayout(
+          layoutType: layoutType,
+          appBar: removeAppBar(isFullScreen) ? null : appBar,
+          player: videoPlayer(isPipMode),
+          body: MiniScaffold(
+            key: videoDetailController.childKey,
+            body: ScaffoldLayout(
+              appBar: buildTabBar(
+                introText: switch (layoutType) {
+                  .HLH => '相关视频',
+                  _ => null,
+                },
+                showIntro: switch (layoutType) {
+                  .HLV => false,
+                  .HLH => videoDetailController.isFileSource ? true : showIntro,
+                  _ => true,
+                },
+                needIndicator: switch (layoutType) {
+                  .HS => false,
+                  _ => true,
+                },
+                shouldShowSeasonPanel: shouldShowSeasonPanel,
+              ),
+              body: layoutType == .HS
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: videoIntro(expandable: true)),
+                        if (videoDetailController.showReply)
+                          Expanded(child: videoReplyPanel()),
+                        if (shouldShowSeasonPanel) Expanded(child: seasonPanel),
+                      ],
+                    )
+                  : wrapTabContent(
+                      tabBarView(
+                        controller: videoDetailController.tabCtr,
+                        children: [
+                          ?switch (layoutType) {
+                            .HLH =>
+                              videoDetailController.isFileSource
+                                  ? localIntroPanel()
+                                  : showIntro
+                                  ? KeepAliveWrapper(
+                                      child: CustomScrollView(
+                                        key: const PageStorageKey(
+                                          CommonIntroController,
+                                        ),
+                                        controller: videoDetailController
+                                            .effectiveIntroScrollCtr,
+                                        slivers: [
+                                          RelatedVideoPanel(
+                                            key: videoRelatedKey,
+                                            heroTag: heroTag,
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : null,
+                            .SH || .SV => videoIntro(expandable: true),
+                            .HS || .HLV || .V => null,
+                          },
+                          if (videoDetailController.showReply)
+                            videoReplyPanel(),
+                          if (shouldShowSeasonPanel) seasonPanel,
+                        ],
+                      ),
+                      resolveCtr: _landscapeTabScrollCtr,
+                    ),
+            ),
+          ),
+          padding: padding,
+          isPortrait: isPortrait,
+          isFullScreen: isFullScreen || isPipMode,
+          intro: switch (layoutType) {
+            .HLH when !videoDetailController.isFileSource => videoIntro(
+              needRelated: false,
+              needCtr: false,
+              expandable: false,
+            ),
+            .HLV => videoIntro(expandable: true),
+            _ => null,
+          },
+        );
+      },
+    );
+  }
+
+  Widget _builder() {
+    return VideoLayoutBuilder(
+      padding: padding,
+      theme: theme.hashCode,
+      isVertical:
+          enableVerticalExpand && videoDetailController.isVertical.value,
+      horizontalScreen: videoDetailController.horizontalScreen,
+      builder: _layoutBuilder,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    Widget child;
-    if (videoDetailController.plPlayerController.isPipMode) {
-      child = plPlayer(width: maxWidth, height: maxHeight, isPipMode: true);
-    } else if (!videoDetailController.horizontalScreen) {
-      child = childWhenDisabled;
-    } else if (maxWidth / maxHeight >= kScreenRatio) {
-      child = enableTabletPlayerImmersion
-          ? childWhenDisabledLandscapeImmersion
-          : childWhenDisabledLandscape;
-    } else if (maxWidth / Style.aspectRatio16x9 < 0.4 * maxHeight) {
-      child = childWhenDisabled;
-    } else {
-      child = childWhenDisabledAlmostSquare;
-    }
+    Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
       child = PlayerFocus(
         plPlayerController: videoDetailController.plPlayerController,
         introController: introController,
         onSendDanmaku: videoDetailController.showShootDanmakuSheet,
         focusNode: playerFocusNode,
-        canPlay: () {
-          if (videoDetailController.autoPlay) {
-            return true;
-          }
-          handlePlay();
-          return false;
-        },
+        canPlay: _canPlay,
         onSkipSegment: videoDetailController.onSkipSegment,
         child: child,
       );
     }
+    child = Material(child: child);
     return videoDetailController.plPlayerController.darkVideoPage
         ? Theme(data: theme, child: child)
         : child;
+  }
+
+  bool _canPlay() {
+    if (videoDetailController.autoPlay) return true;
+    handlePlay();
+    return false;
   }
 
   /// 包住 tab 内容区：方向键滚动当前激活 tab 的内容。
@@ -1427,22 +1067,26 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  /// 横屏 tab 滚动目标：简介/相关视频 → 简介滚动，评论 → 评论滚动
   ScrollController? _landscapeTabScrollCtr() {
     final idx = videoDetailController.tabCtr.index;
-    if (idx == 0) {
-      return videoDetailController.effectiveIntroScrollCtr;
+    final noIntroCount =
+        (videoDetailController.showReply ? 1 : 0) +
+        (_shouldShowSeasonPanel ? 1 : 0);
+    final hasIntro = videoDetailController.tabCtr.length > noIntroCount;
+    var i = idx;
+    if (hasIntro) {
+      if (i == 0) {
+        return videoDetailController.effectiveIntroScrollCtr;
+      }
+      i--;
     }
-    if (videoDetailController.showReply && idx == 1) {
+    if (videoDetailController.showReply && i == 0) {
       return _videoReplyController.scrollController;
     }
-    return _shouldShowSeasonPanel &&
-            idx == (videoDetailController.showReply ? 2 : 1)
-        ? _seasonScrollCtr()
-        : null;
+    if (videoDetailController.showReply) i--;
+    return _shouldShowSeasonPanel && i == 0 ? _seasonScrollCtr() : null;
   }
 
-  /// 播放列表 tab 的滚动目标：EpisodePanel 当前子列表
   ScrollController? _seasonScrollCtr() =>
       seasonEpisodeKey.currentState?.activeScrollController;
 
@@ -1451,12 +1095,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     String? introText,
     bool showIntro = true,
     VoidCallback? onTap,
+    required bool shouldShowSeasonPanel,
   }) {
     final tabs = [
       if (showIntro)
         videoDetailController.isFileSource ? '离线视频' : introText ?? '简介',
       if (videoDetailController.showReply) '评论',
-      if (_shouldShowSeasonPanel) '播放列表',
+      if (shouldShowSeasonPanel) '播放列表',
     ];
     if (videoDetailController.tabCtr.length != tabs.length) {
       videoDetailController.tabCtr.dispose();
@@ -1478,7 +1123,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         dividerColor: Colors.transparent,
         controller: videoDetailController.tabCtr,
         indicator: flag ? const BoxDecoration() : null,
-        labelColor: flag ? colorScheme.primary : null,
+        labelColor: flag ? colorScheme.onSurface : null,
         labelStyle:
             TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
             const TextStyle(fontSize: 13),
@@ -1529,150 +1174,144 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       );
     }
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: theme.dividerColor.withValues(alpha: 0.1),
-          ),
+    return PlayerTabBarLayout(
+      tabsLength: tabs.length,
+      dividerColor: theme.dividerColor.withValues(alpha: 0.1),
+      tabbar: tabs.isNotEmpty ? tabBar() : null,
+      sendBtn: TextButton(
+        style: const ButtonStyle(padding: WidgetStatePropertyAll(.zero)),
+        onPressed: videoDetailController.showShootDanmakuSheet,
+        child: Text(
+          '发弹幕',
+          softWrap: false,
+          overflow: .visible,
+          style: TextStyle(fontSize: 12, color: colorScheme.onSurfaceVariant),
         ),
       ),
-      child: SizedBox(
-        height: 41,
-        child: Row(
-          children: [
-            if (tabs.isEmpty)
-              const Spacer()
-            else
-              Expanded(
-                child: Align(
-                  alignment: .centerLeft,
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 96.0 * tabs.length),
-                    child: tabBar(),
-                  ),
-                ),
-              ),
-            SizedBox(
-              height: 31,
-              child: TextButton(
-                style: const ButtonStyle(
-                  padding: WidgetStatePropertyAll(.zero),
-                ),
-                onPressed: videoDetailController.showShootDanmakuSheet,
-                child: Text(
-                  '发弹幕',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
+      dmBtn: Obx(
+        () {
+          final ctr = videoDetailController.plPlayerController;
+          final enableShowDanmaku = ctr.enableShowDanmaku.value;
+          return IconButton(
+            onPressed: () {
+              final newVal = !enableShowDanmaku;
+              ctr.enableShowDanmaku.value = newVal;
+              if (!ctr.tempPlayerConf) {
+                GStorage.setting.put(SettingBoxKey.enableShowDanmaku, newVal);
+              }
+            },
+            icon: Icon(
+              size: 22,
+              enableShowDanmaku ? CustomIcons.dm_on : CustomIcons.dm_off,
+              color: enableShowDanmaku
+                  ? colorScheme.secondary
+                  : colorScheme.outline,
             ),
-            SizedBox.square(
-              dimension: 36,
-              child: Obx(
-                () {
-                  final ctr = videoDetailController.plPlayerController;
-                  final enableShowDanmaku = ctr.enableShowDanmaku.value;
-                  return IconButton(
-                    onPressed: () {
-                      final newVal = !enableShowDanmaku;
-                      ctr.enableShowDanmaku.value = newVal;
-                      if (!ctr.tempPlayerConf) {
-                        GStorage.setting.put(
-                          SettingBoxKey.enableShowDanmaku,
-                          newVal,
-                        );
-                      }
-                    },
-                    icon: Icon(
-                      size: 21,
-                      enableShowDanmaku
-                          ? CustomIcons.dm_on
-                          : CustomIcons.dm_off,
-                      color: enableShowDanmaku
-                          ? colorScheme.secondary
-                          : colorScheme.outline,
-                    ),
-                  );
-                },
-              ),
-            ),
-            const SizedBox(width: 14),
-          ],
-        ),
+          );
+        },
       ),
     );
   }
 
-  Widget videoPlayer({required double width, required double height}) {
-    final isFullScreen = this.isFullScreen;
-    // 点/悬停视频区 → 归还键盘焦点给播放器（方向键恢复音量控制）
-    return MouseRegion(
-      onEnter: (_) => playerFocusNode.requestFocus(),
-      child: Listener(
-        onPointerDown: (_) => playerFocusNode.requestFocus(),
-        child: Stack(
-      clipBehavior: Clip.none,
-      children: [
-        const Positioned.fill(
-          child: ColoredBox(
-            color: Colors.black,
-            isAntiAlias: false,
+  Widget _buildManualPlay() {
+    if (!videoDetailController.autoPlay) {
+      return VideoCoverLayout(
+        cover: Obx(
+          () => NetworkImgLayer(
+            quality: 60,
+            type: .emote,
+            width: double.infinity,
+            height: double.infinity,
+            src: videoDetailController.cover.value,
+            getPlaceHolder: () => Image.asset(Assets.loading),
           ),
         ),
-
-        plPlayer(width: width, height: height),
-
-        Obx(() {
-          if (!videoDetailController.autoPlay) {
-            return Positioned.fill(
-              child: GestureDetector(
-                onTap: handlePlay,
-                behavior: .opaque,
-                child: Obx(
-                  () => NetworkImgLayer(
-                    type: .emote,
-                    quality: 60,
-                    src: videoDetailController.cover.value,
-                    width: width,
-                    height: height,
-                    cacheWidth: true,
-                    getPlaceHolder: () => Center(
-                      child: Image.asset(Assets.loading),
-                    ),
-                  ),
+        playIcon: const PlayIcon(),
+        toolbar: Row(
+          children: [
+            SizedBox(
+              width: 42,
+              height: 34,
+              child: IconButton(
+                tooltip: '返回',
+                icon: const Icon(
+                  FontAwesomeIcons.arrowLeft,
+                  size: 15,
+                  color: Colors.white,
+                  shadows: _kIconShaows,
                 ),
+                onPressed: Get.back,
               ),
-            );
-          }
-          return const SizedBox.shrink();
-        }),
-        manualPlayerWidget(height),
+            ),
+            SizedBox(
+              width: 42,
+              height: 34,
+              child: IconButton(
+                tooltip: '返回主页',
+                icon: const Icon(
+                  FontAwesomeIcons.house,
+                  size: 15,
+                  color: Colors.white,
+                  shadows: _kIconShaows,
+                ),
+                onPressed: videoDetailController.plPlayerController.onCloseAll,
+              ),
+            ),
+            const Spacer(),
+            _moreBtn(Colors.white, shadows: _kIconShaows),
+          ],
+        ),
+        onPlay: handlePlay,
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget videoPlayer(bool isPipMode) {
+    final isFullScreen = this.isFullScreen;
+
+    Widget? overlay;
+    if (isPortrait) {
+      overlay = Builder(builder: _buildOverlayToolBar);
+    } else {
+      _clearOverlay();
+    }
+
+    final content = Stack(
+      fit: .passthrough,
+      clipBehavior: .none,
+      children: [
+        const Positioned.fill(
+          child: ColoredBox(color: Colors.black, isAntiAlias: false),
+        ),
+
+        plPlayer(isPipMode: isPipMode),
+
+        Obx(_buildManualPlay),
 
         if (videoDetailController.plPlayerController.enableBlock ||
             videoDetailController.continuePlayingPart)
           Positioned(
             left: 16,
-            bottom: isFullScreen ? max(75, maxHeight * 0.25) : 75,
+            top: 0,
+            bottom: 0,
             width: MediaQuery.textScalerOf(context).scale(120),
-            child: AnimatedList(
-              padding: EdgeInsets.zero,
-              key: videoDetailController.listKey,
-              reverse: true,
-              shrinkWrap: true,
-              initialItemCount: videoDetailController.listData.length,
-              itemBuilder: (context, index, animation) {
-                return videoDetailController.buildItem(
-                  videoDetailController.listData[index],
-                  animation,
-                );
-              },
+            child: PlayerMenuLayout(
+              isFullScreen: isFullScreen,
+              child: AnimatedList(
+                padding: EdgeInsets.zero,
+                key: videoDetailController.listKey,
+                reverse: true,
+                shrinkWrap: true,
+                initialItemCount: videoDetailController.listData.length,
+                itemBuilder: (context, index, animation) =>
+                    videoDetailController.buildItem(
+                      videoDetailController.listData[index],
+                      animation,
+                    ),
+              ),
             ),
           ),
-
-        // for debug
         // Positioned(
         //   right: 16,
         //   bottom: 75,
@@ -1680,13 +1319,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         //     onPressed: () {
         //       videoDetailController.onAddItem(
         //         SegmentModel(
-        //           UUID: '',
+        //           uuid: '',
         //           segmentType:
-        //               SegmentType.values[Utils.random.nextInt(
-        //                 SegmentType.values.length,
-        //               )],
-        //           segment: Pair(first: 0, second: 0),
-        //           skipType: SkipType.alwaysSkip,
+        //               .values[Utils.random.nextInt(SegmentType.values.length)],
+        //           segment: const (0, 0),
+        //           skipType: .alwaysSkip,
         //         ),
         //       );
         //     },
@@ -1703,102 +1340,111 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         //     child: const Text('index'),
         //   ),
         // ),
-        Obx(
-          () {
-            if (videoDetailController.showSteinEdgeInfo.value) {
-              try {
-                return Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Padding(
-                    padding: EdgeInsets.only(
-                      left: 16,
-                      right: 16,
-                      bottom: plPlayerController?.showControls.value == true
-                          ? 75
-                          : 16,
-                    ),
-                    child: Wrap(
-                      spacing: 25,
-                      runSpacing: 10,
-                      children: videoDetailController
-                          .steinEdgeInfo!
-                          .edges!
-                          .questions!
-                          .first
-                          .choices!
-                          .map((item) {
-                            return FilledButton.tonal(
-                              style: FilledButton.styleFrom(
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius: .all(.circular(6)),
-                                ),
-                                backgroundColor: theme
-                                    .colorScheme
-                                    .secondaryContainer
-                                    .withValues(alpha: 0.8),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 15,
-                                  vertical: 10,
-                                ),
-                                visualDensity: VisualDensity.compact,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              onPressed: () {
-                                ugcIntroController.onChangeEpisode(
-                                  item,
-                                  isStein: true,
-                                );
-                                videoDetailController.getSteinEdgeInfo(item.id);
-                              },
-                              child: Text(item.option!),
-                            );
-                          })
-                          .toList(),
-                    ),
-                  ),
-                );
-              } catch (e) {
-                if (kDebugMode) debugPrint('build stein edges: $e');
-                return const SizedBox.shrink();
-              }
-            }
-            return const SizedBox.shrink();
-          },
-        ),
+
+        Obx(_buildSteinEdge),
+
+        ?overlay,
       ],
+    );
+    // 点/悬停视频区 → 归还键盘焦点给播放器（方向键恢复音量控制）
+    return MouseRegion(
+      onEnter: (_) => playerFocusNode.requestFocus(),
+      child: Listener(
+        onPointerDown: (_) => playerFocusNode.requestFocus(),
+        child: content,
+      ),
+    );
+  }
+
+  Widget _buildSteinItem(Choice item) {
+    return FilledButton.tonal(
+      style: FilledButton.styleFrom(
+        shape: const RoundedRectangleBorder(
+          borderRadius: .all(.circular(6)),
+        ),
+        backgroundColor: theme.colorScheme.secondaryContainer.withValues(
+          alpha: 0.8,
+        ),
+        padding: const EdgeInsets.symmetric(
+          horizontal: 15,
+          vertical: 10,
+        ),
+        visualDensity: VisualDensity.compact,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      ),
+      onPressed: () {
+        ugcIntroController.onChangeEpisode(item, isStein: true);
+        videoDetailController.getSteinEdgeInfo(item.id);
+      },
+      child: Text(item.option!),
+    );
+  }
+
+  Widget _buildSteinEdge() {
+    if (videoDetailController.showSteinEdgeInfo.value) {
+      try {
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: EdgeInsets.only(
+              left: 16,
+              right: 16,
+              bottom: plPlayerController?.showControls.value == true ? 75 : 16,
+            ),
+            child: Wrap(
+              spacing: 25,
+              runSpacing: 10,
+              children: videoDetailController
+                  .steinEdgeInfo!
+                  .edges!
+                  .questions!
+                  .first
+                  .choices!
+                  .map(_buildSteinItem)
+                  .toList(),
+            ),
+          ),
+        );
+      } catch (e) {
+        if (kDebugMode) debugPrint('build stein edges: $e');
+        return const SizedBox.shrink();
+      }
+    }
+    return const SizedBox.shrink();
+  }
+
+  Widget localIntroPanel({bool needCtr = true}) {
+    return ScaffoldLayout(
+      body: CustomScrollView(
+        controller: needCtr
+            ? videoDetailController.effectiveIntroScrollCtr
+            : null,
+        physics: !needCtr ? platformAlwaysClampingPhysics : null,
+        key: const PageStorageKey(CommonIntroController),
+        slivers: [
+          SliverPadding(
+            padding: .only(top: 7, bottom: padding.bottom + 100),
+            sliver: LocalIntroPanel(heroTag: heroTag),
+          ),
+        ],
+      ),
+      fab: Padding(
+        padding: .only(
+          right: kFloatingActionButtonMargin,
+          bottom: kFloatingActionButtonMargin + padding.bottom,
+        ),
+        child: FloatingActionButton(
+          onPressed: localIntroController.jumpToCurr,
+          child: const Icon(Icons.gps_fixed),
         ),
       ),
     );
   }
 
-  Widget localIntroPanel({
-    bool needCtr = true,
-  }) {
-    return CustomScrollView(
-      controller: needCtr
-          ? videoDetailController.effectiveIntroScrollCtr
-          : null,
-      physics: !needCtr ? platformAlwaysClampingPhysics : null,
-      key: const PageStorageKey(CommonIntroController),
-      slivers: [
-        SliverPadding(
-          padding: EdgeInsets.only(top: 7, bottom: padding.bottom + 100),
-          sliver: LocalIntroPanel(
-            key: videoRelatedKey,
-            heroTag: heroTag,
-          ),
-        ),
-      ],
-    );
-  }
-
   Widget videoIntro({
-    double? width,
-    double? height,
-    bool? isHorizontal,
     bool needRelated = true,
     bool needCtr = true,
-    bool compact = false,
+    required bool expandable,
   }) {
     if (videoDetailController.isFileSource) {
       return localIntroPanel(needCtr: needCtr);
@@ -1819,15 +1465,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showEpisodes: showEpisodes,
             onShowMemberPage: onShowMemberPage,
             isPortrait: isPortrait,
-            isHorizontal: isHorizontal ?? width! / height! >= kScreenRatio,
-            compact: compact,
+            isHorizontal: !isPortrait,
+            expandable: expandable,
           ),
           if (needRelated && videoDetailController.showRelatedVideo) ...[
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(
-                  top: Style.safeSpace,
-                ),
+                padding: const EdgeInsets.only(top: Style.safeSpace),
                 child: Divider(
                   height: 1,
                   indent: 12,
@@ -1844,9 +1488,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             heroTag: heroTag,
             showEpisodes: showEpisodes,
             showIntroDetail: showIntroDetail,
-            maxWidth: width ?? maxWidth,
+            maxWidth: layoutWidth,
             isPortrait: isPortrait,
-            compact: compact,
           ),
         SliverToBoxAdapter(
           child: SizedBox(
@@ -1910,6 +1553,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   Widget get pgcSeasonPanel {
     Widget child = EpisodePanel(
+      key: seasonEpisodeKey,
       type: .pgc,
       isSidePanel: true,
       enableSlide: false,
@@ -1921,18 +1565,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           Padding(
             padding: const .only(left: 12, top: 8, right: 12),
             child: Builder(
-              builder: (context) {
-                return pgc.SeasonPanel(
-                  pgcController: pgcIntroController,
-                  onSeasonChanged: () {
-                    if (context.mounted) (context as Element).markNeedsBuild();
-                    final introState = videoIntroKey.currentState;
-                    if (introState != null && introState.mounted) {
-                      introState.setState(() {});
-                    }
-                  },
-                );
-              },
+              builder: (context) => pgc.SeasonPanel(
+                pgcController: pgcIntroController,
+                onSeasonChanged: () {
+                  if (context.mounted) (context as Element).markNeedsBuild();
+                  final introState = videoIntroKey.currentState;
+                  if (introState != null && introState.mounted) {
+                    introState.setState(() {});
+                  }
+                },
+              ),
             ),
           ),
           Expanded(child: child),
@@ -2029,19 +1671,38 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void showEpisodes({EpisodeType? type, PgcEpisodeType? episodeType}) {
-    if (type == null) {
+    final Widget child;
+    if (type == null && !videoDetailController.isFileSource) {
       videoDetailController.showMediaListPanel(context);
       return;
     }
     final isModal = isFullScreen || videoDetailController.showVideoSheet;
-    final child = EpisodePanel(
-      type: type,
-      episodeType: episodeType,
-      isSidePanel: false,
-      enableSlide: !isModal,
-      onReverse: () => onReversePlay(isSeason: type == .season),
-      introController: introController,
-    );
+    if (videoDetailController.isFileSource) {
+      WidgetsBinding.instance.addPostFrameCallback(
+        localIntroController.jumpToCurr,
+      );
+      child = SimpleScaffold(
+        body: CustomScrollView(
+          controller: videoDetailController.effectiveIntroScrollCtr,
+          slivers: [
+            SliverPadding(
+              padding: .only(top: 7, bottom: padding.bottom + 100),
+              sliver: LocalIntroPanel(heroTag: heroTag),
+            ),
+          ],
+        ),
+      );
+    } else {
+      child = EpisodePanel(
+        type: type!,
+        episodeType: episodeType,
+        isSidePanel: false,
+        enableSlide: !isModal,
+        onReverse: () => onReversePlay(isSeason: type == .season),
+        introController: introController,
+      );
+    }
+
     if (isModal) {
       PageUtils.showVideoBottomSheet(context, child: child);
     } else {
@@ -2072,13 +1733,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       _applyListOrder(
         nextOrder: nextOrder,
         list: item.episodes!,
-        getList: () => item.episodes,
-        setList: (v) => item.episodes = v,
         backup: item.originalEpisodes,
+        setList: (v) => item.episodes = v,
         setBackup: (v) => item.originalEpisodes = v,
         setOrder: (v) => item.listOrder = v,
       );
-      // refresh or switch episode
       if (!videoDetailController.plPlayerController.reverseFromFirst ||
           nextOrder.isShuffle) {
         videoDetailController
@@ -2097,9 +1756,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       _applyListOrder(
         nextOrder: nextOrder,
         list: videoDetail.pages!,
-        getList: () => videoDetail.pages,
-        setList: (v) => videoDetail.pages = v,
         backup: videoDetail.originalPages,
+        setList: (v) => videoDetail.pages = v,
         setBackup: (v) => videoDetail.originalPages = v,
         setOrder: (v) => videoDetail.listOrder = v,
       );
@@ -2120,33 +1778,26 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   void _applyListOrder<T>({
     required ListOrder nextOrder,
     required List<T> list,
-    required List<T>? Function() getList,
-    required void Function(List<T>) setList,
     required List<T>? backup,
+    required void Function(List<T>) setList,
     required void Function(List<T>?) setBackup,
     required void Function(ListOrder) setOrder,
   }) {
     if (nextOrder.isShuffle) {
-      // entering shuffle: backup then shuffle
       setBackup(List.of(list));
       list.shuffle();
     } else if (nextOrder.isDesc) {
       if (backup != null) {
-        // shuffle → desc: restore backup then reverse
         setList(backup.reversed.toList());
         setBackup(null);
       } else {
-        // asc → desc: reverse current
         setList(list.reversed.toList());
       }
     } else {
-      // nextOrder == asc
       if (backup != null) {
-        // shuffle → asc: restore backup
         setList(List.of(backup));
         setBackup(null);
       } else {
-        // desc → asc: reverse current
         setList(list.reversed.toList());
       }
     }
@@ -2177,16 +1828,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
   }
 
-  void onShowMemberPage(int? mid) {
+  void onShowMemberPage(int mid) {
     videoDetailController.childKey.currentState?.showBottomSheet(
       constraints: const BoxConstraints(),
-      (context) {
-        return HorizontalMemberPage(
-          mid: mid,
-          videoDetailController: videoDetailController,
-          ugcIntroController: ugcIntroController,
-        );
-      },
+      dragHeight: 100,
+      (context) => HorizontalMemberPage(
+        mid: mid,
+        videoDetailController: videoDetailController,
+        ugcIntroController: ugcIntroController,
+      ),
     );
   }
 }

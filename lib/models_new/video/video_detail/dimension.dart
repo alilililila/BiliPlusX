@@ -1,3 +1,9 @@
+typedef VideoLayoutInfo = ({
+  bool isVertical,
+  bool verticalLayout,
+  double ratio,
+});
+
 class Dimension {
   int? width;
   int? height;
@@ -11,6 +17,26 @@ class Dimension {
 
   bool get isVertical =>
       width != null && height != null ? height! > width! : false;
+
+  VideoLayoutInfo get layoutInfo =>
+      calcLayoutInfo(width ?? 16, height ?? 9);
+
+  static const double aspectRatio16x9 = 16 / 9;
+
+  static const VideoLayoutInfo kVideoLayoutInfo = (
+    isVertical: false,
+    verticalLayout: false,
+    ratio: aspectRatio16x9,
+  );
+
+  static VideoLayoutInfo calcLayoutInfo(int width, int height) {
+    final ratio = width / height;
+    return (
+      isVertical: height > width,
+      verticalLayout: ratio < aspectRatio16x9,
+      ratio: ratio,
+    );
+  }
 
   Dimension({this.width, this.height});
 

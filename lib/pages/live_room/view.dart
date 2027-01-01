@@ -76,10 +76,17 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         RouteAware,
         RouteAwareMixin,
         MedalSettingMixin,
-        LiveMedalMixin {
+        LiveMedalMixin,
+        SingleTickerProviderStateMixin {
   late final fullScreenSCWidth = Pref.fullScreenSCWidth;
   PlayOwner get _playOwner => (tag: heroTag, type: null);
   final String heroTag = Utils.generateRandomString(6);
+
+  AnimationController? _toolbarAnimCtr;
+  AnimationController get toolbarAnimCtr => _toolbarAnimCtr ??= AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 100),
+  );
   @override
   late final LiveRoomController liveController;
   late final PlPlayerController plPlayerController;
@@ -222,6 +229,8 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         tag: '${liveController.roomId}${e.name}',
       );
     }
+    _toolbarAnimCtr?.dispose();
+    _toolbarAnimCtr = null;
     super.dispose();
   }
 
@@ -293,13 +302,11 @@ class _LiveRoomPageState extends State<LiveRoomPage>
         if (liveController.isLoaded.value && plPlayerController.isLive) {
           final roomInfoH5 = liveController.roomInfoH5.value;
           return PLVideoPlayer(
-            maxWidth: width,
-            maxHeight: height,
-            fill: fill,
             alignment: alignment,
             plPlayerController: plPlayerController,
+            toolbarAnimCtr: toolbarAnimCtr,
             headerControl: LiveHeaderControl(
-              key: liveController.headerKey,
+              toolbarAnimCtr: toolbarAnimCtr,
               title: roomInfoH5?.roomInfo?.title,
               upName: roomInfoH5?.anchorInfo?.baseInfo?.uname,
               plPlayerController: plPlayerController,

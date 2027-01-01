@@ -47,7 +47,6 @@ import 'package:PiliPlus/pages/video/medialist/view.dart';
 import 'package:PiliPlus/pages/video/note/view.dart';
 import 'package:PiliPlus/pages/video/post_panel/view.dart';
 import 'package:PiliPlus/pages/video/send_danmaku/view.dart';
-import 'package:PiliPlus/pages/video/widgets/header_control.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
 import 'package:PiliPlus/plugin/pl_player/models/data_source.dart';
 import 'package:PiliPlus/plugin/pl_player/models/heart_beat_type.dart';
@@ -62,6 +61,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
+import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -169,8 +169,6 @@ class VideoDetailController extends GetxController
     player.setProperty('video-rotate', _rotate.toString());
   }
 
-  late final headerCtrKey = GlobalKey<TimeBatteryMixin>();
-
   Box setting = GStorage.setting;
 
   // 预设的解码格式
@@ -192,8 +190,35 @@ class VideoDetailController extends GetxController
   PlayerStatus? playerStatus;
 
   late final scrollKey = GlobalKey<ExtendedNestedScrollViewState>();
+  late final nestedKey = GlobalKey<ExtendedNestedScrollViewState>();
   late final RxBool isVertical;
   late final RxDouble scrollRatio = 0.0.obs;
+
+  ScrollController? _nestedScrollController;
+  ScrollController get nestedScrollController =>
+      _nestedScrollController ??= ScrollController();
+
+  late final PlayOwner playOwner;
+  VoidCallback? onShowSettingSheet;
+  late double ratio = Dimension.kVideoLayoutInfo.ratio;
+  late bool verticalLayout = Dimension.kVideoLayoutInfo.verticalLayout;
+  late double lastPinnedHeight = 0;
+
+  AnimationController? _toolbarAnimCtr;
+  AnimationController get toolbarAnimCtr => _toolbarAnimCtr ??= AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 100),
+  );
+
+  void onSetVideoConstraints(
+    double videoHeight,
+    double minVideoHeight,
+    double maxVideoHeight,
+  ) {
+    this.videoHeight = videoHeight;
+    this.minVideoHeight = minVideoHeight;
+    this.maxVideoHeight = maxVideoHeight;
+  }
 
   ScrollController? _scrollCtr;
   ScrollController get scrollCtr => _scrollCtr ??= ScrollController();
@@ -241,8 +266,8 @@ class VideoDetailController extends GetxController
     }
   }
 
-  void animToTop() {
-    scrollKey.currentState?.animToTop();
+  void animToTop([_]) {
+    nestedKey.currentState?.animToTop();
   }
 
   bool _needAnimOnDimensionChanged(bool isVertical) {
@@ -278,6 +303,9 @@ class VideoDetailController extends GetxController
         }
       }
       final isVertical = height > width;
+      final layoutInfo = Dimension.calcLayoutInfo(width, height);
+      ratio = layoutInfo.ratio;
+      verticalLayout = layoutInfo.verticalLayout;
       if (_scrollCtr?.hasClients != true) {
         videoHeight = isVertical ? maxVideoHeight : minVideoHeight;
         if (this.isVertical.value != isVertical) {
@@ -488,6 +516,10 @@ class VideoDetailController extends GetxController
     heroTag = args['heroTag'];
     cover = RxString(args['cover'] ?? '');
     isVertical = RxBool(args['isVertical'] ?? false);
+    final Dimension? dimension = args['dimension'];
+    final layoutInfo = dimension?.layoutInfo ?? Dimension.kVideoLayoutInfo;
+    ratio = layoutInfo.ratio;
+    verticalLayout = layoutInfo.verticalLayout;
 
     sourceType = args['sourceType'] ?? SourceType.normal;
     isFileSource = sourceType == SourceType.file;
@@ -1461,6 +1493,10 @@ class VideoDetailController extends GetxController
     }
     introScrollCtr?.dispose();
     introScrollCtr = null;
+    _nestedScrollController?.dispose();
+    _toolbarAnimCtr?.dispose();
+    _toolbarAnimCtr = null;
+    onShowSettingSheet = null;
     tabCtr.dispose();
     _scrollCtr?.dispose();
     animController

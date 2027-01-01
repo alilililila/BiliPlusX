@@ -76,38 +76,42 @@ class LocalIntroController extends CommonIntroController {
       onVideoDetailChange(list[index]);
     }
     if (index != 0) {
-      SchedulerBinding.instance.addPostFrameCallback((_) {
-        final (double offset, double remain) = calcFixedItemOffset(
-          index: index,
-          itemCount: list.length,
-          // bottomPadding: ignore view padding
+      SchedulerBinding.instance.addPostFrameCallback(jumpToCurr);
+    }
+  }
+
+  void jumpToCurr([_]) {
+    final (double offset, double remain) = calcFixedItemOffset(
+      index: index.rawValue,
+      itemCount: list.length,
+    );
+    try {
+      final introScrollCtr = videoDetailCtr.introScrollCtr;
+      if (introScrollCtr != null && introScrollCtr.hasClients) {
+        final position = introScrollCtr.positions.last;
+        final adjustOffset = adjustScrollOffset(
+          offset: offset,
+          remain: remain,
+          viewportDimension: position.viewportDimension,
         );
-        try {
-          final state = videoDetailCtr.scrollKey.currentState;
-          if (state != null && state.mounted) {
-            final position =
-                (state.innerController as ExtendedNestedScrollController)
-                    .nestedPositions
-                    .first;
-            final adjustOffset = adjustScrollOffset(
-              offset: offset,
-              remain: remain,
-              viewportDimension: position.viewportDimension,
-            );
-            position.localJumpTo(adjustOffset);
-          } else if (videoDetailCtr.introScrollCtr?.hasClients ?? false) {
-            final position = videoDetailCtr.introScrollCtr!.position;
-            final adjustOffset = adjustScrollOffset(
-              offset: offset,
-              remain: remain,
-              viewportDimension: position.viewportDimension,
-            );
-            position.jumpTo(adjustOffset);
-          }
-        } catch (_) {
-          if (kDebugMode) rethrow;
+        position.jumpTo(adjustOffset);
+      } else {
+        final state = videoDetailCtr.nestedKey.currentState;
+        if (state != null && state.mounted) {
+          final position =
+              (state.innerController as ExtendedNestedScrollController)
+                  .nestedPositions
+                  .first;
+          final adjustOffset = adjustScrollOffset(
+            offset: offset,
+            remain: remain,
+            viewportDimension: position.viewportDimension,
+          );
+          position.localJumpTo(adjustOffset);
         }
-      });
+      }
+    } catch (_) {
+      if (kDebugMode) rethrow;
     }
   }
 

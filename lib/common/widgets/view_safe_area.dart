@@ -6,22 +6,45 @@ class ViewSafeArea extends StatelessWidget {
     this.top = false,
     this.left = true,
     this.right = true,
-    required this.child,
+    required Widget this.child,
+  }) : bottom = false,
+       minTop = 0,
+       minLeft = 0,
+       minRight = 0,
+       minBottom = 0;
+
+  const ViewSafeArea.only({
+    super.key,
+    this.minTop = 0,
+    this.minLeft = 0,
+    this.minRight = 0,
+    this.minBottom = 0,
+    this.left = false,
+    this.top = false,
+    this.right = false,
+    this.bottom = false,
+    this.child,
   });
 
   final bool top;
   final bool left;
   final bool right;
-  final Widget child;
+  final bool bottom;
+  final double minTop;
+  final double minLeft;
+  final double minRight;
+  final double minBottom;
+  final Widget? child;
 
   @override
   Widget build(BuildContext context) {
     final padding = MediaQuery.viewPaddingOf(context);
     return Padding(
       padding: .only(
-        top: top ? padding.top : 0.0,
-        left: left ? padding.left : 0.0,
-        right: right ? padding.right : 0.0,
+        top: top ? padding.top + minTop : minTop,
+        left: left ? padding.left + minLeft : minLeft,
+        right: right ? padding.right + minRight : minRight,
+        bottom: bottom ? padding.bottom + minBottom : minBottom,
       ),
       child: child,
     );

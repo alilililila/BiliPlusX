@@ -77,11 +77,15 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
+    final double? w = width.isFinite ? width : null;
+    final double? h = height.isFinite ? height : null;
     int? memCacheWidth, memCacheHeight;
-    if (cacheWidth ?? width <= height) {
-      memCacheWidth = width.cacheSize(context);
-    } else {
-      memCacheHeight = height.cacheSize(context);
+    if (w != null && h != null) {
+      if (cacheWidth ?? w <= h) {
+        memCacheWidth = w.cacheSize(context);
+      } else {
+        memCacheHeight = h.cacheSize(context);
+      }
     }
     if (isAvatar) {
       return Image(
@@ -90,22 +94,22 @@ class NetworkImgLayer extends StatelessWidget {
           memCacheHeight,
           CachedNetworkImageProvider(ImageUtils.thumbnailUrl(src, quality)),
         ),
-        width: width,
-        height: height,
+        width: w,
+        height: h,
         fit: fit,
         alignment: alignment,
         gaplessPlayback: true,
         filterQuality: FilterQuality.low,
         colorBlendMode: colorBlendMode ?? (reduce ? BlendMode.modulate : null),
         color: color ?? (reduce ? reduceLuxColor : null),
-        errorBuilder: (_, _, _) => SizedBox(width: width, height: height),
+        errorBuilder: (_, _, _) => SizedBox(width: w, height: h),
       );
     }
     return CachedNetworkImage(
       gaplessPlayback: true,
       imageUrl: ImageUtils.thumbnailUrl(src, quality),
-      width: width,
-      height: height,
+      width: w,
+      height: h,
       memCacheWidth: memCacheWidth,
       memCacheHeight: memCacheHeight,
       fit: fit,
@@ -128,12 +132,14 @@ class NetworkImgLayer extends StatelessWidget {
     required bool isEmote,
     required bool isAvatar,
   }) {
+    final double? w = width.isFinite ? width : null;
+    final double? h = height.isFinite ? height : null;
     if (isAvatar) {
-      return SizedBox(width: width, height: height);
+      return SizedBox(width: w, height: h);
     }
     return Container(
-      width: width,
-      height: height,
+      width: w,
+      height: h,
       clipBehavior: isEmote ? Clip.none : Clip.antiAlias,
       decoration: BoxDecoration(
         color: ColorScheme.of(context).onInverseSurface.withValues(alpha: 0.4),
@@ -142,9 +148,9 @@ class NetworkImgLayer extends StatelessWidget {
       child: Center(
         child: Image.asset(
           Assets.loading,
-          width: width,
-          height: height,
-          cacheWidth: width.cacheSize(context),
+          width: w,
+          height: h,
+          cacheWidth: w?.cacheSize(context),
           colorBlendMode: reduce ? BlendMode.modulate : null,
           color: reduce ? reduceLuxColor : null,
         ),
