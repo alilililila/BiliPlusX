@@ -87,7 +87,58 @@ class VideoDetailPageV extends StatefulWidget {
   State<VideoDetailPageV> createState() => _VideoDetailPageVState();
 }
 
-class _VideoDetailPageVState extends State<VideoDetailPageV>
+class _VideoDetailPageVState extends State<VideoDetailPageV> {
+  Animation<double>? _routeAnimation;
+  bool _ready = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final animation = ModalRoute.of(context)?.animation;
+    if (identical(animation, _routeAnimation)) return;
+    _routeAnimation?.removeStatusListener(_onAnimationStatus);
+    _routeAnimation = animation;
+    if (animation == null || animation.status == AnimationStatus.completed) {
+      _ready = true;
+    } else {
+      animation.addStatusListener(_onAnimationStatus);
+    }
+  }
+
+  void _onAnimationStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && mounted) {
+      setState(() => _ready = true);
+    }
+  }
+
+  @override
+  void dispose() {
+    _routeAnimation?.removeStatusListener(_onAnimationStatus);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_ready) {
+      return ColoredBox(
+        color: Pref.darkVideoPage
+            ? ThemeUtils.darkTheme.scaffoldBackgroundColor
+            : Theme.of(context).scaffoldBackgroundColor,
+      );
+    }
+    return const _VideoDetailPageVContent();
+  }
+}
+
+class _VideoDetailPageVContent extends StatefulWidget {
+  const _VideoDetailPageVContent();
+
+  @override
+  State<_VideoDetailPageVContent> createState() =>
+      _VideoDetailPageVContentState();
+}
+
+class _VideoDetailPageVContentState extends State<_VideoDetailPageVContent>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
   final heroTag = Get.arguments['heroTag'];
 
