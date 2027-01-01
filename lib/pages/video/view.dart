@@ -136,6 +136,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
+  bool _contentReady = false;
+  Animation<double>? _routeAnimation;
+
   bool get enableTabletPlayerImmersion => Pref.tabletPlayerImmersion;
 
   bool get pipNoDanmaku =>
@@ -205,6 +208,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   // 获取视频资源，初始化播放器
   void videoSourceInit() {
+    // 类似 bdFun：入场动画期间先预热播放器引擎，页面 UI 等转场结束再构建
+    if (videoDetailController.autoPlay) {
+      videoDetailController.plPlayerController.prewarmPlayer();
+    }
     videoDetailController.queryVideoUrl(autoFullScreenFlag: true);
     if (videoDetailController.autoPlay) {
       plPlayerController = videoDetailController.plPlayerController;
@@ -385,16 +392,15 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       showSystemBar();
     }
 
-    if (!videoDetailController.plPlayerController.isCloseAll) {
-      videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
-      if (plPlayerController != null) {
-        videoDetailController.makeHeartBeat();
-        plPlayerController!.dispose();
-      } else {
-        PlPlayerController.updatePlayCount();
-      }
+    videoPlayerServiceHandler?.onVideoDetailDispose(heroTag);
+    if (plPlayerController != null) {
+      videoDetailController.makeHeartBeat();
+      plPlayerController!.dispose();
+    } else {
+      PlPlayerController.updatePlayCount();
     }
     removeObserverMobile(this);
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
     playerFocusNode.dispose();
     tabContentFocusNode.dispose();
 
@@ -496,6 +502,41 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     theme = videoDetailController.plPlayerController.darkVideoPage
         ? ThemeUtils.darkTheme
         : Theme.of(context);
+    _listenRouteAnimation();
+  }
+
+  /// 转场期间只渲染纯色占位：数据请求与播放器预热照常进行，
+  /// 等路由动画完成后的下一帧再构建视频页 UI，避免挤占转场帧。
+  void _listenRouteAnimation() {
+    final animation = ModalRoute.of(context)?.animation;
+    if (identical(animation, _routeAnimation)) return;
+    _routeAnimation?.removeStatusListener(_onRouteStatus);
+    _routeAnimation = animation;
+    if (animation == null) {
+      _contentReady = true;
+      return;
+    }
+    animation.addStatusListener(_onRouteStatus);
+    // 首帧前动画状态可能暂时为 completed，等首帧后再判断无动画路由
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          !_contentReady &&
+          identical(_routeAnimation, animation) &&
+          animation.status == AnimationStatus.completed) {
+        setState(() => _contentReady = true);
+      }
+    });
+  }
+
+  void _onRouteStatus(AnimationStatus status) {
+    if (status == AnimationStatus.completed && !_contentReady && mounted) {
+      // 等动画最后一帧提交完再构建视频页内容
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_contentReady) {
+          setState(() => _contentReady = true);
+        }
+      });
+    }
   }
 
   bool removeAppBar(bool isFullScreen) =>
@@ -1126,6 +1167,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   Widget build(BuildContext context) {
+    if (!_contentReady) {
+      return ColoredBox(color: theme.scaffoldBackgroundColor);
+    }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
       child = PlayerFocus(

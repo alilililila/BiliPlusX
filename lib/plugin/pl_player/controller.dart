@@ -756,6 +756,41 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   bool _processing = false;
   bool get processing => _processing;
 
+  Future<void>? _prewarmFuture;
+
+  /// 入场转场期间预热 mpv 引擎与 VideoController，避免页面构建首帧时才创建纹理
+  void prewarmPlayer() {
+    if (_videoPlayerController != null ||
+        _prewarmFuture != null ||
+        _processing ||
+        _playerCount == 0) {
+      return;
+    }
+    _prewarmFuture = _doPrewarmPlayer();
+  }
+
+  Future<void> _doPrewarmPlayer() async {
+    try {
+      final player = await _initPlayer();
+      if (_playerCount == 0) {
+        _removeListeners();
+        await player.dispose();
+        _videoController = null;
+        return;
+      }
+      _videoPlayerController = player;
+    } catch (err, stackTrace) {
+      _removeListeners();
+      _videoController = null;
+      if (kDebugMode) {
+        debugPrint('prewarm player failed: $err');
+        debugPrint(stackTrace.toString());
+      }
+    } finally {
+      _prewarmFuture = null;
+    }
+  }
+
   // offline
   bool get isFileSource => dataSource is FileSource;
 
@@ -988,6 +1023,15 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     _heartDuration = 0;
     danmakuController?.clear();
 
+    final hadPlayer = _videoPlayerController != null;
+    if (!hadPlayer && _prewarmFuture != null) {
+      await _prewarmFuture;
+    }
+    if (_playerCount == 0) {
+      return;
+    }
+
+    var freshPlayer = false;
     var player = _videoPlayerController;
 
     if (player == null) {
@@ -995,14 +1039,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (_playerCount == 0) {
         _removeListeners();
         player.dispose();
-        player = null;
         _videoController = null;
         return;
       }
       _videoPlayerController = player;
-      if (isAnim && superResolutionType.value != .disable) {
-        await setShader();
-      }
+      freshPlayer = true;
+    } else if (!hadPlayer) {
+      // 复用转场期间预热好的播放器
+      freshPlayer = true;
+    }
+
+    if (freshPlayer && isAnim && superResolutionType.value != .disable) {
+      await setShader();
     }
 
     final Map<String, String> extras = {
