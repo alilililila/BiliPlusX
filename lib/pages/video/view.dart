@@ -197,14 +197,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     videoDetailController = Get.put(VideoDetailController(), tag: heroTag);
 
-    introController = _initIntroCtr();
-
-    videoDetailController.playOwner = (
-      tag: heroTag,
-      type: introController.runtimeType,
-    );
-    _setPlayCallBack();
-
     if (videoDetailController.removeSafeArea) {
       hideSystemBar();
     }
@@ -216,14 +208,28 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       );
     }
 
-    videoSourceInit();
-
     addObserverMobile(this);
+  }
+
+  bool _loadStarted = false;
+
+  /// 转场动画结束后再开始加载：建简介控制器（发详情请求）并初始化播放器资源，
+  /// 转场期间只画占位，不跑任何加载逻辑
+  void _startLoad() {
+    if (_loadStarted) return;
+    _loadStarted = true;
+    PerfProbe.I.mark('loadStart');
+    introController = _initIntroCtr();
+    videoDetailController.playOwner = (
+      tag: heroTag,
+      type: introController.runtimeType,
+    );
+    _setPlayCallBack();
+    videoSourceInit();
   }
 
   // 获取视频资源，初始化播放器
   void videoSourceInit() {
-    // 类似 bdFun：入场动画期间先预热播放器引擎，页面 UI 等转场结束再构建
     if (videoDetailController.autoPlay) {
       videoDetailController.plPlayerController.prewarmPlayer();
     }
@@ -246,11 +252,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     final ctr = videoDetailController.plPlayerController..visible = isResume;
     if (isResume) {
       if (!ctr.showDanmaku) {
-        introController.startTimer();
+        if (_loadStarted) introController.startTimer();
         ctr.showDanmaku = true;
       }
     } else if (state == .paused) {
-      introController.cancelTimer();
+      if (_loadStarted) introController.cancelTimer();
       ctr.showDanmaku = false;
     }
   }
@@ -393,7 +399,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       tag: videoDetailController.heroTag,
     );
 
-    if (!videoDetailController.isFileSource) {
+    if (_loadStarted && !videoDetailController.isFileSource) {
       if (videoDetailController.isUgc) {
         ugcIntroController
           ..cancelTimer()
@@ -435,7 +441,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       ScreenBrightnessPlatform.instance.resetApplicationScreenBrightness();
     }
 
-    introController.cancelTimer();
+    if (_loadStarted) introController.cancelTimer();
 
     videoDetailController
       ..videoState.value = false
@@ -472,7 +478,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
     _setPlayCallBack();
 
-    introController.startTimer();
+    if (_loadStarted) introController.startTimer();
 
     if (mounted &&
         Platform.isAndroid &&
@@ -530,6 +536,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     _routeAnimation = animation;
     if (animation == null) {
       _contentReady = true;
+      _startLoad();
       _scheduleDetailReady();
       return;
     }
@@ -560,6 +567,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   void _markContentReady() {
     PerfProbe.I.mark('ready');
+    _startLoad();
     setState(() => _contentReady = true);
     _scheduleDetailReady();
   }
