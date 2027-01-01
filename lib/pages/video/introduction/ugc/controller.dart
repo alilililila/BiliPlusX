@@ -78,10 +78,6 @@ class UgcIntroController extends CommonIntroController with ReloadMixin {
 
   @override
   void onInit() {
-    if (Get.arguments['introUserStat']
-        case final MemberCardInfoData introUserStat) {
-      userStat.value = introUserStat;
-    }
     super.onInit();
     final alwaysExpandIntroPanel = Pref.alwaysExpandIntroPanel;
     expand = RxBool(alwaysExpandIntroPanel);

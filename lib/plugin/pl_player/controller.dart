@@ -47,7 +47,6 @@ import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
@@ -797,7 +796,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> _doPrewarmPlayer() async {
-    PerfProbe.I.mark('prewarmStart');
     try {
       final player = await _initPlayer();
       if (_playerCount == 0) {
@@ -810,7 +808,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (_videoController != null) {
         videoControllerChanged.value = _videoController;
       }
-      PerfProbe.I.mark('prewarm');
     } catch (err, stackTrace) {
       _removeListeners();
       _videoController = null;
@@ -856,7 +853,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }) async {
     try {
       _processing = true;
-      PerfProbe.I.mark('ds0');
       final nextVideoContextKey =
           '${videoType ?? VideoType.ugc}:$bvid:$cid:$epid:$seasonId';
       final shouldResetTempSettings =
@@ -865,7 +861,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _activeVideoContextKey = nextVideoContextKey;
       // 换视频/换P：解除倍速锁定并恢复锁定前速度。
       await releaseSpeedLock();
-      PerfProbe.I.mark('dsLock');
       if (shouldResetTempSettings) {
         resetTempPlayerSettingsToDefault();
       }
@@ -894,7 +889,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
           _videoPlayerController!.state.playing) {
         await pause(notify: false);
       }
-      PerfProbe.I.mark('dsPause');
 
       if (_playerCount == 0) {
         return;
@@ -903,7 +897,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       // mpv open 同步阻塞主线程拖慢起播，改为新建空闲播放器接管，旧实例延后释放
       final oldPlayer = _videoPlayerController;
       if (oldPlayer != null && _hasMedia && _ownerTag != ownerTag) {
-        PerfProbe.I.mark('retire');
         _videoPlayerController = null;
         _hasMedia = false;
         _removeListeners();
@@ -912,7 +905,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       _ownerTag = ownerTag;
       // 配置Player 音轨、字幕等等
       await _createVideoController(dataSource, seekTo, volume, rotate);
-      PerfProbe.I.mark('vcCreated');
 
       if (_playerCount == 0) {
         _removeListeners();
@@ -932,7 +924,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
 
       await _initializePlayer();
-      PerfProbe.I.mark('playerInit');
       onInit?.call();
     } catch (err, stackTrace) {
       await audioSessionHandler?.setActive(false);
@@ -1025,14 +1016,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         options: opt,
       ),
     );
-    PerfProbe.I.mark('pCre');
 
     // >100% 的音量走 af 增益+限幅，避免直接放大 mpv volume 导致削波
     await setVolumeCapped(
       player,
       PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value,
     );
-    PerfProbe.I.mark('pVol');
 
     final videoController = await VideoController.create(
       player,
@@ -1046,7 +1035,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
     );
     _videoController = videoController;
-    PerfProbe.I.mark('pVC');
 
     if (Platform.isAndroid) {
       // Avoid sizing the surface using mpv's idle window between media loads.
@@ -1073,7 +1061,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     isBuffering.value = false;
     _heartDuration = 0;
     danmakuController?.clear();
-    PerfProbe.I.mark('cvc0');
 
     final hadPlayer = _videoPlayerController != null;
     if (!hadPlayer && _prewarmFuture != null) {
@@ -1106,7 +1093,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
     if (freshPlayer && isAnim && superResolutionType.value != .disable) {
       await setShader();
-      PerfProbe.I.mark('pSh');
     }
 
     final Map<String, String> extras = {
@@ -1138,13 +1124,11 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     }
 
     assert(!isLive || seekTo == null);
-    PerfProbe.I.mark('openPre');
     if (_autoPlay) {
       // 提前申请音频焦点：让系统焦点切换在加载/解码阶段完成，
       // 避免紧贴首帧出声时才切焦点/开音频输出造成起播瞬间声音卡一下
       await audioSessionHandler?.setActive(true);
     }
-    PerfProbe.I.mark('openReq');
     _hasMedia = true;
     await player.open(
       Media(
@@ -1154,7 +1138,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       ),
       play: false,
     );
-    PerfProbe.I.mark('openRet');
   }
 
   Future<void>? refreshPlayer() {
@@ -1231,7 +1214,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       /// playing
       stream.playing.listen((bool playing) {
         if (playing) {
-          PerfProbe.I.mark('playing');
           playerStatus = .playing;
           _stopWakeLockTimer();
           _updatePlaybackState();
@@ -1277,7 +1259,6 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
       /// position
       stream.position.listen((Duration position) {
-        if (position > Duration.zero) PerfProbe.I.mark('pos');
         final posInSeconds = position.inSeconds;
 
         if (posInSeconds != this.position.value) {
@@ -1295,23 +1276,13 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         }
       }),
       stream.duration.listen((Duration duration) {
-        if (duration > Duration.zero) PerfProbe.I.mark('dur');
         updateDuration(duration);
         _updateIOSPip();
       }),
-      stream.tracks.listen((tracks) {
-        if (tracks.video.isNotEmpty) PerfProbe.I.mark('tracks');
-      }),
       stream.buffer.listen((Duration buffer) {
-        if (buffer > Duration.zero) {
-          PerfProbe.I.mark('cache');
-          if (buffer.inMilliseconds >= 200) PerfProbe.I.mark('c02');
-          if (buffer.inMilliseconds >= 900) PerfProbe.I.mark('c09');
-        }
         buffered.value = buffer.inSeconds;
       }),
       stream.buffering.listen((bool buffering) {
-        PerfProbe.I.mark(buffering ? 'buf1' : 'buf0');
         isBuffering.value = buffering;
         if (!playerStatus.isCompleted) {
           _stopWakeLockTimer();

@@ -59,7 +59,6 @@ import 'package:PiliPlus/utils/extension/nested_scroll_ext.dart';
 import 'package:PiliPlus/utils/extension/num_ext.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/path_utils.dart';
-import 'package:PiliPlus/utils/perf_probe.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/reply_scheme_helper.dart';
 import 'package:PiliPlus/models_new/video/video_detail/dimension.dart';
@@ -190,7 +189,6 @@ class VideoDetailController extends GetxController
 
   PlayerStatus? playerStatus;
 
-  late final scrollKey = GlobalKey<ExtendedNestedScrollViewState>();
   late final nestedKey = GlobalKey<ExtendedNestedScrollViewState>();
   late final RxBool isVertical;
   late final RxDouble scrollRatio = 0.0.obs;
@@ -241,7 +239,7 @@ class VideoDetailController extends GetxController
       )..addListener(_animListener));
 
   void refreshPage() {
-    scrollKey.currentState?.refresh();
+    nestedKey.currentState?.refresh();
   }
 
   void _animListener() {
@@ -942,29 +940,28 @@ class VideoDetailController extends GetxController
 
   Future<void>? initPlayerIfNeeded(bool autoFullScreenFlag) async {
     final pc = plPlayerController;
-    Future<void>? early;
-    if (!_routeReady) {
-      if (_autoPlay.value && pc.willRetireFor(heroTag)) {
-        // 跨页跳转（相关视频等）本就要新建播放器接管，不等转场结束就让 mpv 建流；
-        // 全屏切换仍留到转场结束后，避免动画中途切布局
-        early = playerInit(autoFullScreenFlag: false);
-      } else {
+    if (!_routeReady && _autoPlay.value && pc.willRetireFor(heroTag)) {
+      // 跨页跳转（相关视频等）本就要新建播放器接管，不等转场结束就让 mpv 建流；
+      // 全屏切换仍留到转场结束后，避免动画中途切布局
+      final early = playerInit(autoFullScreenFlag: false);
+      if (!_routeReady) {
         await (_routeReadyCompleter ??= Completer<void>()).future;
       }
+      if (!isClosed &&
+          autoFullScreenFlag &&
+          _autoPlay.value &&
+          pc.autoEnterFullScreen) {
+        pc.triggerFullScreen(status: true);
+      }
+      return early;
+    }
+    if (!_routeReady) {
+      await (_routeReadyCompleter ??= Completer<void>()).future;
     }
     // 播放器由所有视频页共用，本页已关闭或被其他视频页盖住时不再初始化，
     // 返回本页时由 didPopNext 重新初始化
     final owner = PlPlayerController.playOwner?.tag;
     if (isClosed || (owner != null && owner != heroTag)) return;
-    if (early != null) {
-      if (!_routeReady) {
-        await (_routeReadyCompleter ??= Completer<void>()).future;
-      }
-      if (autoFullScreenFlag && _autoPlay.value && pc.autoEnterFullScreen) {
-        pc.triggerFullScreen(status: true);
-      }
-      return early;
-    }
 
     if (_autoPlay.value ||
         (plPlayerController.preInitPlayer && !plPlayerController.processing) &&
@@ -984,7 +981,6 @@ class VideoDetailController extends GetxController
     Duration? seek = defaultST ?? playedTime;
     if (seek == .zero) seek = null;
     seek ??= getFirstSegment();
-    PerfProbe.I.mark('q:${firstVideo.quality.code}');
     await plPlayerController.setDataSource(
       isFileSource
           ? FileSource(
@@ -1021,8 +1017,6 @@ class VideoDetailController extends GetxController
       rotate: _rotate,
       ownerTag: heroTag,
     );
-    PerfProbe.I.mark('dsDone');
-
     if (isClosed) return;
 
     if (plPlayerController.enableBlock) {
@@ -1124,9 +1118,7 @@ class VideoDetailController extends GetxController
       preferCodecs = isWiFi ? Pref.preferCodecs : Pref.preferCodecsCellular;
     }
 
-    PerfProbe.I.mark('urlReq');
     final result = await _getVideoUrl(VideoQuality.hdrVivid.code);
-    PerfProbe.I.mark('urlResp');
 
     if (result case Success(:final response)) {
       data = response;
@@ -1191,7 +1183,6 @@ class VideoDetailController extends GetxController
           _setVideoHeight();
           currentDecodeFormats = VideoDecodeFormatType.AVC;
           currentVideoQa.value = videoQuality;
-          PerfProbe.I.mark('urlParsed');
           await initPlayerIfNeeded(autoFullScreenFlag);
           return;
         } else {
@@ -1245,7 +1236,6 @@ class VideoDetailController extends GetxController
       } else {
         audioUrl = '';
       }
-      PerfProbe.I.mark('urlParsed');
       await initPlayerIfNeeded(autoFullScreenFlag);
     } else {
       _autoPlay.value = false;
@@ -1525,6 +1515,7 @@ class VideoDetailController extends GetxController
 
   @override
   void onClose() {
+    markRouteReady();
     cid.close();
     if (isFileSource) {
       cacheLocalProgress();
