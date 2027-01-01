@@ -1149,9 +1149,42 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   Widget build(BuildContext context) {
     if (!_contentReady) {
-      // 转场占位只让视频区域保持纯黑，其余区域用页面底色（横屏整页即播放器，保持全黑）
+      // 转场占位只让视频区域保持纯黑，其余区域用页面底色
       final size = MediaQuery.sizeOf(context);
       if (size.width > size.height) {
+        // 平板播放器沉浸布局：黑底只盖左侧播放器列，其余留给页面底色
+        if (enableTabletPlayerImmersion &&
+            size.width / size.height >= kScreenRatio) {
+          final layoutWidth = size.width;
+          final layoutHeight = size.height;
+          double width =
+              (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
+          if (layoutWidth >= 560) {
+            width = layoutWidth -
+                (layoutWidth - width).clamp(280.0, 425.0).toDouble();
+          }
+          return ColoredBox(
+            color: theme.scaffoldBackgroundColor,
+            child: Column(
+              children: [
+                SizedBox(
+                  height: padding.top,
+                  width: double.infinity,
+                  child: const ColoredBox(color: Colors.black),
+                ),
+                Row(
+                  children: [
+                    SizedBox(
+                      width: width,
+                      height: math.max(0.0, layoutHeight - padding.top),
+                      child: const ColoredBox(color: Colors.black),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        }
         return const ColoredBox(color: Colors.black);
       }
       return ColoredBox(

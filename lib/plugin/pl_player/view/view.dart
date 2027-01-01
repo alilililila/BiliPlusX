@@ -126,7 +126,13 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
   final _videoKey = GlobalKey();
 
-  Size get size => (context.findRenderObject() as RenderBox).size;
+  Size get size {
+    final ro = context.findRenderObject();
+    if (ro is RenderBox && ro.hasSize) return ro.size;
+    // 首帧 build 时播放器尚未完成布局，读 RenderBox.size 会抛异常（release 下被
+    // ErrorWidget 灰块顶替 BottomControl），这里退回窗口尺寸
+    return MediaQuery.sizeOf(context);
+  }
   double get maxWidth => size.width;
   double get maxHeight => size.height;
 
