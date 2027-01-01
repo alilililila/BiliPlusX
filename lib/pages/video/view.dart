@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io' show Platform;
+import 'dart:math' as math;
 
 import 'package:PiliPlus/common/assets.dart';
 import 'package:PiliPlus/common/style.dart';
@@ -59,6 +60,7 @@ import 'package:PiliPlus/pages/video/widgets/video_layout_builder.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout_constraints.dart';
 import 'package:PiliPlus/pages/video/widgets/video_layout_v.dart';
 import 'package:PiliPlus/plugin/pl_player/controller.dart';
+import 'package:PiliPlus/plugin/pl_player/models/fullscreen_mode.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_repeat.dart';
 import 'package:PiliPlus/plugin/pl_player/models/play_status.dart';
 import 'package:PiliPlus/plugin/pl_player/utils/fullscreen.dart';
@@ -80,6 +82,7 @@ import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
+import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -133,6 +136,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   bool get enableVerticalExpand =>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
+  bool get enableTabletPlayerImmersion => Pref.tabletPlayerImmersion;
+
   bool get pipNoDanmaku =>
       videoDetailController.plPlayerController.pipNoDanmaku;
 
@@ -142,8 +147,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.plPlayerController.isFullScreen.value;
 
   bool get _shouldShowSeasonPanel {
+    // 平板播放器沉浸：合集/分P 复用手机简介里的展示，不再单独出「播放列表」tab
     if (videoDetailController.isFileSource ||
         isPortrait ||
+        enableTabletPlayerImmersion ||
         !videoDetailController.plPlayerController.horizontalSeasonPanel) {
       return false;
     }
@@ -919,6 +926,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (isPortrait) {
       return Obx(() => _layoutV(isPipMode));
     }
+    if (enableTabletPlayerImmersion &&
+        layoutWidth / layoutHeight >= kScreenRatio) {
+      return _tabletPlayerImmersion(isPipMode);
+    }
 
     final appBar = PlatformUtils.isDesktop
         ? null
@@ -1015,6 +1026,91 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         );
       },
     );
+  }
+
+  /// 平板播放器沉浸：左侧整列为播放器，右侧为简介/评论/播放列表
+  Widget _tabletPlayerImmersion(bool isPipMode) {
+    return Obx(() {
+      final isFullScreen = this.isFullScreen;
+      final shouldShowSeasonPanel = _shouldShowSeasonPanel;
+      double width =
+          (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
+      if (layoutWidth >= 560) {
+        width = layoutWidth -
+            (layoutWidth - width).clamp(280.0, 425.0).toDouble();
+      }
+      final videoWidth = isFullScreen ? layoutWidth : width;
+      final videoHeight = isFullScreen
+          ? layoutHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
+          : math.max(0.0, layoutHeight - padding.top);
+      final introWidth = math.max(
+        0.0,
+        layoutWidth - width - padding.horizontal,
+      );
+      final introHeight = math.max(0.0, layoutHeight - padding.top);
+      return SimpleScaffold(
+        appBar: removeAppBar(isFullScreen)
+            ? null
+            : SimpleAppBar(
+                height: padding.top,
+                brightness: colorScheme.brightness,
+              ),
+        body: Padding(
+          padding: isFullScreen
+              ? EdgeInsets.zero
+              : padding.copyWith(top: 0, bottom: 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                width: videoWidth,
+                height: videoHeight,
+                child: videoPlayer(isPipMode),
+              ),
+              Offstage(
+                offstage: isFullScreen,
+                child: SizedBox(
+                  width: introWidth,
+                  height: introHeight,
+                  child: MiniScaffold(
+                    key: videoDetailController.childKey,
+                    body: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildTabBar(
+                          onTap: videoDetailController.animToTop,
+                          shouldShowSeasonPanel: shouldShowSeasonPanel,
+                        ),
+                        Expanded(
+                          child: wrapTabContent(
+                            tabBarView(
+                              controller: videoDetailController.tabCtr,
+                              children: [
+                                videoIntro(
+                                  width: introWidth,
+                                  height: introHeight,
+                                  isHorizontal: false,
+                                  compact: true,
+                                  expandable: true,
+                                ),
+                                if (videoDetailController.showReply)
+                                  videoReplyPanel(),
+                                if (shouldShowSeasonPanel) seasonPanel,
+                              ],
+                            ),
+                            resolveCtr: _landscapeTabScrollCtr,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    });
   }
 
   Widget _builder() {
@@ -1442,8 +1538,12 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   Widget videoIntro({
+    double? width,
+    double? height,
+    bool? isHorizontal,
     bool needRelated = true,
     bool needCtr = true,
+    bool compact = false,
     required bool expandable,
   }) {
     if (videoDetailController.isFileSource) {
@@ -1465,8 +1565,13 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             showEpisodes: showEpisodes,
             onShowMemberPage: onShowMemberPage,
             isPortrait: isPortrait,
-            isHorizontal: !isPortrait,
+            isHorizontal:
+                isHorizontal ??
+                (width != null && height != null
+                    ? width / height >= kScreenRatio
+                    : !isPortrait),
             expandable: expandable,
+            compact: compact,
           ),
           if (needRelated && videoDetailController.showRelatedVideo) ...[
             SliverToBoxAdapter(
@@ -1488,8 +1593,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             heroTag: heroTag,
             showEpisodes: showEpisodes,
             showIntroDetail: showIntroDetail,
-            maxWidth: layoutWidth,
+            maxWidth: width ?? layoutWidth,
             isPortrait: isPortrait,
+            compact: compact,
           ),
         SliverToBoxAdapter(
           child: SizedBox(
