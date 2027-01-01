@@ -661,7 +661,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
     return PlayerOverlayLayout(
       onPlay: _overlayPlay,
-      color: colorScheme.primary,
+      color: Colors.black,
       onScrollRatioChanged: videoDetailController.scrollRatio.call,
       leading: Row(
         mainAxisSize: .min,
@@ -1149,8 +1149,24 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   Widget build(BuildContext context) {
     if (!_contentReady) {
-      // 与 bdFun 一致：转场期间视频区域保持纯黑，避免白底闪屏
-      return const ColoredBox(color: Colors.black);
+      // 转场占位只让视频区域保持纯黑，其余区域用页面底色（横屏整页即播放器，保持全黑）
+      final size = MediaQuery.sizeOf(context);
+      if (size.width > size.height) {
+        return const ColoredBox(color: Colors.black);
+      }
+      return ColoredBox(
+        color: theme.scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            SizedBox(height: padding.top),
+            SizedBox(
+              width: size.width,
+              height: size.width / Style.aspectRatio16x9,
+              child: const ColoredBox(color: Colors.black),
+            ),
+          ],
+        ),
+      );
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
