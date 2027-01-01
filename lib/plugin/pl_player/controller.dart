@@ -212,6 +212,8 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// 旧播放器等新页起播后再释放，别把释放动作挤进起播帧
   void _retirePlayer(Player player) {
+    // 先卸掉旧媒体立刻释放解码器，避免和新播放器争抢硬件解码实例
+    unawaited(player.stop());
     _retireTimer?.cancel();
     _retiredPlayer?.dispose();
     _retiredPlayer = player;
@@ -1269,6 +1271,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
       /// position
       stream.position.listen((Duration position) {
+        if (position > Duration.zero) PerfProbe.I.mark('pos');
         final posInSeconds = position.inSeconds;
 
         if (posInSeconds != this.position.value) {
@@ -1286,13 +1289,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         }
       }),
       stream.duration.listen((Duration duration) {
+        if (duration > Duration.zero) PerfProbe.I.mark('dur');
         updateDuration(duration);
         _updateIOSPip();
+      }),
+      stream.tracks.listen((tracks) {
+        if (tracks.video.isNotEmpty) PerfProbe.I.mark('tracks');
       }),
       stream.buffer.listen((Duration buffer) {
         buffered.value = buffer.inSeconds;
       }),
       stream.buffering.listen((bool buffering) {
+        PerfProbe.I.mark(buffering ? 'buf1' : 'buf0');
         isBuffering.value = buffering;
         if (!playerStatus.isCompleted) {
           _stopWakeLockTimer();

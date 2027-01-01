@@ -967,6 +967,7 @@ class VideoDetailController extends GetxController
     Duration? seek = defaultST ?? playedTime;
     if (seek == .zero) seek = null;
     seek ??= getFirstSegment();
+    PerfProbe.I.mark('q:${firstVideo.quality.code}');
     await plPlayerController.setDataSource(
       isFileSource
           ? FileSource(
