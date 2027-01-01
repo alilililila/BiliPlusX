@@ -40,6 +40,8 @@ typedef OnChangePgcEpisode = Function(
 });
 
 class PgcIntroController extends CommonIntroController {
+  PgcIntroController({super.deferInit});
+
   late int seasonId;
   late int epId;
 
@@ -86,9 +88,19 @@ class PgcIntroController extends CommonIntroController {
 
     super.onInit();
 
-    seasonIndex = pgcItem.seasons?.indexWhere((e) => e.seasonId == seasonId) ?? 0;
+    seasonIndex =
+        pgcItem.seasons?.indexWhere((e) => e.seasonId == seasonId) ?? 0;
     _updateEpisodeIndex(cid.value);
 
+    if (!deferInit) {
+      _onGetPgcInfo();
+    }
+  }
+
+  @override
+  void startInit() {
+    if (initStarted) return;
+    super.startInit();
     _onGetPgcInfo();
   }
 
@@ -461,7 +473,6 @@ class PgcIntroController extends CommonIntroController {
     //   }
     // } catch (_) {}
 
-
     final res = await PgcHttp.seasonStatus(seasonId);
     if (res case Success(:final response)) {
       isFollowed.value = response['follow'] == 1;
@@ -481,7 +492,7 @@ class PgcIntroController extends CommonIntroController {
   }
 
   @override
-  void queryVideoIntro([EpisodeItem? episode]) {
+  Future<void> queryVideoIntro([EpisodeItem? episode]) async {
     episode ??= findEpisode(cid.value);
     videoDetail
       ..value.title = episode.showTitle
