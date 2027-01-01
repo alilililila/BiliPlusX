@@ -137,6 +137,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.plPlayerController.enableVerticalExpand;
 
   bool _contentReady = false;
+
+  /// 首帧先只搭播放器骨架，简介/评论/弹幕层延后一帧再挂，拆分单帧构建成本
+  bool _detailReady = false;
   Animation<double>? _routeAnimation;
 
   bool get enableTabletPlayerImmersion => Pref.tabletPlayerImmersion;
@@ -514,6 +517,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     _routeAnimation = animation;
     if (animation == null) {
       _contentReady = true;
+      _scheduleDetailReady();
       return;
     }
     animation.addStatusListener(_onRouteStatus);
@@ -523,7 +527,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           !_contentReady &&
           identical(_routeAnimation, animation) &&
           animation.status == AnimationStatus.completed) {
-        setState(() => _contentReady = true);
+        _markContentReady();
       }
     });
   }
@@ -533,10 +537,23 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       // 等动画最后一帧提交完再构建视频页内容
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && !_contentReady) {
-          setState(() => _contentReady = true);
+          _markContentReady();
         }
       });
     }
+  }
+
+  void _markContentReady() {
+    setState(() => _contentReady = true);
+    _scheduleDetailReady();
+  }
+
+  void _scheduleDetailReady() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_detailReady) {
+        setState(() => _detailReady = true);
+      }
+    });
   }
 
   bool removeAppBar(bool isFullScreen) =>
@@ -600,27 +617,29 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 shouldShowSeasonPanel: shouldShowSeasonPanel,
               ),
               Expanded(
-                child: wrapTabContent(
-                  tabBarView(
-                    hitTestBehavior: .translucent,
-                    controller: videoDetailController.tabCtr,
-                    children: [
-                      videoIntro(needCtr: false, expandable: true),
-                      if (videoDetailController.showReply)
-                        videoReplyPanel(isNested: true),
-                      if (shouldShowSeasonPanel) seasonPanel,
-                    ],
-                  ),
-                  // 竖屏：简介/评论滚整页，播放列表滚自身列表
-                  resolveCtr: () {
-                    final idx = videoDetailController.tabCtr.index;
-                    return shouldShowSeasonPanel &&
-                            idx ==
-                                (videoDetailController.showReply ? 2 : 1)
-                        ? _seasonScrollCtr()
-                        : videoDetailController.nestedScrollController;
-                  },
-                ),
+                child: _detailReady
+                    ? wrapTabContent(
+                        tabBarView(
+                          hitTestBehavior: .translucent,
+                          controller: videoDetailController.tabCtr,
+                          children: [
+                            videoIntro(needCtr: false, expandable: true),
+                            if (videoDetailController.showReply)
+                              videoReplyPanel(isNested: true),
+                            if (shouldShowSeasonPanel) seasonPanel,
+                          ],
+                        ),
+                        // 竖屏：简介/评论滚整页，播放列表滚自身列表
+                        resolveCtr: () {
+                          final idx = videoDetailController.tabCtr.index;
+                          return shouldShowSeasonPanel &&
+                                  idx ==
+                                      (videoDetailController.showReply ? 2 : 1)
+                              ? _seasonScrollCtr()
+                              : videoDetailController.nestedScrollController;
+                        },
+                      )
+                    : const SizedBox.shrink(),
               ),
             ],
           ),
@@ -896,6 +915,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               ),
               danmuWidget: isPipMode && pipNoDanmaku
                   ? null
+                  : !_detailReady
+                  ? const SizedBox.shrink()
                   : Obx(
                       () => AnimatedOpacity(
                         opacity: plPlayerController!.enableShowDanmaku.value
@@ -967,84 +988,90 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           layoutType: layoutType,
           appBar: removeAppBar(isFullScreen) ? null : appBar,
           player: videoPlayer(isPipMode),
-          body: MiniScaffold(
-            key: videoDetailController.childKey,
-            body: ScaffoldLayout(
-              appBar: buildTabBar(
-                introText: switch (layoutType) {
-                  .HLH => '相关视频',
-                  _ => null,
-                },
-                showIntro: switch (layoutType) {
-                  .HLV => false,
-                  .HLH => videoDetailController.isFileSource ? true : showIntro,
-                  _ => true,
-                },
-                needIndicator: switch (layoutType) {
-                  .HS => false,
-                  _ => true,
-                },
-                shouldShowSeasonPanel: shouldShowSeasonPanel,
-              ),
-              body: layoutType == .HS
-                  ? Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: videoIntro(expandable: true)),
-                        if (videoDetailController.showReply)
-                          Expanded(child: videoReplyPanel()),
-                        if (shouldShowSeasonPanel) Expanded(child: seasonPanel),
-                      ],
-                    )
-                  : wrapTabContent(
-                      tabBarView(
-                        controller: videoDetailController.tabCtr,
-                        children: [
-                          ?switch (layoutType) {
-                            .HLH =>
-                              videoDetailController.isFileSource
-                                  ? localIntroPanel()
-                                  : showIntro
-                                  ? KeepAliveWrapper(
-                                      child: CustomScrollView(
-                                        key: const PageStorageKey(
-                                          CommonIntroController,
-                                        ),
-                                        controller: videoDetailController
-                                            .effectiveIntroScrollCtr,
-                                        slivers: [
-                                          RelatedVideoPanel(
-                                            key: videoRelatedKey,
-                                            heroTag: heroTag,
-                                          ),
-                                        ],
-                                      ),
-                                    )
-                                  : null,
-                            .SH || .SV => videoIntro(expandable: true),
-                            .HS || .HLV || .V => null,
-                          },
-                          if (videoDetailController.showReply)
-                            videoReplyPanel(),
-                          if (shouldShowSeasonPanel) seasonPanel,
-                        ],
-                      ),
-                      resolveCtr: _landscapeTabScrollCtr,
+          body: _detailReady
+              ? MiniScaffold(
+                  key: videoDetailController.childKey,
+                  body: ScaffoldLayout(
+                    appBar: buildTabBar(
+                      introText: switch (layoutType) {
+                        .HLH => '相关视频',
+                        _ => null,
+                      },
+                      showIntro: switch (layoutType) {
+                        .HLV => false,
+                        .HLH =>
+                          videoDetailController.isFileSource ? true : showIntro,
+                        _ => true,
+                      },
+                      needIndicator: switch (layoutType) {
+                        .HS => false,
+                        _ => true,
+                      },
+                      shouldShowSeasonPanel: shouldShowSeasonPanel,
                     ),
-            ),
-          ),
+                    body: layoutType == .HS
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(child: videoIntro(expandable: true)),
+                              if (videoDetailController.showReply)
+                                Expanded(child: videoReplyPanel()),
+                              if (shouldShowSeasonPanel)
+                                Expanded(child: seasonPanel),
+                            ],
+                          )
+                        : wrapTabContent(
+                            tabBarView(
+                              controller: videoDetailController.tabCtr,
+                              children: [
+                                ?switch (layoutType) {
+                                  .HLH =>
+                                    videoDetailController.isFileSource
+                                        ? localIntroPanel()
+                                        : showIntro
+                                        ? KeepAliveWrapper(
+                                            child: CustomScrollView(
+                                              key: const PageStorageKey(
+                                                CommonIntroController,
+                                              ),
+                                              controller: videoDetailController
+                                                  .effectiveIntroScrollCtr,
+                                              slivers: [
+                                                RelatedVideoPanel(
+                                                  key: videoRelatedKey,
+                                                  heroTag: heroTag,
+                                                ),
+                                              ],
+                                            ),
+                                          )
+                                        : null,
+                                  .SH || .SV => videoIntro(expandable: true),
+                                  .HS || .HLV || .V => null,
+                                },
+                                if (videoDetailController.showReply)
+                                  videoReplyPanel(),
+                                if (shouldShowSeasonPanel) seasonPanel,
+                              ],
+                            ),
+                            resolveCtr: _landscapeTabScrollCtr,
+                          ),
+                  ),
+                )
+              : const SizedBox.shrink(),
           padding: padding,
           isPortrait: isPortrait,
           isFullScreen: isFullScreen || isPipMode,
-          intro: switch (layoutType) {
-            .HLH when !videoDetailController.isFileSource => videoIntro(
-              needRelated: false,
-              needCtr: false,
-              expandable: false,
-            ),
-            .HLV => videoIntro(expandable: true),
-            _ => null,
-          },
+          intro: !_detailReady
+              ? null
+              : switch (layoutType) {
+                  .HLH when !videoDetailController.isFileSource => videoIntro(
+                    needRelated: false,
+                    needCtr: false,
+                    expandable: false,
+                  ),
+                  .HLV => videoIntro(expandable: true),
+                  _ => null,
+                },
         );
       },
     );
@@ -1058,8 +1085,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       double width =
           (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
       if (layoutWidth >= 560) {
-        width = layoutWidth -
-            (layoutWidth - width).clamp(280.0, 425.0).toDouble();
+        width =
+            layoutWidth - (layoutWidth - width).clamp(280.0, 425.0).toDouble();
       }
       final videoWidth = isFullScreen ? layoutWidth : width;
       final videoHeight = isFullScreen
@@ -1104,24 +1131,26 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                           shouldShowSeasonPanel: shouldShowSeasonPanel,
                         ),
                         Expanded(
-                          child: wrapTabContent(
-                            tabBarView(
-                              controller: videoDetailController.tabCtr,
-                              children: [
-                                videoIntro(
-                                  width: introWidth,
-                                  height: introHeight,
-                                  isHorizontal: false,
-                                  compact: true,
-                                  expandable: true,
-                                ),
-                                if (videoDetailController.showReply)
-                                  videoReplyPanel(),
-                                if (shouldShowSeasonPanel) seasonPanel,
-                              ],
-                            ),
-                            resolveCtr: _landscapeTabScrollCtr,
-                          ),
+                          child: _detailReady
+                              ? wrapTabContent(
+                                  tabBarView(
+                                    controller: videoDetailController.tabCtr,
+                                    children: [
+                                      videoIntro(
+                                        width: introWidth,
+                                        height: introHeight,
+                                        isHorizontal: false,
+                                        compact: true,
+                                        expandable: true,
+                                      ),
+                                      if (videoDetailController.showReply)
+                                        videoReplyPanel(),
+                                      if (shouldShowSeasonPanel) seasonPanel,
+                                    ],
+                                  ),
+                                  resolveCtr: _landscapeTabScrollCtr,
+                                )
+                              : const SizedBox.shrink(),
                         ),
                       ],
                     ),
@@ -1160,7 +1189,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           double width =
               (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
           if (layoutWidth >= 560) {
-            width = layoutWidth -
+            width =
+                layoutWidth -
                 (layoutWidth - width).clamp(280.0, 425.0).toDouble();
           }
           return ColoredBox(
