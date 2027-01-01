@@ -784,7 +784,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   Future<void>? _prewarmFuture;
 
-  /// 入场转场期间预热 mpv 引擎与 VideoController，避免页面构建首帧时才创建纹理
+  /// 转场结束、地址仍在请求时尽早创建 mpv 引擎与 VideoController，与网络等待并行
   void prewarmPlayer() {
     if (_videoPlayerController != null ||
         _prewarmFuture != null ||
