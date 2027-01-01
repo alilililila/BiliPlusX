@@ -117,7 +117,7 @@ class PLVideoPlayer extends StatefulWidget {
 
 class _PLVideoPlayerState extends State<PLVideoPlayer>
     with WidgetsBindingObserver, TickerProviderStateMixin {
-  late final VideoController videoController;
+  VideoController get videoController => plPlayerController.videoController!;
   late final toolbarAnimCtr = widget.toolbarAnimCtr;
   late final introController = widget.introController!;
   late final pgcController = introController as PgcIntroController;
@@ -258,7 +258,9 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
 
     _transformationController = TransformationController();
 
-    videoController = plPlayerController.videoController!;
+    plPlayerController.videoControllerChanged.addListener(
+      _onVideoControllerChanged,
+    );
 
     if (PlatformUtils.isMobile) {
       Future.microtask(() async {
@@ -387,8 +389,15 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
     plPlayerController.brightness.value = value;
   }
 
+  void _onVideoControllerChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    plPlayerController.videoControllerChanged.removeListener(
+      _onVideoControllerChanged,
+    );
     removeObserverMobile(this);
     _danmakuListener?.cancel();
     _tapGestureRecognizer.dispose();
@@ -2293,6 +2302,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
               final video = _FirstFrameGuard(
                 controller: plPlayerController.videoController!,
                 child: simpleVideo(
+                  key: ValueKey(plPlayerController.videoController),
                   controller: plPlayerController.videoController!,
                   aspectRatio: videoFit.aspectRatio,
                 ),

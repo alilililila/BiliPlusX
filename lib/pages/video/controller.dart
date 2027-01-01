@@ -1001,6 +1001,7 @@ class VideoDetailController extends GetxController
       volume: volume,
       autoFullScreenFlag: autoFullScreenFlag,
       rotate: _rotate,
+      ownerTag: heroTag,
     );
     PerfProbe.I.mark('dsDone');
 

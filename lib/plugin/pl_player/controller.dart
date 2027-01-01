@@ -57,7 +57,8 @@ import 'package:PiliPlus/utils/video_utils.dart';
 import 'package:archive/archive.dart' show getCrc32;
 import 'package:canvas_danmaku/canvas_danmaku.dart';
 import 'package:easy_debounce/easy_throttle.dart';
-import 'package:flutter/foundation.dart' show clampDouble, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show ValueNotifier, clampDouble, kDebugMode;
 import 'package:flutter/services.dart'
     show DeviceOrientation, HapticFeedback, KeyDownEvent;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
@@ -80,6 +81,15 @@ typedef PlayOwner = ({String tag, Type? type});
 class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   Player? _videoPlayerController;
   VideoController? _videoController;
+
+  /// 换新播放器后画面控制器变更，通知播放器视图重建绑定
+  final videoControllerChanged = ValueNotifier<VideoController?>(null);
+
+  /// 当前播放器是否已加载过媒体，以及属于哪个页面（heroTag）
+  bool _hasMedia = false;
+  String? _ownerTag;
+  Player? _retiredPlayer;
+  Timer? _retireTimer;
 
   static PlPlayerController? _instance;
 
@@ -199,6 +209,18 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
 
   /// [videoController] instance of Player
   VideoController? get videoController => _videoController;
+
+  /// 旧播放器等新页起播后再释放，别把释放动作挤进起播帧
+  void _retirePlayer(Player player) {
+    _retireTimer?.cancel();
+    _retiredPlayer?.dispose();
+    _retiredPlayer = player;
+    _retireTimer = Timer(const Duration(milliseconds: 300), () {
+      _retireTimer = null;
+      _retiredPlayer?.dispose();
+      _retiredPlayer = null;
+    });
+  }
 
   bool isMuted = false;
 
@@ -781,6 +803,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         return;
       }
       _videoPlayerController = player;
+      if (_videoController != null) {
+        videoControllerChanged.value = _videoController;
+      }
       PerfProbe.I.mark('prewarm');
     } catch (err, stackTrace) {
       _removeListeners();
@@ -823,6 +848,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     Volume? volume,
     bool autoFullScreenFlag = false,
     int? rotate,
+    String? ownerTag,
   }) async {
     try {
       _processing = true;
@@ -869,6 +895,17 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       if (_playerCount == 0) {
         return;
       }
+      // 从另一个视频页（相关视频/直播等）跳来时旧实例还在播旧视频：直接复用会让
+      // mpv open 同步阻塞主线程拖慢起播，改为新建空闲播放器接管，旧实例延后释放
+      final oldPlayer = _videoPlayerController;
+      if (oldPlayer != null && _hasMedia && _ownerTag != ownerTag) {
+        PerfProbe.I.mark('retire');
+        _videoPlayerController = null;
+        _hasMedia = false;
+        _removeListeners();
+        _retirePlayer(oldPlayer);
+      }
+      _ownerTag = ownerTag;
       // 配置Player 音轨、字幕等等
       await _createVideoController(dataSource, seekTo, volume, rotate);
       PerfProbe.I.mark('vcCreated');
@@ -991,9 +1028,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       PlatformUtils.isMobile ? Pref.playerVolume / 100 : volume.value,
     );
 
-    assert(_videoController == null);
-
-    _videoController = await VideoController.create(
+    final videoController = await VideoController.create(
       player,
       configuration: VideoControllerConfiguration(
         enableHardwareAcceleration: hwdec != null,
@@ -1004,6 +1039,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
         hwdec: hwdec,
       ),
     );
+    _videoController = videoController;
 
     if (Platform.isAndroid) {
       // Avoid sizing the surface using mpv's idle window between media loads.
@@ -1053,6 +1089,9 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       }
       _videoPlayerController = player;
       freshPlayer = true;
+      if (_videoController != null) {
+        videoControllerChanged.value = _videoController;
+      }
     } else if (!hadPlayer) {
       // 复用转场期间预热好的播放器
       freshPlayer = true;
@@ -1098,6 +1137,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
       await audioSessionHandler?.setActive(true);
     }
     PerfProbe.I.mark('openReq');
+    _hasMedia = true;
     await player.open(
       Media(
         video,
@@ -2107,6 +2147,12 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     if (kDebugMode) {
       debugPrint('dispose player');
     }
+    _retireTimer?.cancel();
+    _retireTimer = null;
+    _retiredPlayer?.dispose();
+    _retiredPlayer = null;
+    _hasMedia = false;
+    _ownerTag = null;
     _videoPlayerController?.dispose();
     _videoPlayerController = null;
     _videoController = null;

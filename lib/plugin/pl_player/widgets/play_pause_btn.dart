@@ -23,19 +23,28 @@ class PlayOrPauseButton extends StatefulWidget {
 class PlayOrPauseButtonState extends State<PlayOrPauseButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController controller;
-  late final StreamSubscription<bool> subscription;
-  late Player player;
+  StreamSubscription<bool>? subscription;
+  Player? player;
 
   @override
   void initState() {
     super.initState();
-    player = widget.plPlayerController.videoPlayerController!;
     controller = AnimationController(
       vsync: this,
-      value: player.state.playing ? 1 : 0,
+      value: 0,
       duration: const Duration(milliseconds: 200),
     );
-    subscription = player.stream.playing.listen((playing) {
+    widget.plPlayerController.videoControllerChanged.addListener(_bindPlayer);
+    _bindPlayer();
+  }
+
+  void _bindPlayer() {
+    final next = widget.plPlayerController.videoPlayerController;
+    if (next == null || identical(next, player)) return;
+    subscription?.cancel();
+    player = next;
+    controller.value = next.state.playing ? 1 : 0;
+    subscription = next.stream.playing.listen((playing) {
       if (playing) {
         controller.forward();
       } else {
@@ -46,7 +55,8 @@ class PlayOrPauseButtonState extends State<PlayOrPauseButton>
 
   @override
   void dispose() {
-    subscription.cancel();
+    widget.plPlayerController.videoControllerChanged.removeListener(_bindPlayer);
+    subscription?.cancel();
     controller.dispose();
     super.dispose();
   }
@@ -61,7 +71,7 @@ class PlayOrPauseButtonState extends State<PlayOrPauseButton>
         onTap: widget.plPlayerController.onDoubleTapCenter,
         child: Center(
           child: AnimatedIcon(
-            semanticLabel: player.state.playing ? '暂停' : '播放',
+            semanticLabel: (player?.state.playing ?? false) ? '暂停' : '播放',
             progress: controller,
             icon: AnimatedIcons.play_pause,
             color: Colors.white,
