@@ -50,7 +50,6 @@ class ProgressBar extends LeafRenderObjectWidget {
     required this.progressBarColor,
     required this.bufferedBarColor,
     this.thumbRadius = 10.0,
-    required this.thumbColor,
     required this.thumbGlowColor,
     this.thumbGlowRadius = 30.0,
     this.thumbCanPaintOutsideBar = true,
@@ -150,21 +149,13 @@ class ProgressBar extends LeafRenderObjectWidget {
   /// a shade darker than [baseBarColor].
   final Color bufferedBarColor;
 
-  /// The radius of the circle for the moveable progress bar thumb.
+  /// The radius of the thumb.
   final double thumbRadius;
 
-  /// The color of the circle for the moveable progress bar thumb.
-  ///
-  /// By default it is your theme's primary color.
-  final Color thumbColor;
-
   /// The color of the pressed-down effect of the moveable progress bar thumb.
-  ///
-  /// By default it is [thumbColor] with an alpha value of 80.
   final Color thumbGlowColor;
 
-  /// The radius of the circle for the pressed-down effect of the moveable
-  /// progress bar thumb.
+  /// The radius of the pressed-down effect of the moveable progress bar thumb.
   ///
   /// By default it is 30.
   final double thumbGlowRadius;
@@ -205,7 +196,6 @@ class ProgressBar extends LeafRenderObjectWidget {
       progressBarColor: progressBarColor,
       bufferedBarColor: bufferedBarColor,
       thumbRadius: thumbRadius,
-      thumbColor: thumbColor,
       thumbGlowColor: thumbGlowColor,
       thumbGlowRadius: thumbGlowRadius,
       thumbCanPaintOutsideBar: thumbCanPaintOutsideBar,
@@ -232,7 +222,6 @@ class ProgressBar extends LeafRenderObjectWidget {
       ..progressBarColor = progressBarColor
       ..bufferedBarColor = bufferedBarColor
       ..thumbRadius = thumbRadius
-      ..thumbColor = thumbColor
       ..thumbGlowColor = thumbGlowColor
       ..thumbGlowRadius = thumbGlowRadius
       ..thumbCanPaintOutsideBar = thumbCanPaintOutsideBar
@@ -280,7 +269,6 @@ class ProgressBar extends LeafRenderObjectWidget {
       ..add(ColorProperty('progressBarColor', progressBarColor))
       ..add(ColorProperty('bufferedBarColor', bufferedBarColor))
       ..add(DoubleProperty('thumbRadius', thumbRadius))
-      ..add(ColorProperty('thumbColor', thumbColor))
       ..add(ColorProperty('thumbGlowColor', thumbGlowColor))
       ..add(DoubleProperty('thumbGlowRadius', thumbGlowRadius))
       ..add(
@@ -358,7 +346,6 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
     required this._progressBarColor,
     required this._bufferedBarColor,
     double thumbRadius = 20.0,
-    required this._thumbColor,
     required this._thumbGlowColor,
     double thumbGlowRadius = 30.0,
     this._thumbCanPaintOutsideBar = true,
@@ -593,16 +580,7 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
     markNeedsPaint();
   }
 
-  /// The color of the moveable thumb.
-  Color get thumbColor => _thumbColor;
-  Color _thumbColor;
-  set thumbColor(Color value) {
-    if (_thumbColor == value) return;
-    _thumbColor = value;
-    markNeedsPaint();
-  }
-
-  /// The length of the radius for the circular thumb.
+  /// The length of the radius for the thumb.
   double get thumbRadius => _thumbRadius;
   double _thumbRadius;
   set thumbRadius(double value) {
@@ -770,7 +748,6 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
   }
 
   void _drawThumb(Canvas canvas, Size localSize) {
-    final thumbPaint = Paint()..color = thumbColor;
     final barCapRadius = _barHeight / 2;
     final availableWidth = localSize.width - _barHeight;
     var thumbDx = _thumbValue * availableWidth + barCapRadius;
@@ -785,7 +762,60 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
     // else if (_hoverDx != null) {
     //   _drawHoverIndicator(canvas, localSize, _hoverDx!, thumbPaint);
     // }
-    canvas.drawCircle(center, thumbRadius, thumbPaint);
+    _drawThumbIcon(canvas, center);
+  }
+
+  static final _thumbFillPaint = Paint()..color = Colors.white;
+  static final _thumbStrokePaint = Paint()
+    ..color = const Color(0xFF333333)
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = 1.5;
+  static final _thumbDetailPaint = Paint()..color = const Color(0xFF333333);
+
+  void _drawThumbIcon(Canvas canvas, Offset center) {
+    final scale = _thumbRadius / 7.75;
+    canvas
+      ..save()
+      ..translate(center.dx, center.dy + 1.65 * scale)
+      ..scale(scale);
+
+    void capsule(
+      double dx,
+      double dy,
+      double width,
+      double height,
+      double angle,
+    ) {
+      canvas
+        ..save()
+        ..translate(dx, dy)
+        ..rotate(angle)
+        ..drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset.zero,
+              width: width,
+              height: height,
+            ),
+            Radius.circular(width / 2),
+          ),
+          _thumbDetailPaint,
+        )
+        ..restore();
+    }
+
+    capsule(-3.216, -7.156, 1.5, 4, -0.755);
+    capsule(3.264, -7.178, 1.5, 4, 0.725);
+    final body = RRect.fromRectAndRadius(
+      const Rect.fromLTRB(-7, -5.5, 7, 5.5),
+      const Radius.circular(2.5),
+    );
+    canvas
+      ..drawRRect(body, _thumbFillPaint)
+      ..drawRRect(body, _thumbStrokePaint);
+    capsule(-2.607, -0.038, 1.75, 4, 0);
+    capsule(2.503, -0.038, 1.8, 4, 0);
+    canvas.restore();
   }
 
   static const _kIndicatorX = 6.0;

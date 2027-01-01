@@ -545,7 +545,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         tooltip: '上一集',
         icon: const Icon(
           Icons.skip_previous,
-          size: 22,
+          size: 24,
           color: Colors.white,
         ),
         onTap: () {
@@ -562,7 +562,7 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
         tooltip: '下一集',
         icon: const Icon(
           Icons.skip_next,
-          size: 22,
+          size: 24,
           color: Colors.white,
         ),
         onTap: () {

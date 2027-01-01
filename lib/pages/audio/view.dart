@@ -759,7 +759,6 @@ class _AudioPageState extends State<AudioPage> {
         baseBarColor: baseBarColor,
         progressBarColor: primary,
         bufferedBarColor: Colors.transparent,
-        thumbColor: primary,
         thumbGlowColor: thumbGlowColor,
         thumbGlowRadius: 0,
         thumbRadius: 6,

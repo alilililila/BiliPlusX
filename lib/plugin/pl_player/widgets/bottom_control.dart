@@ -101,7 +101,6 @@ class BottomControl extends StatelessWidget {
                         progressBarColor: primary,
                         baseBarColor: const Color(0x33FFFFFF),
                         bufferedBarColor: bufferedBarColor,
-                        thumbColor: primary,
                         thumbGlowColor: thumbGlowColor,
                         barHeight: 3.5,
                         thumbRadius: 7,
