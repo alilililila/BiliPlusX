@@ -1,6 +1,6 @@
 import 'dart:async' show StreamSubscription, Timer, unawaited;
 import 'dart:convert' show ascii, utf8;
-import 'dart:io' show Platform;
+import 'dart:io' show HttpClient, Platform;
 import 'dart:math' show max, min;
 import 'dart:ui' as ui;
 
@@ -1116,6 +1116,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     };
 
     String video = dataSource.videoSource;
+    if (!isLive) _probeCdn(video, dataSource.audioSource);
     if (dataSource.audioSource case final audio? when (audio.isNotEmpty)) {
       if (onlyPlayAudio.value) {
         video = audio;
@@ -1153,8 +1154,48 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
     PerfProbe.I.mark('openRet');
   }
 
-  Future<void>? refreshPlayer() {
-    if (dataSource is FileSource) {
+  /// 诊断：并发探测实际使用的 CDN 首包耗时，不阻塞 open
+  static void _probeCdn(String video, String? audio) {
+    String label(String u) => Uri.parse(u).host.split('.').first;
+    PerfProbe.I.mark('vh:${label(video)}');
+    unawaited(_probeNet(video, 'nv'));
+    if (audio != null && audio.isNotEmpty) {
+      final al = label(audio);
+      if (al != label(video)) PerfProbe.I.mark('ah:$al');
+      unawaited(_probeNet(audio, 'na'));
+    }
+    final uri = Uri.tryParse(video);
+    if (uri != null && uri.path.contains('/upgcxcode/')) {
+      unawaited(_probeNet(
+        uri.replace(host: 'upos-sz-mirrorcos.bilivideo.com', port: 443).toString(),
+        'nvc',
+      ));
+      unawaited(_probeNet(
+        uri.replace(host: 'upos-sz-mirrorhw.bilivideo.com', port: 443).toString(),
+        'nvh',
+      ));
+    }
+  }
+
+  static Future<void> _probeNet(String url, String label) async {
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final req = await client.getUrl(Uri.parse(url));
+      req.headers
+        ..set('User-Agent', BrowserUa.pc)
+        ..set('Referer', HttpString.baseUrl)
+        ..set('Range', 'bytes=0-0');
+      final res = await req.close();
+      PerfProbe.I.mark(label);
+      unawaited(res.listen(null).cancel());
+    } catch (_) {
+      PerfProbe.I.mark('${label}E');
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  Future<void>? refreshPlayer() {    if (dataSource is FileSource) {
       return null;
     }
     if (_videoPlayerController case final ctr? when (ctr.current.isNotEmpty)) {
