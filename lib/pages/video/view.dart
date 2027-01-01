@@ -536,6 +536,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     animation.addStatusListener(_onRouteStatus);
     // 首帧前动画状态可能暂时为 completed，等首帧后再判断无动画路由
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      PerfProbe.I.mark('firstPF:${animation.status.name}');
       if (mounted &&
           !_contentReady &&
           identical(_routeAnimation, animation) &&

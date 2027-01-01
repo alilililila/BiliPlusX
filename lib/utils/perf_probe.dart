@@ -34,23 +34,22 @@ class PerfProbe {
 
   void _add(String line) {
     _lines.add(line);
-    if (_lines.length > 10) _lines.removeAt(0);
+    if (_lines.length > 34) _lines.removeAt(0);
     text.value = _lines.join('\n');
   }
 
   void _onTimings(List<ui.FrameTiming> timings) {
     if (!_active) return;
-    final startWall =
-        DateTime.now().microsecondsSinceEpoch - _sw.elapsedMicroseconds;
+    final deliverMs = _sw.elapsedMilliseconds;
     for (final t in timings) {
       final build = t.buildDuration.inMicroseconds / 1000;
       final raster = t.rasterDuration.inMicroseconds / 1000;
-      if (build < 5 && raster < 8) continue;
-      final start = t.timestampInMicroseconds(ui.FramePhase.buildStart);
-      final relStart = ((start - startWall) / 1000).round();
-      final relEnd = ((start + t.totalSpan.inMicroseconds - startWall) / 1000)
-          .round();
-      _add('F$relStart-$relEnd b${build.round()} r${raster.round()}');
+      final total = t.totalSpan.inMicroseconds / 1000;
+      if (build < 4 && raster < 6 && total < 12) continue;
+      final startRel = deliverMs - total.round();
+      _add(
+        'F~$startRel(${total.round()}) b${build.round()} r${raster.round()}',
+      );
     }
   }
 }
@@ -68,12 +67,12 @@ class PerfProbeOverlay extends StatelessWidget {
             : Container(
                 color: const Color(0x99000000),
                 padding: const EdgeInsets.all(4),
-                constraints: const BoxConstraints(maxWidth: 460),
+                constraints: const BoxConstraints(maxWidth: 560),
                 child: Text(
                   s,
                   style: const TextStyle(
                     color: Colors.white,
-                    fontSize: 11,
+                    fontSize: 10,
                     height: 1.2,
                     fontFamily: 'monospace',
                   ),

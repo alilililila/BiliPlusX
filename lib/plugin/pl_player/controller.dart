@@ -771,6 +771,7 @@ class PlPlayerController with BlockConfigMixin, AudioNormalizationMixin {
   }
 
   Future<void> _doPrewarmPlayer() async {
+    PerfProbe.I.mark('prewarmStart');
     try {
       final player = await _initPlayer();
       if (_playerCount == 0) {

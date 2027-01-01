@@ -1092,6 +1092,7 @@ class VideoDetailController extends GetxController
       preferCodecs = isWiFi ? Pref.preferCodecs : Pref.preferCodecsCellular;
     }
 
+    PerfProbe.I.mark('urlReq');
     final result = await _getVideoUrl(VideoQuality.hdrVivid.code);
     PerfProbe.I.mark('urlResp');
 
