@@ -2,6 +2,7 @@ import 'dart:convert' show utf8;
 import 'dart:io' show Platform;
 import 'dart:typed_data' show Uint8List;
 
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/button/icon_button.dart';
 import 'package:PiliPlus/common/widgets/dialog/report.dart';
 import 'package:PiliPlus/common/widgets/dialog/simple_dialog_option.dart';
@@ -47,6 +48,7 @@ import 'package:PiliPlus/utils/image_utils.dart';
 import 'package:PiliPlus/utils/ios/pip_helper.dart';
 import 'package:PiliPlus/utils/page_utils.dart';
 import 'package:PiliPlus/utils/platform_utils.dart';
+import 'package:PiliPlus/utils/request_utils.dart';
 import 'package:PiliPlus/utils/storage.dart';
 import 'package:PiliPlus/utils/storage_key.dart';
 import 'package:PiliPlus/utils/storage_pref.dart';
@@ -1941,11 +1943,9 @@ class HeaderControlState extends State<HeaderControl>
           child: Obx(
             () => ActionItem(
               expand: false,
-              icon: const Icon(
-                FontAwesomeIcons.thumbsUp,
-                color: Colors.white,
-              ),
-              selectIcon: const Icon(FontAwesomeIcons.solidThumbsUp),
+              color: Colors.white,
+              iconBuilder: BiliActionIcons.like,
+              selectIconBuilder: BiliActionIcons.like,
               selectStatus: introController.hasLike.value,
               semanticsLabel: '点赞',
               animation: introController.tripleAnimation,
@@ -1968,12 +1968,10 @@ class HeaderControlState extends State<HeaderControl>
           child: Obx(
             () => ActionItem(
               expand: false,
+              color: Colors.white,
               animation: introController.tripleAnimation,
-              icon: const Icon(
-                FontAwesomeIcons.b,
-                color: Colors.white,
-              ),
-              selectIcon: const Icon(FontAwesomeIcons.b),
+              iconBuilder: BiliActionIcons.coin,
+              selectIconBuilder: BiliActionIcons.coin,
               onTap: introController.actionCoinVideo,
               selectStatus: introController.hasCoin,
               semanticsLabel: '投币',
@@ -1986,12 +1984,10 @@ class HeaderControlState extends State<HeaderControl>
           child: Obx(
             () => ActionItem(
               expand: false,
+              color: Colors.white,
               animation: introController.tripleAnimation,
-              icon: const Icon(
-                FontAwesomeIcons.star,
-                color: Colors.white,
-              ),
-              selectIcon: const Icon(FontAwesomeIcons.solidStar),
+              iconBuilder: BiliActionIcons.fav,
+              selectIconBuilder: BiliActionIcons.fav,
               onTap: () => introController.showFavBottomSheet(context),
               onLongPress: () => introController.showFavBottomSheet(
                 context,
@@ -2007,7 +2003,11 @@ class HeaderControlState extends State<HeaderControl>
           height: btnHeight,
           child: ActionItem(
             expand: false,
-            icon: const Icon(CustomIcons.download, color: Colors.white),
+            icon: const Icon(
+              CustomIcons.download,
+              color: Colors.white,
+              size: BiliActionIcons.defaultSize,
+            ),
             onTap: () => videoDetailCtr.onDownload(context),
             text: '缓存',
             semanticsLabel: '缓存',
@@ -2018,18 +2018,41 @@ class HeaderControlState extends State<HeaderControl>
           height: btnHeight,
           child: ActionItem(
             expand: false,
-            icon: const Icon(
-              FontAwesomeIcons.shareFromSquare,
-              color: Colors.white,
-            ),
+            color: Colors.white,
+            iconBuilder: (c) =>
+                BiliActionIcons.share(c, semanticsLabel: '转发'),
             onTap: () => introController.actionShareVideo(context),
+            onLongPress: () {
+              if (!Pref.enableQuickShare) {
+                SmartDialog.showToast('快速分享功能未开启');
+                return;
+              }
+              try {
+                final videoDetail = introController.videoDetail.value;
+                final content = {
+                  "id": videoDetail.aid!.toString(),
+                  "title": videoDetail.title!,
+                  "headline": videoDetail.title!,
+                  "source": 5,
+                  "thumb": videoDetail.pic!,
+                  "author": videoDetail.owner!.name!,
+                  "author_id": videoDetail.owner!.mid!.toString(),
+                };
+                RequestUtils.pmShare(
+                  receiverId: Pref.quickShareId ?? 1004428694,
+                  content: content,
+                );
+                SmartDialog.showToast('快速分享成功');
+              } catch (e) {
+                SmartDialog.showToast('快速分享失败：${e.toString()}');
+              }
+            },
             semanticsLabel: '分享',
           ),
         ),
       ],
     );
   }
-
   @override
   Widget build(BuildContext context) {
     final isFullScreen = this.isFullScreen;

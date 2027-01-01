@@ -544,29 +544,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       videoDetailController.removeSafeArea ||
       (isWindowMode && isFullScreen && !isPortrait);
 
-  Widget _buildAppBar() {
-    final scrollRatio = videoDetailController.scrollRatio.value;
-    final brightness = colorScheme.brightness;
-    final Brightness statusBarBrightness;
-    final Brightness statusBarIconBrightness;
-    final backgroundColor = isPortrait && scrollRatio > 0
-        ? Color.lerp(Colors.black, colorScheme.surface, scrollRatio)!
-        : Colors.black;
-    if (isPortrait && scrollRatio >= 0.5) {
-      statusBarBrightness = brightness;
-      statusBarIconBrightness = brightness.reverse;
-    } else {
-      statusBarBrightness = .dark;
-      statusBarIconBrightness = .light;
-    }
-    return SimpleAppBar(
-      height: padding.top,
-      backgroundColor: backgroundColor,
-      brightness: brightness,
-      statusBarBrightness: statusBarBrightness,
-      statusBarIconBrightness: statusBarIconBrightness,
-    );
-  }
+  Widget _buildAppBar() => SimpleAppBar(
+    height: padding.top,
+    brightness: colorScheme.brightness,
+  );
 
   double _pinnedHeaderSliverHeightBuilder() {
     if (!isShowing) return videoDetailController.lastPinnedHeight;
@@ -600,7 +581,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return VideoVLayout(
       padding: padding,
       isFullScreen: isFullScreen,
-      appBar: PlatformUtils.isDesktop ? null : Obx(_buildAppBar),
+      appBar: PlatformUtils.isDesktop ? null : _buildAppBar(),
       body: ExtendedNestedScrollView(
         onlyOneScrollInBody: true,
         physics: platformClampingPhysics,
@@ -671,16 +652,16 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       spacing: 2,
       mainAxisSize: .min,
       children: [
-        Icon(icon, color: colorScheme.primary),
+        Icon(icon, color: Colors.white),
         Text(
           '$playStat播放',
-          style: TextStyle(color: colorScheme.primary),
+          style: const TextStyle(color: Colors.white),
         ),
       ],
     );
     return PlayerOverlayLayout(
       onPlay: _overlayPlay,
-      color: colorScheme.surface,
+      color: colorScheme.primary,
       onScrollRatioChanged: videoDetailController.scrollRatio.call,
       leading: Row(
         mainAxisSize: .min,
@@ -690,10 +671,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             height: 34,
             child: IconButton(
               tooltip: '返回',
-              icon: Icon(
+              icon: const Icon(
                 FontAwesomeIcons.arrowLeft,
                 size: 15,
-                color: colorScheme.onSurface,
+                color: Colors.white,
               ),
               onPressed: Get.back,
             ),
@@ -703,10 +684,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
             height: 34,
             child: IconButton(
               tooltip: '返回主页',
-              icon: Icon(
+              icon: const Icon(
                 FontAwesomeIcons.house,
                 size: 15,
-                color: colorScheme.onSurface,
+                color: Colors.white,
               ),
               onPressed: videoDetailController.plPlayerController.onCloseAll,
             ),
@@ -715,7 +696,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       ),
       content: playBtn,
       action: videoDetailController.playedTime == null
-          ? _moreBtn(colorScheme.onSurface)
+          ? _moreBtn(Colors.white)
           : SizedBox(
               width: 42,
               height: 34,
@@ -726,10 +707,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 ),
                 onPressed: () =>
                     videoDetailController.onShowSettingSheet?.call(),
-                icon: Icon(
+                icon: const Icon(
                   Icons.more_vert_outlined,
                   size: 19,
-                  color: colorScheme.onSurface,
+                  color: Colors.white,
                 ),
               ),
             ),
@@ -1168,7 +1149,8 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   Widget build(BuildContext context) {
     if (!_contentReady) {
-      return ColoredBox(color: theme.scaffoldBackgroundColor);
+      // 与 bdFun 一致：转场期间视频区域保持纯黑，避免白底闪屏
+      return const ColoredBox(color: Colors.black);
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {
@@ -1263,7 +1245,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
         dividerColor: Colors.transparent,
         controller: videoDetailController.tabCtr,
         indicator: flag ? const BoxDecoration() : null,
-        labelColor: flag ? colorScheme.onSurface : null,
+        labelColor: flag ? colorScheme.primary : null,
         labelStyle:
             TabBarTheme.of(context).labelStyle?.copyWith(fontSize: 13) ??
             const TextStyle(fontSize: 13),
@@ -1341,7 +1323,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               }
             },
             icon: Icon(
-              size: 22,
+              size: 21,
               enableShowDanmaku ? CustomIcons.dm_on : CustomIcons.dm_off,
               color: enableShowDanmaku
                   ? colorScheme.secondary

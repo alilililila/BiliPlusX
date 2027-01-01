@@ -23,17 +23,17 @@ import 'package:PiliPlus/common/widgets/slotted_helper.dart';
 import 'package:flutter/rendering.dart' show BoxHitTestResult;
 import 'package:flutter/widgets.dart';
 
-const _kTabBarHeight = 45.0;
+const _kTabBarHeight = 41.0;
 
 const _kSendBtnWidth = 56.0;
-const _kSendBtnHeight = 32.0;
+const _kSendBtnHeight = 31.0;
 const _kSendBtnC = BoxConstraints.tightFor(
   width: _kSendBtnWidth,
   height: _kSendBtnHeight,
 );
 const _kSendBtnDy = (_kTabBarHeight - _kSendBtnHeight) / 2;
 
-const _kDmBtnSize = 38.0;
+const _kDmBtnSize = 36.0;
 const _kDmBtnC = BoxConstraints.tightFor(
   width: _kDmBtnSize,
   height: _kDmBtnSize,
