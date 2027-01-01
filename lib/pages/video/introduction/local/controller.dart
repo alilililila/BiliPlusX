@@ -14,10 +14,8 @@ import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:get/get.dart';
 
 class LocalIntroController extends CommonIntroController {
-  LocalIntroController({super.deferInit});
-
   @override
-  Future<void> queryVideoIntro() async {}
+  void queryVideoIntro() {}
 
   @override
   int get copyright => throw UnimplementedError();

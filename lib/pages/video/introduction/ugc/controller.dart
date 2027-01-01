@@ -46,8 +46,6 @@ import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UgcIntroController extends CommonIntroController with ReloadMixin {
-  UgcIntroController({super.deferInit});
-
   late final RxBool expand;
   final RxBool status = true.obs;
 

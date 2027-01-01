@@ -89,8 +89,6 @@ class VideoDetailPageV extends StatefulWidget {
 
 class _VideoDetailPageVState extends State<VideoDetailPageV>
     with RouteAware, RouteAwareMixin, WidgetsBindingObserver {
-  Animation<double>? _routeAnimation;
-  bool _contentReady = false;
   final heroTag = Get.arguments['heroTag'];
 
   late final VideoDetailController videoDetailController;
@@ -106,20 +104,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   // dart format off
   CommonIntroController _initIntroCtr() {
     if (videoDetailController.isFileSource) {
-      return localIntroController = Get.put(
-        LocalIntroController(deferInit: true),
-        tag: heroTag,
-      );
+      return localIntroController = Get.put(LocalIntroController(), tag: heroTag);
     } else if (videoDetailController.isUgc) {
-      return ugcIntroController = Get.put(
-        UgcIntroController(deferInit: true),
-        tag: heroTag,
-      );
+      return ugcIntroController = Get.put(UgcIntroController(), tag: heroTag);
     } else {
-      return pgcIntroController = Get.put(
-        PgcIntroController(deferInit: true),
-        tag: heroTag,
-      );
+      return pgcIntroController = Get.put(PgcIntroController(), tag: heroTag);
     }
   }
   // dart format on
@@ -375,7 +364,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
 
   @override
   void dispose() {
-    _routeAnimation?.removeStatusListener(_onAnimationStatus);
     plPlayerController
       ?..removeStatusLister(playerListener)
       ..removePositionListener(positionListener);
@@ -536,46 +524,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     theme = videoDetailController.plPlayerController.darkVideoPage
         ? ThemeUtils.darkTheme
         : Theme.of(context);
-    _listenRouteAnimation();
-  }
-
-  void _listenRouteAnimation() {
-    final animation = ModalRoute.of(context)?.animation;
-    if (identical(animation, _routeAnimation)) return;
-    _routeAnimation?.removeStatusListener(_onAnimationStatus);
-    _routeAnimation = animation;
-    if (animation == null) {
-      _contentReady = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) introController.startInit();
-      });
-      return;
-    }
-    animation.addStatusListener(_onAnimationStatus);
-    // 首帧前动画状态可能暂时为 completed，等首帧后再判断无动画路由
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted &&
-          !_contentReady &&
-          identical(_routeAnimation, animation) &&
-          animation.status == AnimationStatus.completed) {
-        _markContentReady();
-      }
-    });
-  }
-
-  void _markContentReady() {
-    if (_contentReady || !mounted) return;
-    introController.startInit();
-    setState(() => _contentReady = true);
-  }
-
-  void _onAnimationStatus(AnimationStatus status) {
-    if (status == AnimationStatus.completed && !_contentReady && mounted) {
-      // 等动画最后一帧提交后再构建简介和评论，避免挤占转场帧
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _markContentReady();
-      });
-    }
   }
 
   bool removeAppBar(bool isFullScreen) =>
@@ -1826,7 +1774,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   Widget localIntroPanel({
     bool needCtr = true,
   }) {
-    if (!_contentReady) return const SizedBox.shrink();
     return CustomScrollView(
       controller: needCtr
           ? videoDetailController.effectiveIntroScrollCtr
@@ -1853,32 +1800,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     bool needCtr = true,
     bool compact = false,
   }) {
-    if (!_contentReady) return const SizedBox.shrink();
     if (videoDetailController.isFileSource) {
       return localIntroPanel(needCtr: needCtr);
     }
-    return Obx(
-      () => introController.introLoaded.value
-          ? _buildVideoIntroContent(
-              width: width,
-              height: height,
-              isHorizontal: isHorizontal,
-              needRelated: needRelated,
-              needCtr: needCtr,
-              compact: compact,
-            )
-          : const SizedBox.shrink(),
-    );
-  }
 
-  Widget _buildVideoIntroContent({
-    double? width,
-    double? height,
-    bool? isHorizontal,
-    bool needRelated = true,
-    bool needCtr = true,
-    bool compact = false,
-  }) {
     Widget child = CustomScrollView(
       key: const PageStorageKey(CommonIntroController),
       controller: needCtr
@@ -1979,7 +1904,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   Widget get seasonPanel {
-    if (!_contentReady) return const SizedBox.shrink();
     if (videoDetailController.isUgc) return ugcSeasonPanel;
     return pgcSeasonPanel;
   }
@@ -2076,14 +2000,11 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  Widget videoReplyPanel({bool isNested = false}) {
-    if (!_contentReady) return const SizedBox.shrink();
-    return VideoReplyPanel(
-      key: videoReplyPanelKey,
-      isNested: isNested,
-      heroTag: heroTag,
-    );
-  }
+  Widget videoReplyPanel({bool isNested = false}) => VideoReplyPanel(
+    key: videoReplyPanelKey,
+    isNested: isNested,
+    heroTag: heroTag,
+  );
 
   // ai总结
   void showAiBottomSheet() {

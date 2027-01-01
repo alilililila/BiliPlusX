@@ -28,13 +28,7 @@ import 'package:material_ui/material_ui.dart';
 
 abstract class CommonIntroController extends GetxController
     with GetSingleTickerProviderStateMixin, TripleMixin, FavMixin {
-  CommonIntroController({this.deferInit = false});
-
-  final bool deferInit;
   late final String heroTag;
-  bool _initStarted = false;
-  bool get initStarted => _initStarted;
-  final RxBool introLoaded = false.obs;
 
   int get aid => videoDetailCtr.aid;
   String get bvid => videoDetailCtr.bvid;
@@ -67,7 +61,7 @@ abstract class CommonIntroController extends GetxController
 
   final Rx<VideoDetailData> videoDetail = VideoDetailData().obs;
 
-  Future<void> queryVideoIntro();
+  void queryVideoIntro();
 
   bool prevPlay();
   bool nextPlay();
@@ -114,19 +108,8 @@ abstract class CommonIntroController extends GetxController
       args['viewLater'] ?? args['sourceType'] == SourceType.watchLater,
     );
 
-    if (!deferInit) {
-      startInit();
-    }
-  }
-
-  void startInit() {
-    if (_initStarted) return;
-    _initStarted = true;
-    queryVideoIntro().whenComplete(() {
-      if (isClosed) return;
-      introLoaded.value = true;
-      startTimer();
-    });
+    queryVideoIntro();
+    startTimer();
   }
 
   void startTimer() {
