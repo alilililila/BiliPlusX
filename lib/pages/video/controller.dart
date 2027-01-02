@@ -199,8 +199,8 @@ class VideoDetailController extends GetxController
 
   late final PlayOwner playOwner;
   VoidCallback? onShowSettingSheet;
-  late double ratio = Dimension.kVideoLayoutInfo.ratio;
-  late bool verticalLayout = Dimension.kVideoLayoutInfo.verticalLayout;
+  final RxDouble ratio = Dimension.kVideoLayoutInfo.ratio.obs;
+  final RxBool verticalLayout = Dimension.kVideoLayoutInfo.verticalLayout.obs;
   late double lastPinnedHeight = 0;
 
   AnimationController? _toolbarAnimCtr;
@@ -304,10 +304,9 @@ class VideoDetailController extends GetxController
       }
       final isVertical = height > width;
       final layoutInfo = Dimension.calcLayoutInfo(width, height);
-      ratio = layoutInfo.ratio;
-      verticalLayout = layoutInfo.verticalLayout;
+      ratio.value = layoutInfo.ratio;
+      verticalLayout.value = layoutInfo.verticalLayout;
       if (_scrollCtr?.hasClients != true) {
-        videoHeight = isVertical ? maxVideoHeight : minVideoHeight;
         if (this.isVertical.value != isVertical) {
           this.isVertical.value = isVertical;
           _needAnimOnDimensionChanged(isVertical);
@@ -516,9 +515,13 @@ class VideoDetailController extends GetxController
     cover = RxString(args['cover'] ?? '');
     isVertical = RxBool(args['isVertical'] ?? false);
     final Dimension? dimension = args['dimension'];
-    final layoutInfo = dimension?.layoutInfo ?? Dimension.kVideoLayoutInfo;
-    ratio = layoutInfo.ratio;
-    verticalLayout = layoutInfo.verticalLayout;
+    final layoutInfo =
+        dimension?.layoutInfo ??
+        (isVertical.value
+            ? Dimension.calcLayoutInfo(9, 16)
+            : Dimension.kVideoLayoutInfo);
+    ratio.value = layoutInfo.ratio;
+    verticalLayout.value = layoutInfo.verticalLayout;
 
     sourceType = args['sourceType'] ?? SourceType.normal;
     isFileSource = sourceType == SourceType.file;

@@ -594,10 +594,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     return [
       VideoHeader(
         padding: padding,
-        ratio: videoDetailController.ratio,
+        ratio: videoDetailController.ratio.value,
         isVertical:
             videoDetailController.isVertical.value ||
-            videoDetailController.verticalLayout,
+            videoDetailController.verticalLayout.value,
         isFullScreen: isFullScreen || !isPortrait || isPipMode,
         callback: videoDetailController.onSetVideoConstraints,
         controller: videoDetailController.nestedScrollController,
@@ -1198,50 +1198,22 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    if (!_contentReady) {
-      // 转场占位只让视频区域保持纯黑，其余区域用页面底色
-      final size = MediaQuery.sizeOf(context);
-      final Widget placeholder;
-      if (size.width > size.height) {
-        // 平板播放器沉浸布局：黑底只盖左侧播放器列，其余留给页面底色
-        if (enableTabletPlayerImmersion &&
-            size.width / size.height >= kScreenRatio) {
-          final layoutWidth = size.width;
-          final layoutHeight = size.height;
-          double width =
-              (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
-          if (layoutWidth >= 560) {
-            width =
-                layoutWidth -
-                (layoutWidth - width).clamp(280.0, 425.0).toDouble();
-          }
-          placeholder = ColoredBox(
-            color: theme.scaffoldBackgroundColor,
-            child: Column(
-              children: [
-                SizedBox(
-                  height: padding.top,
-                  width: double.infinity,
-                  child: const ColoredBox(color: Colors.black),
-                ),
-                Row(
-                  children: [
-                    SizedBox(
-                      width: width,
-                      height: math.max(0.0, layoutHeight - padding.top),
-                      child: const ColoredBox(color: Colors.black),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        } else {
-          placeholder = const ColoredBox(color: Colors.black);
+  Widget _buildPlaceholder(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final Widget placeholder;
+    if (size.width > size.height) {
+      // 平板播放器沉浸布局：黑底只盖左侧播放器列，其余留给页面底色
+      if (enableTabletPlayerImmersion &&
+          size.width / size.height >= kScreenRatio) {
+        final layoutWidth = size.width;
+        final layoutHeight = size.height;
+        double width =
+            (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
+        if (layoutWidth >= 560) {
+          width =
+              layoutWidth -
+              (layoutWidth - width).clamp(280.0, 425.0).toDouble();
         }
-      } else {
         placeholder = ColoredBox(
           color: theme.scaffoldBackgroundColor,
           child: Column(
@@ -1251,26 +1223,66 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 width: double.infinity,
                 child: const ColoredBox(color: Colors.black),
               ),
-              SizedBox(
-                width: size.width,
-                height: size.width / Style.aspectRatio16x9,
-                child: const ColoredBox(color: Colors.black),
+              Row(
+                children: [
+                  SizedBox(
+                    width: width,
+                    height: math.max(0.0, layoutHeight - padding.top),
+                    child: const ColoredBox(color: Colors.black),
+                  ),
+                ],
               ),
             ],
           ),
         );
+      } else {
+        placeholder = const ColoredBox(color: Colors.black);
       }
-      return AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle(
-          statusBarBrightness: Brightness.dark,
-          statusBarIconBrightness: Brightness.light,
-          statusBarColor: Colors.transparent,
-          systemStatusBarContrastEnforced: false,
-          systemNavigationBarColor: Colors.transparent,
-          systemNavigationBarIconBrightness: theme.brightness.reverse,
+    } else {
+      final isVerticalLayout =
+          videoDetailController.isVertical.value ||
+          videoDetailController.verticalLayout.value;
+      final videoHeight = isVerticalLayout
+          ? math.min(
+              size.height * 0.65,
+              size.width / videoDetailController.ratio.value,
+            )
+          : size.width / Style.aspectRatio16x9;
+      placeholder = ColoredBox(
+        color: theme.scaffoldBackgroundColor,
+        child: Column(
+          children: [
+            SizedBox(
+              height: padding.top,
+              width: double.infinity,
+              child: const ColoredBox(color: Colors.black),
+            ),
+            SizedBox(
+              width: size.width,
+              height: videoHeight,
+              child: const ColoredBox(color: Colors.black),
+            ),
+          ],
         ),
-        child: placeholder,
       );
+    }
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        statusBarBrightness: Brightness.dark,
+        statusBarIconBrightness: Brightness.light,
+        statusBarColor: Colors.transparent,
+        systemStatusBarContrastEnforced: false,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: theme.brightness.reverse,
+      ),
+      child: placeholder,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_contentReady) {
+      return Obx(() => _buildPlaceholder(context));
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {

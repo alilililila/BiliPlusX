@@ -53,6 +53,7 @@ class ProgressBar extends LeafRenderObjectWidget {
     required this.thumbGlowColor,
     this.thumbGlowRadius = 30.0,
     this.thumbCanPaintOutsideBar = true,
+    this.hitHeight = 0,
     this.onHover,
     this.onExit,
   });
@@ -177,6 +178,9 @@ class ProgressBar extends LeafRenderObjectWidget {
   /// is happening during this time, though.
   final bool thumbCanPaintOutsideBar;
 
+  /// Minimum touch height of the progress bar, keeping the bar at the bottom.
+  final double hitHeight;
+
   final PointerEventListener? onHover;
 
   final VoidCallback? onExit;
@@ -199,6 +203,7 @@ class ProgressBar extends LeafRenderObjectWidget {
       thumbGlowColor: thumbGlowColor,
       thumbGlowRadius: thumbGlowRadius,
       thumbCanPaintOutsideBar: thumbCanPaintOutsideBar,
+      hitHeight: hitHeight,
       onHover: onHover,
       onExit: onExit,
     );
@@ -225,6 +230,7 @@ class ProgressBar extends LeafRenderObjectWidget {
       ..thumbGlowColor = thumbGlowColor
       ..thumbGlowRadius = thumbGlowRadius
       ..thumbCanPaintOutsideBar = thumbCanPaintOutsideBar
+      ..hitHeight = hitHeight
       .._onHover = onHover
       .._onExit = onExit;
   }
@@ -349,6 +355,7 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
     required this._thumbGlowColor,
     double thumbGlowRadius = 30.0,
     this._thumbCanPaintOutsideBar = true,
+    this._hitHeight = 0,
     PointerEventListener? onHover,
     VoidCallback? onExit,
   }) : _onDragStartUserCallback = onDragStart,
@@ -662,9 +669,16 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
     return constraints.constrainDimensions(desiredWidth, desiredHeight);
   }
 
-  double _heightWhenNoLabels() {
-    return max(2 * _thumbRadius, _barHeight);
+  double _hitHeight;
+  set hitHeight(double value) {
+    if (_hitHeight == value) return;
+    _hitHeight = value;
+    markNeedsLayout();
   }
+
+  double _visualHeight() => max(2 * _thumbRadius, _barHeight);
+
+  double _heightWhenNoLabels() => max(_visualHeight(), _hitHeight);
 
   @override
   bool get isRepaintBoundary => true;
@@ -686,8 +700,12 @@ class RenderProgressBar extends RenderBox implements MouseTrackerAnnotation {
   ///
   void _drawProgressBarWithoutLabels(Canvas canvas) {
     final barWidth = size.width;
-    final barHeight = _heightWhenNoLabels();
-    _drawProgressBar(canvas, Offset.zero, Size(barWidth, barHeight));
+    final barHeight = _visualHeight();
+    _drawProgressBar(
+      canvas,
+      Offset(0, size.height - barHeight),
+      Size(barWidth, barHeight),
+    );
   }
 
   void _drawProgressBar(Canvas canvas, Offset offset, Size localSize) {
