@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:PiliPlus/utils/extension/theme_ext.dart';
 
 import 'package:PiliPlus/common/widgets/badge.dart';
-import 'package:PiliPlus/common/widgets/custom_icon.dart';
+import 'package:PiliPlus/common/widgets/bili_action_icons.dart';
 import 'package:PiliPlus/common/widgets/flutter/refresh_indicator.dart';
 import 'package:PiliPlus/common/widgets/image/network_img_layer.dart';
 import 'package:PiliPlus/common/widgets/image_viewer/hero.dart';
@@ -22,6 +22,7 @@ import 'package:PiliPlus/models_new/music/bgm_detail.dart';
 import 'package:PiliPlus/pages/common/dyn/common_dyn_page.dart';
 import 'package:PiliPlus/pages/music/controller.dart';
 import 'package:PiliPlus/pages/music/video/view.dart';
+import 'package:PiliPlus/pages/video/introduction/ugc/widgets/action_item.dart';
 import 'package:PiliPlus/utils/accounts.dart';
 import 'package:PiliPlus/utils/android/android_helper.dart';
 import 'package:PiliPlus/utils/date_utils.dart';
@@ -36,7 +37,6 @@ import 'package:PiliPlus/utils/share_utils.dart';
 import 'package:PiliPlus/utils/utils.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -221,38 +221,6 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
       );
     }
 
-    final primary = theme.colorScheme.primary;
-    final outline = theme.colorScheme.outline;
-    final style = TextButton.styleFrom(
-      tapTargetSize: .padded,
-      padding: const EdgeInsets.symmetric(horizontal: 15),
-      foregroundColor: outline,
-    );
-
-    Widget textIconButton({
-      required IconData icon,
-      required String text,
-      int? count,
-      bool status = false,
-      required VoidCallback onPressed,
-      IconData? activatedIcon,
-    }) {
-      final color = status ? primary : outline;
-      return TextButton.icon(
-        onPressed: onPressed,
-        icon: Icon(
-          status ? activatedIcon : icon,
-          size: 16,
-          color: color,
-        ),
-        style: style,
-        label: Text(
-          count != null ? NumUtils.numFormat(count) : text,
-          style: TextStyle(color: color),
-        ),
-      );
-    }
-
     return SlideTransition(
       position: fabAnimation,
       child: Column(
@@ -278,49 +246,28 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
               ),
             ),
             padding: EdgeInsets.only(bottom: padding.bottom),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                // TODO
-                // Expanded(
-                //   child: textIconButton(
-                //     icon: FontAwesomeIcons.shareFromSquare,
-                //     text: '转发',
-                //     count: item.musicShares,
-                //     onPressed: () {
-                //       final data = controller.infoState.value.dataOrNull;
-                //       if (data != null) {
-                //         showModalBottomSheet(
-                //           context: context,
-                //           isScrollControlled: true,
-                //           useSafeArea: true,
-                //           builder: (context) => RepostPanel(
-                //             rid: controller.oid,
-                //             dynType: null,
-                //             pic: data.mvCover,
-                //             title: data.musicTitle,
-                //           ),
-                //         );
-                //       }
-                //     },
-                //   ),
-                // ),
-                Expanded(
-                  child: textIconButton(
-                    icon: CustomIcons.share_node,
+            child: SizedBox(
+              height: 48,
+              width: double.infinity,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  ActionItem(
+                    iconBuilder: BiliActionIcons.share,
+                    onTap: () => ShareUtils.shareText(controller.shareUrl),
+                    semanticsLabel: '分享',
                     text: '分享',
-                    onPressed: () => ShareUtils.shareText(controller.shareUrl),
                   ),
-                ),
-                Expanded(
-                  child: Builder(
-                    builder: (context) => textIconButton(
-                      icon: FontAwesomeIcons.thumbsUp,
-                      activatedIcon: FontAwesomeIcons.solidThumbsUp,
-                      text: '点赞',
-                      count: item.wishCount,
-                      status: item.wishListen ?? false,
-                      onPressed: () async {
+                  Builder(
+                    builder: (context) => ActionItem(
+                      iconBuilder: BiliActionIcons.like,
+                      selectIconBuilder: BiliActionIcons.like,
+                      selectStatus: item.wishListen ?? false,
+                      semanticsLabel: '点赞',
+                      text: item.wishCount != null
+                          ? NumUtils.numFormat(item.wishCount)
+                          : '点赞',
+                      onTap: () async {
                         if (!Accounts.main.isLogin) {
                           SmartDialog.showToast('请先登录');
                           return;
@@ -346,8 +293,8 @@ class _MusicDetailPageState extends CommonDynPageState<MusicDetailPage> {
                       },
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
