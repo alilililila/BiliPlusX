@@ -174,6 +174,12 @@ class _DynTopicPageState extends State<DynTopicPage>
     );
   }
 
+  double? _appBarHeight;
+  void _layoutCallback(double height, double topPadding) {
+    _appBarHeight = height;
+    _controller.appbarOffset = height - kToolbarHeight - topPadding;
+  }
+
   Widget _buildAppBar(
     ColorScheme colorScheme,
     EdgeInsets padding,
@@ -182,8 +188,8 @@ class _DynTopicPageState extends State<DynTopicPage>
     return switch (topState) {
       Loading() => const SliverAppBar(),
       Success(:final response) when response != null => DynamicSliverAppBar.medium(
-        onPerformLayout: (value) => _controller.appbarOffset =
-            value.height - kToolbarHeight - padding.top,
+        maxExtent: _appBarHeight,
+        layoutCallback: _layoutCallback,
         title: IgnorePointer(child: Text(response.topicItem!.name)),
         flexibleSpace: Container(
           decoration: BoxDecoration(

@@ -161,6 +161,11 @@ class _MemberPageState extends State<MemberPage> {
     );
   }
 
+  double? _appBarHeight;
+  void _layoutCallback(double height, double topPadding) {
+    _appBarHeight = height;
+  }
+
   Widget _buildNarrow(
     BuildContext context,
     ColorScheme theme,
@@ -176,6 +181,8 @@ class _MemberPageState extends State<MemberPage> {
       if (response != null) {
         return [
           DynamicSliverAppBar.medium(
+            maxExtent: _appBarHeight,
+            layoutCallback: _layoutCallback,
             actions: _actions(theme),
             title: Text(_userController.username ?? ''),
             flexibleSpace: Obx(() => _userInfoCard(response)),
