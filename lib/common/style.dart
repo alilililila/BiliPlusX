@@ -32,7 +32,7 @@ abstract final class Style {
   static TextStyle get introTitleStyle {
     final base = Pref.appFontWeight;
     final weight = Pref.boldIntroTitle
-        ? FontWeight((base.value + 50).clamp(500, 900))
+        ? FontWeight((base.value + 50).clamp(100, 900))
         : base;
     return TextStyle(fontSize: 16, fontWeight: weight, height: 1.35);
   }
