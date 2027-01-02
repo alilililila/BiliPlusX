@@ -954,18 +954,19 @@ class _PLVideoPlayerState extends State<PLVideoPlayer>
           if (currentVideoQa == null) {
             return const SizedBox.shrink();
           }
-          final PlayUrlModel videoInfo = videoDetailController.data;
-          if (videoInfo.dash == null) {
-            return const SizedBox.shrink();
-          }
-          final videoFormat = videoInfo.supportFormats!;
-          final availableQa = videoInfo.dash!.video!.availableVideoQualities;
           return PopupMenuButton<int>(
             tooltip: '画质',
             requestFocus: false,
             initialValue: currentVideoQa.code,
             color: Colors.black.withValues(alpha: 0.8),
             itemBuilder: (context) {
+              final PlayUrlModel videoInfo = videoDetailController.data;
+              if (videoInfo.dash == null) {
+                return const [];
+              }
+              final videoFormat = videoInfo.supportFormats!;
+              final availableQa =
+                  videoInfo.dash!.video!.availableVideoQualities;
               return List.generate(
                 videoFormat.length,
                 (index) {

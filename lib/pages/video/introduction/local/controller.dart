@@ -119,6 +119,16 @@ class LocalIntroController extends CommonIntroController {
   final list = RxList<BiliDownloadEntryInfo>();
 
   @override
+  bool nextPart() {
+    final nextIndex = index.value + 1;
+    if (nextIndex >= list.length) return false;
+    final next = list[nextIndex];
+    if (next.avid != aid) return false;
+    playIndex(nextIndex, entry: next);
+    return true;
+  }
+
+  @override
   bool nextPlay() {
     final next = index.value + 1;
     if (next < list.length) {
