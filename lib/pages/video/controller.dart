@@ -433,8 +433,8 @@ class VideoDetailController extends GetxController
   }
 
   /// 注册全屏画质切换回调。
-  /// 必须在 onInit 和 didPopNext 中调用，因为 PlPlayerController 是单例，
-  /// 新视频页面的 onInit 会覆盖回调为新 controller 的闭包，返回后需重新注册。
+  /// 在页面成为播放器 owner 时调用（首次加载和返回本页），
+  /// 因为 PlPlayerController 是单例，新视频页会覆盖回调，返回后需重新注册。
   void setupFullScreenQualitySwitch() {
     plPlayerController.onFullScreenChanged = (bool fs) async {
       if (!fs || plPlayerController.isLive) return;
@@ -541,11 +541,6 @@ class VideoDetailController extends GetxController
           ? 1
           : 0,
     );
-
-    // 进入全屏时切换到全屏默认画质
-    if (PlatformUtils.isMobile) {
-      setupFullScreenQualitySwitch();
-    }
   }
 
   Future<void> getMediaList({

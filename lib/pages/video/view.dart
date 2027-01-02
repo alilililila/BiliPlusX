@@ -257,6 +257,9 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       playCallBack,
       playOwner: videoDetailController.playOwner,
     );
+    if (PlatformUtils.isMobile) {
+      videoDetailController.setupFullScreenQualitySwitch();
+    }
   }
 
   Future<void>? playCallBack() {
@@ -413,6 +416,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     }
     removeObserverMobile(this);
     _routeAnimation?.removeStatusListener(_onRouteStatus);
+    _stage.dispose();
     playerFocusNode.dispose();
     tabContentFocusNode.dispose();
 
@@ -751,22 +755,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   void _overlayPlay() {
-    if (!videoDetailController.isFileSource) {
-      if (videoDetailController.isQuerying) {
-        if (kDebugMode) {
-          debugPrint('handlePlay: querying');
-        }
-        return;
-      }
-      if (videoDetailController.videoUrl == null ||
-          videoDetailController.audioUrl == null) {
-        if (kDebugMode) {
-          debugPrint('handlePlay: videoUrl/audioUrl not initialized');
-        }
-        videoDetailController.queryVideoUrl();
-        return;
-      }
-    }
     if (plPlayerController?.processing == true) return;
     if (plPlayerController?.videoPlayerController == null ||
         videoDetailController.playedTime == null) {
@@ -775,80 +763,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
       plPlayerController!.onDoubleTapCenter();
     }
   }
-
-  Widget manualPlayerWidget(double height) => Obx(() {
-    if (!videoDetailController.autoPlay) {
-      return Stack(
-        children: [
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            height: kToolbarHeight,
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 42,
-                  height: 34,
-                  child: IconButton(
-                    tooltip: '返回',
-                    icon: const Icon(
-                      FontAwesomeIcons.arrowLeft,
-                      size: 15,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 1.5,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                    onPressed: Get.back,
-                  ),
-                ),
-                SizedBox(
-                  width: 42,
-                  height: 34,
-                  child: IconButton(
-                    tooltip: '返回主页',
-                    icon: const Icon(
-                      FontAwesomeIcons.house,
-                      size: 15,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 1.5,
-                          color: Colors.black,
-                        ),
-                      ],
-                    ),
-                    onPressed:
-                        videoDetailController.plPlayerController.onCloseAll,
-                  ),
-                ),
-                const Spacer(),
-                _moreBtn(
-                  Colors.white,
-                  shadows: const [
-                    Shadow(
-                      blurRadius: 1.5,
-                      color: Colors.black,
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          Positioned(
-            right: 12,
-            top: height - 70,
-            child: const PlayIcon(),
-          ),
-        ],
-      );
-    }
-    return const SizedBox.shrink();
-  });
 
   Widget _moreBtn(Color color, {List<Shadow>? shadows}) => SizedBox(
     width: 42,
@@ -1099,16 +1013,21 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   }
 
   /// 平板播放器沉浸：左侧整列为播放器，右侧为简介/评论/播放列表
+  double _tabletVideoWidth(double layoutWidth, double layoutHeight) {
+    double width =
+        (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
+    if (layoutWidth >= 560) {
+      width =
+          layoutWidth - (layoutWidth - width).clamp(280.0, 425.0).toDouble();
+    }
+    return width;
+  }
+
   Widget _tabletPlayerImmersion(bool isPipMode) {
     return Obx(() {
       final isFullScreen = this.isFullScreen;
       final shouldShowSeasonPanel = _shouldShowSeasonPanel;
-      double width =
-          (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
-      if (layoutWidth >= 560) {
-        width =
-            layoutWidth - (layoutWidth - width).clamp(280.0, 425.0).toDouble();
-      }
+      final width = _tabletVideoWidth(layoutWidth, layoutHeight);
       final videoWidth = isFullScreen ? layoutWidth : width;
       final videoHeight = isFullScreen
           ? layoutHeight - (isWindowMode && !isPortrait ? 0 : padding.top)
@@ -1207,13 +1126,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
           size.width / size.height >= kScreenRatio) {
         final layoutWidth = size.width;
         final layoutHeight = size.height;
-        double width =
-            (layoutHeight / layoutWidth * 1.08).clamp(0.5, 0.7) * layoutWidth;
-        if (layoutWidth >= 560) {
-          width =
-              layoutWidth -
-              (layoutWidth - width).clamp(280.0, 425.0).toDouble();
-        }
+        final width = _tabletVideoWidth(layoutWidth, layoutHeight);
         placeholder = ColoredBox(
           color: theme.scaffoldBackgroundColor,
           child: Column(
@@ -1569,35 +1482,6 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               ),
             ),
           ),
-        // Positioned(
-        //   right: 16,
-        //   bottom: 75,
-        //   child: FilledButton.tonal(
-        //     onPressed: () {
-        //       videoDetailController.onAddItem(
-        //         SegmentModel(
-        //           uuid: '',
-        //           segmentType:
-        //               .values[Utils.random.nextInt(SegmentType.values.length)],
-        //           segment: const (0, 0),
-        //           skipType: .alwaysSkip,
-        //         ),
-        //       );
-        //     },
-        //     child: const Text('skip'),
-        //   ),
-        // ),
-        // Positioned(
-        //   right: 16,
-        //   bottom: 120,
-        //   child: FilledButton.tonal(
-        //     onPressed: () {
-        //       videoDetailController.onAddItem(2);
-        //     },
-        //     child: const Text('index'),
-        //   ),
-        // ),
-
         Obx(_buildSteinEdge),
 
         ?overlay,
