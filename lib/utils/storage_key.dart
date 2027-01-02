@@ -266,7 +266,7 @@ abstract final class SettingBoxKey {
       danmakuStatic2Scroll = 'danmakuStatic2Scroll',
       danmakuLineHeight = 'danmakuLineHeight',
       danmakuStrokeWidth = 'strokeWidth',
-      danmakuFontWeight = 'fontWeight';
+      danmakuFontWeight = 'danmakuFontWeight';
 
   static const String systemProxyHost = 'systemProxyHost',
       systemProxyPort = 'systemProxyPort';

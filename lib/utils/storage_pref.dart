@@ -1100,10 +1100,8 @@ abstract final class Pref {
     defaultValue: PlatformUtils.isMobile ? 1.5 : 2.5,
   );
 
-  static int get danmakuFontWeight => _setting.get(
-    SettingBoxKey.danmakuFontWeight,
-    defaultValue: PlatformUtils.isMobile ? 5 : 6,
-  );
+  static int get danmakuFontWeight =>
+      _setting.get(SettingBoxKey.danmakuFontWeight, defaultValue: 4);
 
   static bool get enableLongShowControl =>
       _setting.get(SettingBoxKey.enableLongShowControl, defaultValue: false);

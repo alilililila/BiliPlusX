@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart'
         Radius,
         BoxConstraints,
         ButtonStyle,
+        FontWeight,
         VisualDensity,
         TextStyle;
 
@@ -30,7 +31,9 @@ abstract final class Style {
   static const cardTitleStyle = TextStyle(height: 1.38, fontSize: 15);
   static TextStyle get introTitleStyle {
     final base = Pref.appFontWeight;
-    final weight = Pref.boldIntroTitle ? Pref.boldWeightOf(base) : base;
+    final weight = Pref.boldIntroTitle
+        ? FontWeight((base.value + 50).clamp(500, 900))
+        : base;
     return TextStyle(fontSize: 16, fontWeight: weight, height: 1.35);
   }
 }

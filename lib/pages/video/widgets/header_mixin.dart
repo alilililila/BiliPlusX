@@ -322,7 +322,7 @@ mixin HeaderMixin<T extends StatefulWidget> on State<T> {
                         Text(
                           '字体粗细 ${DanmakuOptions.danmakuFontWeight + 1}（可能无法精确调节）',
                         ),
-                        resetBtn(theme, 6, () => updateFontWeight(5)),
+                        resetBtn(theme, 5, () => updateFontWeight(4)),
                       ],
                     ),
                     Padding(
