@@ -22,7 +22,10 @@ import 'package:PiliPlus/common/widgets/only_layout_widget.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' hide LayoutCallback;
 import 'package:flutter/widgets.dart'
-    hide SliverPersistentHeader, SliverPersistentHeaderDelegate;
+    hide
+        SliverPersistentHeader,
+        SliverPersistentHeaderDelegate,
+        SliverPersistentHeaderElement;
 
 /// ref [SliverPersistentHeader]
 
