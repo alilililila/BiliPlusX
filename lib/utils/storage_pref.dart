@@ -816,12 +816,6 @@ abstract final class Pref {
   static FontWeight boldWeightOf(FontWeight weight) =>
       FontWeight((weight.value + 100).clamp(600, 900));
 
-  /// 仅 50 步进等非整百字重需要 wght 轴微调，整百字重直接交给 fontWeight
-  static List<FontVariation>? fontVariationsOf(FontWeight weight) =>
-      weight.value % 100 == 0
-      ? null
-      : [FontVariation('wght', weight.value.toDouble())];
-
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
         SettingBoxKey.danmakuFontSyncMode,

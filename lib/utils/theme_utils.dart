@@ -69,11 +69,24 @@ abstract final class ThemeUtils {
               : const ['PingFang TC', 'PingFang HK', '.AppleSystemUIFont'])
         : null;
 
-    final textStyle = TextStyle(
-      fontWeight: fontWeight,
-      fontVariations: Pref.fontVariationsOf(fontWeight),
+    final textStyle = TextStyle(fontWeight: fontWeight);
+    final textTheme = TextTheme(
+      displayLarge: textStyle,
+      displayMedium: textStyle,
+      displaySmall: textStyle,
+      headlineLarge: textStyle,
+      headlineMedium: textStyle,
+      headlineSmall: textStyle,
+      titleLarge: textStyle,
+      titleMedium: textStyle,
+      titleSmall: textStyle,
+      bodyLarge: textStyle,
+      bodyMedium: textStyle.copyWith(fontSize: 14.5),
+      bodySmall: textStyle,
+      labelLarge: textStyle,
+      labelMedium: textStyle,
+      labelSmall: textStyle,
     );
-    final textTheme = _customTextTheme(fontWeight);
 
     final theme = ThemeData(
       useMaterial3: true,
@@ -189,30 +202,6 @@ abstract final class ThemeUtils {
       return darkenTheme(theme);
     }
     return theme;
-  }
-
-  static TextTheme _customTextTheme(FontWeight fontWeight) {
-    final textStyle = TextStyle(
-      fontWeight: fontWeight,
-      fontVariations: Pref.fontVariationsOf(fontWeight),
-    );
-    return TextTheme(
-      displayLarge: textStyle,
-      displayMedium: textStyle,
-      displaySmall: textStyle,
-      headlineLarge: textStyle,
-      headlineMedium: textStyle,
-      headlineSmall: textStyle,
-      titleLarge: textStyle,
-      titleMedium: textStyle,
-      titleSmall: textStyle,
-      bodyLarge: textStyle,
-      bodyMedium: textStyle.copyWith(fontSize: 14.5),
-      bodySmall: textStyle,
-      labelLarge: textStyle,
-      labelMedium: textStyle,
-      labelSmall: textStyle,
-    );
   }
 
   static ThemeData darkenTheme(ThemeData theme) {

@@ -192,9 +192,6 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   style: TextStyle(
                     fontFamily: _selectedFont ?? '',
                     fontWeight: FontWeight(_selectedWeight),
-                    fontVariations: Pref.fontVariationsOf(
-                      FontWeight(_selectedWeight),
-                    ),
                     fontSize: 14 * _selectedScale,
                   ),
                 ),

@@ -694,7 +694,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     );
     return PlayerOverlayLayout(
       onPlay: _overlayPlay,
-      color: Colors.black,
+      color: colorScheme.primary,
       onScrollRatioChanged: videoDetailController.scrollRatio.call,
       leading: Row(
         mainAxisSize: .min,
