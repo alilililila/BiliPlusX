@@ -170,7 +170,7 @@ class UserInfoCard extends StatelessWidget {
       _buildName(context, colorScheme),
       if (card.officialVerify?.desc?.isNotEmpty ?? false)
         _buildVerify(context, colorScheme),
-      if (card.sign?.isNotEmpty ?? false) _buildSign(),
+      if (card.sign?.isNotEmpty ?? false) _buildSign(colorScheme),
       ?_buildChargeAndGuard(colorScheme),
       if (card.followingsFollowedUpper?.items?.isNotEmpty ?? false)
         _buildFollowedUp(colorScheme, card.followingsFollowedUpper!),
@@ -332,12 +332,12 @@ class UserInfoCard extends StatelessWidget {
     );
   }
 
-  Widget _buildSign({double top = 6}) {
+  Widget _buildSign(ColorScheme colorScheme, {double top = 6}) {
     return Padding(
       padding: .only(left: 20, top: top, right: 20),
       child: SelectionText(
         card.sign!.trim().replaceAll(RegExp(r'\n{2,}'), '\n'),
-        style: const TextStyle(fontSize: 14),
+        style: TextStyle(fontSize: 14, color: colorScheme.outline),
       ),
     );
   }
@@ -904,7 +904,7 @@ class UserInfoCard extends StatelessWidget {
         ),
         if (card.sign?.isNotEmpty ?? false) ...[
           const SizedBox(height: 12),
-          _buildSign(top: 8),
+          _buildSign(scheme, top: 8),
         ],
         if (card.prInfo?.content?.isNotEmpty ?? false)
           buildPrInfo(context, scheme, isLight, card.prInfo!),

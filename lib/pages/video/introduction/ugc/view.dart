@@ -304,7 +304,7 @@ class _UgcIntroPanelState extends State<UgcIntroPanel> {
       const SizedBox(height: 8),
       SelectionText.rich(
         buildDesc(descV2),
-        style: TextStyle(height: 1.4, color: colorScheme.outline),
+        style: TextStyle(fontSize: 14, height: 1.4, color: colorScheme.outline),
       ),
     ],
     NoTranslucentArea(
