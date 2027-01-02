@@ -26,8 +26,11 @@ class _FontSettingPageState extends State<FontSettingPage> {
   AppFont _appFont = FontUtils.appFont;
   String? get _selectedFont => _appFont.fontFamily;
 
-  bool _followSystem = Pref.appFontWeight == null;
-  int _selectedWeight = Pref.appFontWeight?.value ?? 400;
+  static const int _normalFontWeight = 400;
+
+  int get _defaultFontWeight => Pref.defaultAppFontWeight.value;
+
+  int _selectedWeight = Pref.appFontWeight.value;
   double _selectedScale = Pref.defaultTextScale;
 
   final Map<String, Uint8List> _customFonts = {};
@@ -80,7 +83,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
       SettingBoxKey.appFont: _selectedFont,
       SettingBoxKey.defaultTextScale: _selectedScale,
     });
-    if (_followSystem) {
+    if (_selectedWeight == _defaultFontWeight) {
       await GStorage.setting.delete(SettingBoxKey.appFontWeightCustom);
     } else {
       await GStorage.setting.put(
@@ -158,8 +161,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
           TextButton(
             onPressed: () => setState(() {
               _appFont = (fontFamily: null, isCustom: false);
-              _followSystem = true;
-              _selectedWeight = 400;
+              _selectedWeight = _defaultFontWeight;
               _selectedScale = 1;
             }),
             child: const Text('重置'),
@@ -189,12 +191,10 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   '注：部分字体可能无法应用',
                   style: TextStyle(
                     fontFamily: _selectedFont ?? '',
-                    fontWeight: _followSystem
-                        ? null
-                        : FontWeight(_selectedWeight),
-                    fontVariations: _followSystem
-                        ? null
-                        : Pref.fontVariationsOf(FontWeight(_selectedWeight)),
+                    fontWeight: FontWeight(_selectedWeight),
+                    fontVariations: Pref.fontVariationsOf(
+                      FontWeight(_selectedWeight),
+                    ),
                     fontSize: 14 * _selectedScale,
                   ),
                 ),
@@ -315,22 +315,11 @@ class _FontSettingPageState extends State<FontSettingPage> {
                     Row(
                       children: [
                         const Text('字重：', style: TextStyle(fontWeight: .bold)),
-                        TextButton(
-                          onPressed: () => setState(() {
-                            _followSystem = true;
-                          }),
-                          style: TextButton.styleFrom(
-                            padding: const .symmetric(horizontal: 6),
-                            minimumSize: .zero,
-                            tapTargetSize: .shrinkWrap,
-                            visualDensity: .compact,
-                          ),
+                        const SizedBox(
+                          width: 40,
                           child: Text(
-                            _followSystem ? '跟随系统' : '恢复默认',
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: _followSystem ? FontWeight.w600 : null,
-                            ),
+                            'w100',
+                            style: TextStyle(fontWeight: .w100),
                           ),
                         ),
                         Expanded(
@@ -340,21 +329,25 @@ class _FontSettingPageState extends State<FontSettingPage> {
                             min: 100,
                             max: 900,
                             divisions: 16,
-                            secondaryTrackValue: 400,
-                            label: _followSystem ? '默认' : 'w$_selectedWeight',
+                            secondaryTrackValue: _normalFontWeight.toDouble(),
+                            label: _selectedWeight == _defaultFontWeight
+                                ? '默认'
+                                : 'w$_selectedWeight',
                             onChanged: (value) {
-                              setState(() {
-                                _followSystem = false;
-                                _selectedWeight = value.round();
-                              });
+                              setState(
+                                () => _selectedWeight = value.round(),
+                              );
                             },
                           ),
                         ),
-                        SizedBox(
+                        const SizedBox(
                           width: 50,
                           child: Align(
                             alignment: .centerRight,
-                            child: Text(_followSystem ? '默认' : 'w$_selectedWeight'),
+                            child: Text(
+                              'w900',
+                              style: TextStyle(fontWeight: .w900),
+                            ),
                           ),
                         ),
                       ],

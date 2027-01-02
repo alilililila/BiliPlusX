@@ -804,10 +804,13 @@ abstract final class Pref {
     defaultValue: LiveQuality.superHD.code,
   );
 
-  /// 为空时跟随系统默认字重，不写死全站 fontWeight
-  static FontWeight? get appFontWeight {
+  static FontWeight get defaultAppFontWeight =>
+      DeviceUtils.isTablet ? const FontWeight(450) : const FontWeight(350);
+
+  /// 未自定义时使用校准默认值；仅用户拖动滑块后写入覆盖值
+  static FontWeight get appFontWeight {
     final int? val = _setting.get(SettingBoxKey.appFontWeightCustom);
-    return val == null ? null : FontWeight(val.clamp(100, 900));
+    return val == null ? defaultAppFontWeight : FontWeight(val.clamp(100, 900));
   }
 
   static FontWeight boldWeightOf(FontWeight weight) =>

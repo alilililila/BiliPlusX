@@ -86,6 +86,7 @@ import 'package:PiliPlus/utils/storage_pref.dart';
 import 'package:PiliPlus/utils/theme_utils.dart';
 import 'package:extended_nested_scroll_view/extended_nested_scroll_view.dart';
 import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter_smart_dialog/flutter_smart_dialog.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:get/get.dart';
@@ -1202,6 +1203,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
     if (!_contentReady) {
       // 转场占位只让视频区域保持纯黑，其余区域用页面底色
       final size = MediaQuery.sizeOf(context);
+      final Widget placeholder;
       if (size.width > size.height) {
         // 平板播放器沉浸布局：黑底只盖左侧播放器列，其余留给页面底色
         if (enableTabletPlayerImmersion &&
@@ -1215,7 +1217,7 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
                 layoutWidth -
                 (layoutWidth - width).clamp(280.0, 425.0).toDouble();
           }
-          return ColoredBox(
+          placeholder = ColoredBox(
             color: theme.scaffoldBackgroundColor,
             child: Column(
               children: [
@@ -1236,21 +1238,38 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
               ],
             ),
           );
+        } else {
+          placeholder = const ColoredBox(color: Colors.black);
         }
-        return const ColoredBox(color: Colors.black);
+      } else {
+        placeholder = ColoredBox(
+          color: theme.scaffoldBackgroundColor,
+          child: Column(
+            children: [
+              SizedBox(
+                height: padding.top,
+                width: double.infinity,
+                child: const ColoredBox(color: Colors.black),
+              ),
+              SizedBox(
+                width: size.width,
+                height: size.width / Style.aspectRatio16x9,
+                child: const ColoredBox(color: Colors.black),
+              ),
+            ],
+          ),
+        );
       }
-      return ColoredBox(
-        color: theme.scaffoldBackgroundColor,
-        child: Column(
-          children: [
-            SizedBox(height: padding.top),
-            SizedBox(
-              width: size.width,
-              height: size.width / Style.aspectRatio16x9,
-              child: const ColoredBox(color: Colors.black),
-            ),
-          ],
+      return AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle(
+          statusBarBrightness: Brightness.dark,
+          statusBarIconBrightness: Brightness.light,
+          statusBarColor: Colors.transparent,
+          systemStatusBarContrastEnforced: false,
+          systemNavigationBarColor: Colors.transparent,
+          systemNavigationBarIconBrightness: theme.brightness.reverse,
         ),
+        child: placeholder,
       );
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
