@@ -1282,7 +1282,10 @@ class _VideoDetailPageVState extends State<VideoDetailPageV>
   @override
   Widget build(BuildContext context) {
     if (!_contentReady) {
-      return Obx(() => _buildPlaceholder(context));
+      final size = MediaQuery.sizeOf(context);
+      return size.width > size.height
+          ? _buildPlaceholder(context)
+          : Obx(() => _buildPlaceholder(context));
     }
     Widget child = enableVerticalExpand ? Obx(_builder) : _builder();
     if (videoDetailController.plPlayerController.keyboardControl) {

@@ -45,6 +45,7 @@ class VideoCardV extends StatelessWidget {
         if (videoItem is RcmdVideoItemAppModel) {
           if (videoItem.uri case final uri?) {
             isVertical = uri.isVerticalFromUri;
+            dimension = uri.dimensionFromUri;
           }
         }
         if (cid == null) {
