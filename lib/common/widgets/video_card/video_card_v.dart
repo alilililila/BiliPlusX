@@ -236,7 +236,7 @@ class VideoCardV extends StatelessWidget {
               ),
             ),
             Row(
-              spacing: 2,
+              spacing: 4,
               children: [
                 if (videoItem.goto == 'bangumi')
                   PBadge(

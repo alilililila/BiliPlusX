@@ -813,9 +813,6 @@ abstract final class Pref {
     return val == null ? defaultAppFontWeight : FontWeight(val.clamp(100, 900));
   }
 
-  static FontWeight boldWeightOf(FontWeight weight) =>
-      FontWeight((weight.value + 100).clamp(600, 900));
-
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
         SettingBoxKey.danmakuFontSyncMode,

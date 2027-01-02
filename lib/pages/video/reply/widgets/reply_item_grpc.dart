@@ -831,13 +831,7 @@ class ReplyItemGrpc extends StatelessWidget {
             children: [
               TextSpan(
                 text: childBasic.name,
-                style: TextStyle(
-                  color:
-                      childReply.member.vipStatus > 0 &&
-                          childReply.member.vipType == 2
-                      ? colorScheme.vipColor
-                      : colorScheme.outline,
-                ),
+                style: TextStyle(color: colorScheme.outline),
                 recognizer: NoDeadlineTapGestureRecognizer()
                   ..onTap = () {
                     feedBack();
