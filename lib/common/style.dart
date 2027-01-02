@@ -28,11 +28,15 @@ abstract final class Style {
   );
   static const placeHolder = '\uFFFC';
   static const cardTitleStyle = TextStyle(height: 1.38, fontSize: 15);
-  static TextStyle get introTitleStyle => TextStyle(
-    fontSize: 16,
-    fontWeight: Pref.boldIntroTitle
+  static TextStyle get introTitleStyle {
+    final weight = Pref.boldIntroTitle
         ? Pref.appBoldFontWeight
-        : Pref.appFontWeight,
-    height: 1.35,
-  );
+        : Pref.appFontWeight;
+    return TextStyle(
+      fontSize: 16,
+      fontWeight: weight,
+      fontVariations: Pref.fontVariationsOf(weight),
+      height: 1.35,
+    );
+  }
 }

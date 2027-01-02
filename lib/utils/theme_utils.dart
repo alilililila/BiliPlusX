@@ -69,7 +69,10 @@ abstract final class ThemeUtils {
               : const ['PingFang TC', 'PingFang HK', '.AppleSystemUIFont'])
         : null;
 
-    final textStyle = TextStyle(fontWeight: fontWeight);
+    final textStyle = TextStyle(
+      fontWeight: fontWeight,
+      fontVariations: Pref.fontVariationsOf(fontWeight),
+    );
     final textTheme = TextTheme(
       displayLarge: textStyle,
       displayMedium: textStyle,
@@ -103,6 +106,7 @@ abstract final class ThemeUtils {
         titleTextStyle: TextStyle(
           fontSize: 16,
           fontWeight: fontWeight,
+          fontVariations: Pref.fontVariationsOf(fontWeight),
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
@@ -120,6 +124,7 @@ abstract final class ThemeUtils {
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
+          fontVariations: Pref.fontVariationsOf(fontWeight),
           color: colorScheme.onSecondaryContainer,
         ),
       ),
@@ -144,6 +149,7 @@ abstract final class ThemeUtils {
         titleTextStyle: TextStyle(
           fontSize: 18,
           fontWeight: fontWeight,
+          fontVariations: Pref.fontVariationsOf(fontWeight),
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
@@ -166,6 +172,7 @@ abstract final class ThemeUtils {
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           fontWeight: fontWeight,
+          fontVariations: Pref.fontVariationsOf(fontWeight),
         ),
         decoration: const BoxDecoration(
           color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)

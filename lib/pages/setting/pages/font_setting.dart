@@ -81,9 +81,10 @@ class _FontSettingPageState extends State<FontSettingPage> {
 
     await GStorage.setting.putAllNE({
       SettingBoxKey.appFont: _selectedFont,
-      SettingBoxKey.appFontWeightV2: _selectedWeight ~/ 100 - 1,
+      SettingBoxKey.appFontWeightValue: _selectedWeight,
       SettingBoxKey.defaultTextScale: _selectedScale,
     });
+    GStorage.setting.delete(SettingBoxKey.appFontWeightV2);
 
     Get
       ..back()
@@ -185,6 +186,9 @@ class _FontSettingPageState extends State<FontSettingPage> {
                   style: TextStyle(
                     fontFamily: _selectedFont ?? '',
                     fontWeight: FontWeight(_selectedWeight),
+                    fontVariations: Pref.fontVariationsOf(
+                      FontWeight(_selectedWeight),
+                    ),
                     fontSize: 14 * _selectedScale,
                   ),
                 ),
@@ -318,7 +322,7 @@ class _FontSettingPageState extends State<FontSettingPage> {
                             value: _selectedWeight.toDouble(),
                             min: 100,
                             max: 900,
-                            divisions: 8,
+                            divisions: 16,
                             secondaryTrackValue: _normalFontWeight.toDouble(),
                             label: 'w$_selectedWeight',
                             onChanged: (value) {
