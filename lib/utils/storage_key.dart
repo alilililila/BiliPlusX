@@ -275,6 +275,7 @@ abstract final class SettingBoxKey {
       defaultTextScale = 'textScale',
       appFontWeightV2 = 'appFontWeightV2',
       appFontWeightValue = 'appFontWeightValue',
+      appFontWeightValue2 = 'appFontWeightValue2',
       danmakuFontSyncMode = 'danmakuFontSyncMode',
       enableCustomDanmakuFont = 'enableCustomDanmakuFont',
       customDanmakuFontPath = 'customDanmakuFontPath',

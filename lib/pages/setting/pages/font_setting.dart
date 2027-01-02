@@ -81,10 +81,10 @@ class _FontSettingPageState extends State<FontSettingPage> {
 
     await GStorage.setting.putAllNE({
       SettingBoxKey.appFont: _selectedFont,
-      SettingBoxKey.appFontWeightValue: _selectedWeight,
+      SettingBoxKey.appFontWeightValue2: _selectedWeight,
       SettingBoxKey.defaultTextScale: _selectedScale,
     });
-    GStorage.setting.delete(SettingBoxKey.appFontWeightV2);
+    GStorage.setting.delete(SettingBoxKey.appFontWeightValue);
 
     Get
       ..back()

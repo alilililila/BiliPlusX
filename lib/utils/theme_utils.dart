@@ -103,10 +103,8 @@ abstract final class ThemeUtils {
         centerTitle: false,
         scrolledUnderElevation: 0,
         backgroundColor: colorScheme.surface,
-        titleTextStyle: TextStyle(
+        titleTextStyle: textStyle.copyWith(
           fontSize: 16,
-          fontWeight: fontWeight,
-          fontVariations: Pref.fontVariationsOf(fontWeight),
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
@@ -120,11 +118,9 @@ abstract final class ThemeUtils {
         actionTextColor: colorScheme.primary,
         closeIconColor: colorScheme.secondary,
         backgroundColor: colorScheme.secondaryContainer,
-        contentTextStyle: TextStyle(
+        contentTextStyle: textStyle.copyWith(
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
-          fontWeight: fontWeight,
-          fontVariations: Pref.fontVariationsOf(fontWeight),
           color: colorScheme.onSecondaryContainer,
         ),
       ),
@@ -146,10 +142,8 @@ abstract final class ThemeUtils {
           // ignore: deprecated_member_use
           : const ProgressIndicatorThemeData(year2023: false),
       dialogTheme: DialogThemeData(
-        titleTextStyle: TextStyle(
+        titleTextStyle: textStyle.copyWith(
           fontSize: 18,
-          fontWeight: fontWeight,
-          fontVariations: Pref.fontVariationsOf(fontWeight),
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
           color: colorScheme.onSurface,
@@ -166,13 +160,11 @@ abstract final class ThemeUtils {
       // ignore: deprecated_member_use
       sliderTheme: const SliderThemeData(year2023: false),
       tooltipTheme: TooltipThemeData(
-        textStyle: TextStyle(
+        textStyle: textStyle.copyWith(
           fontSize: 14,
           color: Colors.white,
           fontFamily: fontFamily,
           fontFamilyFallback: fontFamilyFallback,
-          fontWeight: fontWeight,
-          fontVariations: Pref.fontVariationsOf(fontWeight),
         ),
         decoration: const BoxDecoration(
           color: Color(0xE6616161), // Colors.grey[700]!.withValues(alpha: 0.9)

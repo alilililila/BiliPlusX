@@ -804,15 +804,26 @@ abstract final class Pref {
     defaultValue: LiveQuality.superHD.code,
   );
 
-  static FontWeight get defaultAppFontWeight => const FontWeight(350);
+  static FontWeight get defaultAppFontWeight =>
+      DeviceUtils.isTablet ? const FontWeight(450) : const FontWeight(350);
 
   static FontWeight get appFontWeight {
-    final int? val = _setting.get(SettingBoxKey.appFontWeightValue);
+    final int? val = _setting.get(SettingBoxKey.appFontWeightValue2);
     if (val != null) {
       return FontWeight(val.clamp(100, 900));
     }
 
-    // 迁移旧版 0~8 索引；旧默认 400/500 统一收到 350，贴近系统默认观感
+    final int? prev = _setting.get(SettingBoxKey.appFontWeightValue);
+    if (prev != null) {
+      _setting.delete(SettingBoxKey.appFontWeightValue);
+      var weight = prev.clamp(100, 900);
+      // 上一版把平板也默认成了 350，恢复为平板默认 450
+      if (DeviceUtils.isTablet && weight == 350) weight = 450;
+      _setting.put(SettingBoxKey.appFontWeightValue2, weight);
+      return FontWeight(weight);
+    }
+
+    // 迁移旧版 0~8 索引
     int? legacy;
     const appFontWeightV1 = 'appFontWeight';
     final int? valV1 = _setting.get(appFontWeightV1);
@@ -828,16 +839,16 @@ abstract final class Pref {
     if (legacy != null) {
       final oldWeight = (legacy + 1) * 100;
       final migrated = oldWeight == 400 || oldWeight == 500
-          ? 350
+          ? defaultAppFontWeight.value
           : oldWeight;
-      _setting.put(SettingBoxKey.appFontWeightValue, migrated);
+      _setting.put(SettingBoxKey.appFontWeightValue2, migrated);
       return FontWeight(migrated);
     }
     return defaultAppFontWeight;
   }
 
   static FontWeight boldWeightOf(FontWeight weight) =>
-      FontWeight((weight.value + 100).clamp(700, 900));
+      FontWeight((weight.value + 150).clamp(600, 900));
 
   static FontWeight get appBoldFontWeight => boldWeightOf(appFontWeight);
 
