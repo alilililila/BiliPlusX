@@ -30,7 +30,8 @@ android {
     defaultConfig {
         applicationId = "tv.danmaku.bili"
         minSdk = flutter.minSdkVersion
-        targetSdk = 37
+        // Android 16+ 大屏会忽略 targetSdk>=36 的方向锁定
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
