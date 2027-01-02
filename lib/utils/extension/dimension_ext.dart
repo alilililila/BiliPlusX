@@ -21,6 +21,4 @@ extension StringExt on String {
       return null;
     }
   }
-
-  bool get isVerticalFromUri => dimensionFromUri?.isVertical ?? false;
 }
