@@ -273,9 +273,7 @@ abstract final class SettingBoxKey {
 
   static const String themeMode = 'themeMode',
       defaultTextScale = 'textScale',
-      appFontWeightV2 = 'appFontWeightV2',
-      appFontWeightValue = 'appFontWeightValue',
-      appFontWeightValue2 = 'appFontWeightValue2',
+      appFontWeightCustom = 'appFontWeightCustom',
       danmakuFontSyncMode = 'danmakuFontSyncMode',
       enableCustomDanmakuFont = 'enableCustomDanmakuFont',
       customDanmakuFontPath = 'customDanmakuFontPath',

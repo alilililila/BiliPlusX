@@ -53,7 +53,9 @@ abstract final class ThemeUtils {
     bool isDark = false,
   }) {
     final fontWeight = Pref.appFontWeight;
-    final boldWeight = Pref.boldWeightOf(fontWeight);
+    final boldWeight = fontWeight == null
+        ? FontWeight.w600
+        : Pref.boldWeightOf(fontWeight);
     final customFont = FontUtils.fontFamily;
     // iOS 默认使用 PingFang SC 及原生 CJK 回退字体，避免 CupertinoSystemText
     // 逐字回退导致滚动掉帧（见 upstream #3886）
@@ -69,27 +71,15 @@ abstract final class ThemeUtils {
               : const ['PingFang TC', 'PingFang HK', '.AppleSystemUIFont'])
         : null;
 
-    final textStyle = TextStyle(
-      fontWeight: fontWeight,
-      fontVariations: Pref.fontVariationsOf(fontWeight),
-    );
-    final textTheme = TextTheme(
-      displayLarge: textStyle,
-      displayMedium: textStyle,
-      displaySmall: textStyle,
-      headlineLarge: textStyle,
-      headlineMedium: textStyle,
-      headlineSmall: textStyle,
-      titleLarge: textStyle,
-      titleMedium: textStyle,
-      titleSmall: textStyle,
-      bodyLarge: textStyle,
-      bodyMedium: textStyle.copyWith(fontSize: 14.5),
-      bodySmall: textStyle,
-      labelLarge: textStyle,
-      labelMedium: textStyle,
-      labelSmall: textStyle,
-    );
+    final textStyle = fontWeight == null
+        ? const TextStyle()
+        : TextStyle(
+            fontWeight: fontWeight,
+            fontVariations: Pref.fontVariationsOf(fontWeight),
+          );
+    final textTheme = fontWeight == null
+        ? const TextTheme(bodyMedium: TextStyle(fontSize: 14.5))
+        : _customTextTheme(fontWeight);
 
     final theme = ThemeData(
       useMaterial3: true,
@@ -205,6 +195,30 @@ abstract final class ThemeUtils {
       return darkenTheme(theme);
     }
     return theme;
+  }
+
+  static TextTheme _customTextTheme(FontWeight fontWeight) {
+    final textStyle = TextStyle(
+      fontWeight: fontWeight,
+      fontVariations: Pref.fontVariationsOf(fontWeight),
+    );
+    return TextTheme(
+      displayLarge: textStyle,
+      displayMedium: textStyle,
+      displaySmall: textStyle,
+      headlineLarge: textStyle,
+      headlineMedium: textStyle,
+      headlineSmall: textStyle,
+      titleLarge: textStyle,
+      titleMedium: textStyle,
+      titleSmall: textStyle,
+      bodyLarge: textStyle,
+      bodyMedium: textStyle.copyWith(fontSize: 14.5),
+      bodySmall: textStyle,
+      labelLarge: textStyle,
+      labelMedium: textStyle,
+      labelSmall: textStyle,
+    );
   }
 
   static ThemeData darkenTheme(ThemeData theme) {

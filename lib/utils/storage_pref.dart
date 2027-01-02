@@ -804,57 +804,20 @@ abstract final class Pref {
     defaultValue: LiveQuality.superHD.code,
   );
 
-  static FontWeight get defaultAppFontWeight =>
-      DeviceUtils.isTablet ? const FontWeight(450) : const FontWeight(350);
-
-  static FontWeight get appFontWeight {
-    final int? val = _setting.get(SettingBoxKey.appFontWeightValue2);
-    if (val != null) {
-      return FontWeight(val.clamp(100, 900));
-    }
-
-    final int? prev = _setting.get(SettingBoxKey.appFontWeightValue);
-    if (prev != null) {
-      _setting.delete(SettingBoxKey.appFontWeightValue);
-      var weight = prev.clamp(100, 900);
-      // 上一版把平板也默认成了 350，恢复为平板默认 450
-      if (DeviceUtils.isTablet && weight == 350) weight = 450;
-      _setting.put(SettingBoxKey.appFontWeightValue2, weight);
-      return FontWeight(weight);
-    }
-
-    // 迁移旧版 0~8 索引
-    int? legacy;
-    const appFontWeightV1 = 'appFontWeight';
-    final int? valV1 = _setting.get(appFontWeightV1);
-    if (valV1 != null) {
-      _setting.delete(appFontWeightV1);
-      if (valV1 != -1) legacy = valV1.clamp(0, 8);
-    }
-    final int? valV2 = _setting.get(SettingBoxKey.appFontWeightV2);
-    if (valV2 != null) {
-      _setting.delete(SettingBoxKey.appFontWeightV2);
-      legacy ??= valV2.clamp(0, 8);
-    }
-    if (legacy != null) {
-      final oldWeight = (legacy + 1) * 100;
-      final migrated = oldWeight == 400 || oldWeight == 500
-          ? defaultAppFontWeight.value
-          : oldWeight;
-      _setting.put(SettingBoxKey.appFontWeightValue2, migrated);
-      return FontWeight(migrated);
-    }
-    return defaultAppFontWeight;
+  /// 为空时跟随系统默认字重，不写死全站 fontWeight
+  static FontWeight? get appFontWeight {
+    final int? val = _setting.get(SettingBoxKey.appFontWeightCustom);
+    return val == null ? null : FontWeight(val.clamp(100, 900));
   }
 
   static FontWeight boldWeightOf(FontWeight weight) =>
-      FontWeight((weight.value + 150).clamp(600, 900));
+      FontWeight((weight.value + 100).clamp(600, 900));
 
-  static FontWeight get appBoldFontWeight => boldWeightOf(appFontWeight);
-
-  static List<FontVariation> fontVariationsOf(FontWeight weight) => [
-    FontVariation('wght', weight.value.toDouble()),
-  ];
+  /// 仅 50 步进等非整百字重需要 wght 轴微调，整百字重直接交给 fontWeight
+  static List<FontVariation>? fontVariationsOf(FontWeight weight) =>
+      weight.value % 100 == 0
+      ? null
+      : [FontVariation('wght', weight.value.toDouble())];
 
   static DanmakuFontSyncMode get danmakuFontSyncMode =>
       DanmakuFontSyncMode.values[_setting.get(
