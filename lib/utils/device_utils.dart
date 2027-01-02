@@ -29,5 +29,7 @@ abstract final class DeviceUtils {
     exit(0);
   }
 
-  static const desktopMinSize = nativeapi.Size(width: 140, height: 140);
+  static nativeapi.Size get desktopMinSize => Platform.isLinux
+      ? const nativeapi.Size(width: 0, height: 0)
+      : const nativeapi.Size(width: 140, height: 140);
 }
